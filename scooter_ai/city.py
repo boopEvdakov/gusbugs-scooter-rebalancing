@@ -4,6 +4,7 @@
 Course links:
   * A* / Uniform-Cost Search (Week 5-6) -> road distances between zones.
 """
+import datetime as dt
 import heapq
 import math
 
@@ -35,6 +36,37 @@ def bump(h, mu, sigma):
 def effective_dow(day, hour):
     """Hours before 5 AM belong to the previous evening (Friday night = Fri)."""
     return (day if hour >= 5 else day - 1) % 7          # day 0 = Monday
+
+
+# ---------------------------------------------------------------- calendar
+START_DATE = dt.date(2026, 12, 7)                       # day 0 = Monday, 7 Dec 2026
+PRE_HOLIDAYS = {dt.date(2026, 12, 29), dt.date(2026, 12, 30), dt.date(2026, 12, 31)}
+HOLIDAYS = {dt.date(2027, 1, d) for d in range(1, 9)}   # Russian New Year holidays
+
+
+def date_of(day):
+    return START_DATE + dt.timedelta(days=int(day))
+
+
+def day_kind(day, hour=12):
+    """'pre' (eve of a holiday), 'holiday' or 'normal' for the effective day."""
+    d = date_of(day if hour >= 5 else day - 1)
+    if d in HOLIDAYS:
+        return "holiday"
+    if d in PRE_HOLIDAYS:
+        return "pre"
+    return "normal"
+
+
+def is_new_year_eve(day, hour):
+    return date_of(day if hour >= 5 else day - 1) == dt.date(2026, 12, 31)
+
+
+# Pre-holiday shopping & parties; holidays: people stay home, offices closed
+KIND_MULT = {
+    "pre": np.array([1.0, 1.05, 0.8, 1.8, 1.0, 1.6]),
+    "holiday": np.array([0.7, 0.5, 0.25, 0.9, 1.0, 0.9]),
+}
 
 
 # ---------------------------------------------------------------- hidden truth
@@ -152,15 +184,19 @@ class City:
         """Expected ride requests per zone in this hour (hidden from the operator)."""
         dow = effective_dow(day, hour)
         act = self._active_events(day)
-        key = (hour, dow, act)
+        kind = day_kind(day, hour)
+        nye = is_new_year_eve(day, hour)
+        key = (hour, dow, act, kind, nye)
         if key not in self._rate_cache:
-            weekend = dow in (5, 6)
+            weekend = dow in (5, 6) or kind == "holiday"
             prof = np.array([sum(a * bump(hour, mu, s) for a, mu, s in
                                  ORIGIN_PROFILE[name][1 if weekend else 0])
                              for name in TYPES])
-            if dow in (4, 5):
-                prof[5] += sum(a * bump(hour, mu, s) for a, mu, s in PARTY_BUMPS)
+            if dow in (4, 5) or nye:
+                prof[5] += sum(a * bump(hour, mu, s) for a, mu, s in PARTY_BUMPS) * (2.0 if nye else 1.0)
             prof = prof * DOW_MULT[dow]
+            if kind in KIND_MULT:
+                prof = prof * KIND_MULT[kind]
             lam = self.demand_scale * self.zone_factor * (self.feat @ prof)
             for i in act:
                 e = self.events[i]
@@ -173,12 +209,19 @@ class City:
         dow = effective_dow(day, hour)
         s = slot_of(hour)
         act = self._active_events(day)
-        party = dow in (4, 5) and s in (2, 3)
-        key = (s, party, act)
+        kind = day_kind(day, hour)
+        party = (dow in (4, 5) or is_new_year_eve(day, hour)) and s in (2, 3)
+        key = (s, party, act, kind)
         if key not in self._dest_cache:
             a = ATTRACT[s].copy()
             if party:
                 a[5] = 2.5
+            if kind == "pre":
+                a[3] *= 1.6
+                a[5] *= 1.4
+            elif kind == "holiday":
+                a[0] *= 1.3
+                a[2] *= 0.3
             A = self.feat @ a + 1e-3
             for i in act:
                 A[self.events[i]["zone"]] += self.events[i]["attract"]

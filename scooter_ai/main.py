@@ -25,7 +25,9 @@ SEED = 1
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
 
 POLICIES = ["no rebalancing", "naive history (censored)", "static map layout", "smart, no exploration",
-            "smart, constant eps=5%", "smart (NN+ACO+UCB)"]
+            "smart, constant eps=5%", "smart v2 (no adaptive ACO / idle explore / rules)",
+            "smart, no holiday rules", "smart (NN+ACO+UCB)"]
+HOLIDAY_WINDOW = list(range(22, 28))     # 29 Dec - 3 Jan: pre-holiday days + New Year holidays
 
 
 def make_city():
@@ -44,6 +46,11 @@ def make_policy(name, city):
         return StaticMapPolicy()
     if name == "smart, no exploration":
         return SmartPolicy(city, DemandModel(city), explore=False, name=name)
+    if name == "smart v2 (no adaptive ACO / idle explore / rules)":
+        return SmartPolicy(city, DemandModel(city), aco_w=0.0, idle_explore=False,
+                           holiday_rules=False, name=name)
+    if name == "smart, no holiday rules":
+        return SmartPolicy(city, DemandModel(city), holiday_rules=False, name=name)
     if name == "smart, constant eps=5%":
         return SmartPolicy(city, DemandModel(city), eps_start=0.05, eps_min=0.05,
                            warm_days=0, reheat=1e9, name=name)
@@ -121,7 +128,7 @@ def main():
     lin.data, lin.mu, lin.sd = model.data, model.mu, model.sd
     lin.rec_rate, lin.rec_w = model.rec_rate, model.rec_w
     lin.train(epochs=60)
-    test_day = DAYS                                                  # unseen Monday
+    test_day = DAYS + 7                                              # unseen ordinary Monday (11 Jan)
     nn_pred, true, r_nn, r2_nn = nn_quality(city, model, test_day)
     _, _, r_lin, r2_lin = nn_quality(city, lin, test_day)
     nn_sat, true_sat, r_sat, r2_sat = nn_quality(city, model, test_day + 5)   # Saturday
@@ -149,6 +156,9 @@ def main():
             km_per_100_rides=float(100 * np.sum([x["van_km"] for x in sel]) / np.sum([x["served"] for x in sel])),
             ride_min_per_scooter=float(np.mean([x["util_min"] for x in sel])),
             hotspot_served_rate=float((req - lost) / max(req, 1)),
+            holiday_served_rate=float(sum(m[d]["served"] for d in HOLIDAY_WINDOW if d < DAYS)
+                                      / max(1, sum(m[d]["requests"] for d in HOLIDAY_WINDOW if d < DAYS))),
+            holiday_van_km=float(np.mean([m[d]["van_km"] for d in HOLIDAY_WINDOW if d < DAYS] or [0])),
             sim_seconds=res[name]["seconds"]))
 
     summary = dict(policies=table, routing=bench,
@@ -158,7 +168,9 @@ def main():
                            mlp_trained_without_exploration_corr=r_noexp),
                    exploration=dict(eps=smart["policy"].eps_hist, nn_err=smart["policy"].err_hist,
                                     surprise=smart["policy"].surprise_hist,
-                                    reheats=smart["policy"].reheats))
+                                    reheats=smart["policy"].reheats),
+                   alerts=smart["policy"].monitor.alerts,
+                   rules_fired=smart["policy"].rules.log if smart["policy"].rules else [])
     with open(os.path.join(OUT, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1, default=float)
 
@@ -175,12 +187,13 @@ def main():
 
 def write_markdown(s, out):
     L = ["# Results\n", "Evaluation days 7-27 (after the first week). Same city, same random demand for every policy.\n",
-         "| Policy | Served % | Served / day | Lost / day | Van km / day | Van km per 100 rides | Ride min / scooter / day | Served % at new hotspots |",
-         "|---|---|---|---|---|---|---|---|"]
+         "| Policy | Served % | Served / day | Lost / day | Van km / day | Van km per 100 rides | Ride min / scooter / day | Served % at new hotspots | Holidays 29.12-3.01: served % | Holidays: van km / day |",
+         "|---|---|---|---|---|---|---|---|---|---|"]
     for r in s["policies"]:
         L.append(f"| {r['policy']} | {100 * r['served_rate']:.1f} | {r['served_per_day']:.0f} | {r['lost_per_day']:.0f} | "
                  f"{r['van_km_per_day']:.0f} | {r['km_per_100_rides']:.1f} | {r['ride_min_per_scooter']:.1f} | "
-                 f"{100 * r['hotspot_served_rate']:.1f} |")
+                 f"{100 * r['hotspot_served_rate']:.1f} | {100 * r['holiday_served_rate']:.1f} | "
+                 f"{r['holiday_van_km']:.0f} |")
     n = s["nn"]
     L += ["\n## Demand network vs hidden truth (all zones x 24 h, unseen day)\n",
           "| Model | corr | R^2 |", "|---|---|---|",
@@ -195,6 +208,10 @@ def write_markdown(s, out):
         L.append(f"| {r['op']} | {r['n_tasks']} | {r['method']} | {r['fitness']:.1f} | {r['km']:.1f} | "
                  f"{r['unserved']:.1f} | {r['seconds']:.2f} |")
     L.append(f"\nExploration reheats (days): {s['exploration']['reheats']}\n")
+    L.append(f"Shortage alerts raised: {len(s['alerts'])}\n")
+    for a in s["alerts"][:15]:
+        L.append(f"- day {a['day']}, slot {a['slot']}, {a['district']}: stock ran out in "
+                 f"{100 * a['stockout']:.0f}% of zone-hours, ~{a['missing']} scooters missing")
     with open(os.path.join(out, "summary.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L))
 

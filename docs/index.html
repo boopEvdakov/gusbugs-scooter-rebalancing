@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Умная перебалансировка самокатов — интерактивное демо</title>
+<style>
+  :root {
+    --surface: #ffffff; --surface-2: #f6f7f9; --border: #e3e5e8;
+    --text: #191919; --text-2: #5f6368; --muted: #8a8f96;
+    --blue: #257de0; --orange: #f47230; --aqua: #00b894; --yellow: #f2a600;
+    --magenta: #ee7fac; --green: #008a17; --violet: #6a4ce2; --red: #ec4647;
+    --water: #d9e6f2; --none: #f47230; --smart: #257de0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--surface-2); }
+  header { background: #0f1b2d; color: #fff; padding: 40px 24px 32px; }
+  header .wrap, main .wrap { max-width: 1180px; margin: 0 auto; }
+  header h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: #c9d3e0; max-width: 820px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px; }
+  .kpi { background: rgba(255,255,255,0.07); border-radius: 10px; padding: 14px 16px; }
+  .kpi b { display: block; font-size: 28px; line-height: 1.1; }
+  .kpi span { color: #c9d3e0; font-size: 13px; }
+  main { padding: 8px 24px 64px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; margin-top: 22px; }
+  section h2 { margin: 0 0 4px; font-size: 21px; }
+  .lead { color: var(--text-2); margin: 0 0 16px; max-width: 900px; }
+  .chip { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; background: #eef3fb; color: #1b4f8f; margin: 0 4px 4px 0; white-space: nowrap; }
+  .chip.warn { background: #fff1e6; color: #9a4a12; }
+  .chip.hol { background: #f1edfd; color: #4b33a8; }
+  .row { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
+  .col { flex: 1 1 0; min-width: 300px; }
+  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  button, select { font: inherit; border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 6px 12px; cursor: pointer; color: var(--text); }
+  button.primary { background: var(--text); color: #fff; border-color: var(--text); min-width: 96px; }
+  button.on { background: #e8f1fc; border-color: #9dc8f7; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  input[type=range] { accent-color: var(--text); }
+  .maptitle { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 6px; }
+  .maptitle b { font-size: 16px; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+  .stat { font-variant-numeric: tabular-nums; color: var(--text-2); font-size: 13px; }
+  svg { display: block; max-width: 100%; height: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--text-2); margin-top: 8px; }
+  .phase { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; min-height: 92px; }
+  .phase h3 { margin: 0 0 4px; font-size: 15px; }
+  .phase p { margin: 0; color: var(--text-2); font-size: 14px; }
+  .timeline { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; margin: 10px 0 4px; }
+  .timeline div { height: 26px; border-radius: 3px; font-size: 10px; color: var(--text-2); display: flex; align-items: flex-end; justify-content: center; position: relative; cursor: pointer; }
+  .timeline div.cur { outline: 2px solid var(--text); }
+  .timeline div .op { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); width: 7px; height: 7px; border-radius: 50%; background: var(--text); }
+  .toast { border-left: 3px solid var(--red); background: #fff5f5; padding: 8px 12px; border-radius: 6px; font-size: 13px; margin-top: 8px; }
+  .toast.rule { border-left-color: var(--violet); background: #f6f3ff; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--text-2); font-weight: 600; }
+  tr.best td { font-weight: 650; }
+  #tip { position: fixed; pointer-events: none; background: #fff; border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,0.12); border-radius: 8px; padding: 8px 10px; font-size: 13px; display: none; z-index: 10; max-width: 280px; }
+  #tip b { display: block; margin-bottom: 2px; }
+  .feed { max-height: 260px; overflow: auto; }
+  .small { font-size: 13px; color: var(--text-2); }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; }
+  a { color: var(--blue); }
+  .cycle { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .cycle div { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+  .cycle b { display: block; font-size: 14px; margin-bottom: 2px; }
+  @media (max-width: 820px) { .kpis, .cycle { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Умная перебалансировка и маршрутизация самокатов</h1>
+  <p>Интерактивная демонстрация. Город на 132 зоны, 400 самокатов, 4 недели (7 декабря 2026 — 3 января 2027,
+     включая канун Нового года и праздники). Слева оператор, который самокаты только заряжает; справа наш
+     агент: нейросеть + феромоны ACO + разведка UCB + маршруты фургонов генетическим алгоритмом.</p>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<main><div class="wrap">
+
+<section>
+  <h2>Как устроены сутки агента</h2>
+  <p class="lead">Каждый шаг — алгоритм из курса Introduction to AI. Ниже его можно увидеть в действии.</p>
+  <div class="cycle">
+    <div><b>23:00 · сбор</b>Разряженные (&lt;40%) едут на базу. Маршруты: <span class="chip">GA + A*</span></div>
+    <div><b>Ночь · обучение</b>Феромоны поездок <span class="chip">ACO</span>, дообучение <span class="chip">MLP</span>, статистика <span class="chip">UCB1</span></div>
+    <div><b>06:00 · расстановка</b>Сеть: сколько поедет; ACO: куда уедут; ε парка — разведчики</div>
+    <div><b>06 / 10 / 17 · перевозки</b>Простаивающие (низкий fitness) <span class="chip">rank selection</span> едут «немного» <span class="chip">ES-шаг</span></div>
+    <div><b>Всегда · правила</b>Праздники <span class="chip">экспертная система</span>, уведомления о нехватке</div>
+  </div>
+</section>
+
+<section id="replay">
+  <h2>1. Сутки города: без перебалансировки vs наш агент</h2>
+  <p class="lead">Цвет зоны — сколько свободных самокатов стоит в ней в начале часа. Красный круг — клиенты,
+     которые открыли приложение и не нашли самокат рядом (агент этого не видит, это «истина» симулятора).
+     Оранжевые дуги — поездки, цветные линии — фургоны по дорогам (пути найдены A*).</p>
+  <div class="controls">
+    <button class="primary" id="play">▶ Играть</button>
+    <button id="prevDay">◀ день</button>
+    <select id="daySel" aria-label="День"></select>
+    <button id="nextDay">день ▶</button>
+    <label class="small">скорость <input type="range" id="speed" min="1" max="10" value="5"></label>
+    <span class="small">слои:</span>
+    <button class="on" data-layer="trips">поездки</button>
+    <button class="on" data-layer="lost">потерянный спрос</button>
+    <button class="on" data-layer="vans">фургоны</button>
+    <button class="on" data-layer="explore">разведчики</button>
+  </div>
+  <div class="timeline" id="timeline" aria-label="Час"></div>
+  <div class="row" style="margin-top:12px">
+    <div class="col">
+      <div class="maptitle"><b><span class="swatch" style="background:var(--none)"></span>Без перебалансировки</b><span class="stat" id="statNone"></span></div>
+      <svg id="mapNone" viewBox="0 0 480 480" role="img" aria-label="Карта без перебалансировки"></svg>
+    </div>
+    <div class="col">
+      <div class="maptitle"><b><span class="swatch" style="background:var(--smart)"></span>Наш агент</b><span class="stat" id="statSmart"></span></div>
+      <svg id="mapSmart" viewBox="0 0 480 480" role="img" aria-label="Карта умного агента"></svg>
+    </div>
+  </div>
+  <div class="legend" id="mapLegend"></div>
+  <div class="row" style="margin-top:14px">
+    <div class="col"><div class="phase" id="phase"></div><div id="toasts"></div></div>
+    <div class="col">
+      <div class="small"><b style="color:var(--text)">Доля обслуженных запросов по дням</b> — клик по точке открывает день</div>
+      <svg id="dayChart" viewBox="0 0 560 190"></svg>
+    </div>
+  </div>
+</section>
+
+<section id="ga">
+  <h2>2. Как фургон выбирает маршрут: генетический алгоритм с жёсткими ограничениями</h2>
+  <p class="lead">Задача утренней перебалансировки из симуляции: <span id="gaTask"></span>.
+     Хромосома — порядок точек; декодер раскладывает его по фургонам и <b>никогда</b> не нарушает
+     вместимость и длину смены — что не влезло, не выполняется. Fitness = км + 5 × необслуженные самокаты.
+     Кроссовер PMX, турнирная селекция, swap/inversion-мутации, элитизм.</p>
+  <div class="controls">
+    <button class="primary" id="gaPlay">▶ Эволюция</button>
+    <input type="range" id="gaSlider" min="0" max="0" value="0" style="flex:1;max-width:420px" aria-label="Поколение">
+    <span class="stat" id="gaStat"></span>
+  </div>
+  <div class="row">
+    <div class="col"><svg id="gaMap" viewBox="0 0 480 480" role="img" aria-label="Маршруты GA"></svg>
+      <div class="legend"><span>+k забрать излишек</span><span>−k привезти в дефицитную зону</span><span>D — база</span></div></div>
+    <div class="col">
+      <div class="small"><b style="color:var(--text)">Fitness по поколениям</b> (меньше — лучше)</div>
+      <svg id="gaChart" viewBox="0 0 560 220"></svg>
+      <div class="small" style="margin-top:10px"><b style="color:var(--text)">Тот же декодер — другие алгоритмы курса</b></div>
+      <svg id="gaBars" viewBox="0 0 560 170"></svg>
+    </div>
+  </div>
+</section>
+
+<section id="nn">
+  <h2>3. Что поняла нейросеть о городе</h2>
+  <p class="lead">MLP 24→48→24→1 (ReLU, Softplus, backprop). Типы зон ей <b>не сообщали</b> — только состав
+     точек интереса на карте, час, день недели, праздник и недавно наблюдённый спрос. Сравнение с
+     «истиной» на невиданной неделе. Клик по зоне — её суточный профиль.</p>
+  <div class="controls">
+    <select id="nnDay" aria-label="День недели"></select>
+    <label class="small">час <input type="range" id="nnHour" min="0" max="23" value="8"></label>
+    <b id="nnHourLbl">08:00</b>
+  </div>
+  <div class="row">
+    <div class="col"><div class="maptitle"><b>Истина (скрыта от агента)</b></div><svg id="nnTruth" viewBox="0 0 480 480"></svg></div>
+    <div class="col"><div class="maptitle"><b>Прогноз нейросети</b></div><svg id="nnPred" viewBox="0 0 480 480"></svg></div>
+  </div>
+  <div class="small" style="margin-top:10px"><b style="color:var(--text)" id="nnZoneTitle">Профиль зоны</b></div>
+  <svg id="nnProfile" viewBox="0 0 1100 200"></svg>
+</section>
+
+<section id="aco">
+  <h2>4. Феромоны ACO: куда и откуда едут</h2>
+  <p class="lead">Каждая поездка — «муравей», который кладёт феромон на ребро «откуда → куда»; каждую ночь феромон
+     испаряется (ρ = 0.25). <b>Адаптивно:</b> поездка из зоны, где самокаты бывали редко, кладёт больше феромона
+     (вес = 1 / доля покрытых часов) — значит, там скрыто больше спроса. Показаны 40 сильнейших коридоров.</p>
+  <div class="controls" id="acoBtns"></div>
+  <svg id="acoMap" viewBox="0 0 480 480" style="max-width:560px"></svg>
+</section>
+
+<section id="explore">
+  <h2>5. Разведка: доля самокатов-разведчиков</h2>
+  <p class="lead">Первая неделя — 30% парка ставится в зоны с наибольшим UCB1 (мало данных или высокий спрос),
+     чтобы собрать статистику по каждому дню недели. Дальше доля «остывает», как температура в имитации отжига.
+     Если зона внезапно даёт намного больше поездок, чем ждала сеть («сюрприз»), — reheat.
+     Простаивающие самокаты в кучных зонах тоже уходят на разведку.</p>
+  <div class="row">
+    <div class="col"><div class="small"><b style="color:var(--text)">ε — доля разведчиков</b></div><svg id="epsChart" viewBox="0 0 540 200"></svg></div>
+    <div class="col"><div class="small"><b style="color:var(--text)">Сюрприз: худшая зона против прогноза</b></div><svg id="surChart" viewBox="0 0 540 200"></svg></div>
+  </div>
+</section>
+
+<section id="rules">
+  <h2>6. Праздники и уведомления о нехватке</h2>
+  <p class="lead">Экспертная система (правила IF–THEN, как в Prolog): канун праздника — больше самокатов к
+     торговым центрам и развлечениям; Новый год вечером — вдвое больше к барам; праздник «дома» — эконом-режим:
+     только минимальное покрытие и 35% бюджета фургонов. Отдельный монитор поднимает тревогу, если в районе
+     в большинстве часов разобрали все самокаты.</p>
+  <div class="row">
+    <div class="col"><div class="small"><b style="color:var(--text)">Сработавшие правила</b></div><div class="feed" id="ruleFeed"></div></div>
+    <div class="col"><div class="small"><b style="color:var(--text)">Уведомления о нехватке самокатов</b> <span id="alertCount"></span></div><div class="feed" id="alertFeed"></div></div>
+  </div>
+</section>
+
+<section id="results">
+  <h2>7. Итоги эксперимента (дни 8–28)</h2>
+  <p class="lead">Одинаковый случайный спрос для всех стратегий. Полный код и отчёт — в
+     <a href="https://github.com/boopEvdakov/scooter-rebalancing-ai">репозитории</a>.</p>
+  <div style="overflow-x:auto"><table id="resTable"></table></div>
+</section>
+
+</div></main>
+<footer>Introduction to AI · Innopolis University · Fall 2026 · данные синтетические, симулятор в репозитории</footer>
+<div id="tip"></div>
+<script src="data.js"></script>
+
+<script>
+const S = 40;                                   // px per cell
+const TYPES_RU = ["жильё", "транспорт", "офисы", "ТЦ", "парк", "бары"];
+const TYPE_COL = ["#cfd8dc", "#257de0", "#6a4ce2", "#f2a600", "#008a17", "#ee7fac"];
+const VAN_COL = ["#00b894", "#6a4ce2", "#ee7fac", "#008a17", "#f2a600"];
+const DOW_RU = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+const MONTH_RU = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+const BLUES = ["#f4f8fd", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"];
+const SLOT_RU = ["утро 7–10", "день 10–17", "вечер 17–22", "ночь 22–7"];
+const NS = "http://www.w3.org/2000/svg";
+let D, state = { day: 8, hour: 6, playing: false, layers: { trips: true, lost: true, vans: true, explore: true } };
+
+const el = (tag, attrs = {}, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const tip = document.getElementById("tip");
+function showTip(ev, html) { tip.innerHTML = html; tip.style.display = "block"; moveTip(ev); }
+function moveTip(ev) { tip.style.left = Math.min(ev.clientX + 14, innerWidth - 290) + "px"; tip.style.top = (ev.clientY + 14) + "px"; }
+function hideTip() { tip.style.display = "none"; }
+const seq = (v, max) => BLUES[Math.max(0, Math.min(BLUES.length - 1, Math.round((v / max) * (BLUES.length - 1))))];
+const fmtDate = (iso) => { const [y, m, d] = iso.split("-").map(Number); return `${d} ${MONTH_RU[m - 1]}`; };
+const kindRu = (k) => k === "pre" ? "канун праздника" : k === "holiday" ? "праздник" : "";
+const cx = (z) => D.city.cells[z][1] * S + S / 2, cy = (z) => D.city.cells[z][0] * S + S / 2;
+
+// ------------------------------------------------------------------ base map
+function drawBase(svg, opts = {}) {
+  svg.innerHTML = "";
+  const g = el("g", {}, svg);
+  for (const [r, c] of D.city.water) el("rect", { x: c * S, y: r * S, width: S, height: S, fill: "#d9e6f2" }, g);
+  for (const [r, c] of D.city.bridges) {
+    el("rect", { x: c * S, y: r * S, width: S, height: S, fill: "#eef3f8" }, g);
+    el("line", { x1: c * S + 6, y1: r * S + S / 2, x2: c * S + S - 6, y2: r * S + S / 2, stroke: "#9aa5b1", "stroke-width": 3 }, g);
+  }
+  const cells = D.city.cells.map(([r, c], z) =>
+    el("rect", { x: c * S + 1, y: r * S + 1, width: S - 2, height: S - 2, rx: 4, fill: opts.typeFill ? TYPE_COL[D.city.type[z]] : "#f4f8fd", "data-z": z }, g));
+  return { cells, layer: el("g", {}, svg), top: el("g", {}, svg) };
+}
+function drawDepot(g, label) {
+  const z = D.city.depot;
+  el("rect", { x: cx(z) - 13, y: cy(z) - 13, width: 26, height: 26, rx: 6, fill: "#191919" }, g);
+  const t = el("text", { x: cx(z), y: cy(z) + 5, "text-anchor": "middle", fill: "#fff", "font-size": 14, "font-weight": 700 }, g);
+  t.textContent = "D";
+  if (label !== undefined) {
+    const b = el("text", { x: cx(z) + 16, y: cy(z) - 12, "font-size": 11, fill: "#191919" }, g);
+    b.textContent = label;
+  }
+}
+function pathPoints(key, off) {
+  return (D.paths[key] || []).map(([r, c]) => `${c * S + S / 2 + off},${r * S + S / 2 + off}`).join(" ");
+}
+function drawRoutes(g, routes, showStops = true) {
+  routes.forEach((rt, k) => {
+    const col = VAN_COL[k % VAN_COL.length], off = (k - (routes.length - 1) / 2) * 3;
+    for (const key of rt.paths) el("polyline", { points: pathPoints(key, off), fill: "none", stroke: col, "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round", opacity: 0.9 }, g);
+    if (!showStops) return;
+    for (const [z, q] of rt.stops) {
+      if (!q || z === D.city.depot) continue;
+      el("circle", { cx: cx(z) + off, cy: cy(z) + off, r: 6, fill: col, stroke: "#fff", "stroke-width": 2 }, g);
+      const t = el("text", { x: cx(z) + 8, y: cy(z) - 7, "font-size": 10, fill: "#191919", "font-weight": 600 }, g);
+      t.textContent = (q > 0 ? "+" : "") + q;
+    }
+  });
+}
+
+// ------------------------------------------------------------------ replay
+let maps = {};
+function setupReplay() {
+  maps.none = drawBase(document.getElementById("mapNone"));
+  maps.smart = drawBase(document.getElementById("mapSmart"));
+  for (const key of ["none", "smart"]) {
+    maps[key].cells.forEach((rect, z) => {
+      rect.addEventListener("mousemove", (ev) => {
+        const H = D[key].hours[state.day * 24 + state.hour];
+        const ex = key === "smart" ? (H.e.find(x => x[0] === z) || [0, 0])[1] : 0;
+        showTip(ev, `<b>Зона ${D.city.cells[z][0]},${D.city.cells[z][1]} · ${TYPES_RU[D.city.type[z]]}</b>` +
+          `Свободных самокатов: ${H.s[z]}<br>Потеряно клиентов за час: ${H.l[z]}` +
+          (ex ? `<br>Из них разведчиков: ${ex}` : "") +
+          (D.city.hotspots.includes(z) ? `<br><i>Новая точка притяжения с ${fmtDate(D.calendar[D.city.hotspotDay].date)}</i>` : ""));
+      });
+      rect.addEventListener("mouseleave", hideTip);
+    });
+  }
+  const sel = document.getElementById("daySel");
+  D.calendar.forEach((c, d) => {
+    const o = document.createElement("option");
+    o.value = d;
+    o.textContent = `${DOW_RU[c.dow]}, ${fmtDate(c.date)}${c.kind !== "normal" ? " — " + kindRu(c.kind) : ""}${d === D.city.hotspotDay ? " — новые точки" : ""}`;
+    sel.appendChild(o);
+  });
+  sel.onchange = () => { state.day = +sel.value; renderReplay(); };
+  document.getElementById("prevDay").onclick = () => { state.day = Math.max(0, state.day - 1); renderReplay(); };
+  document.getElementById("nextDay").onclick = () => { state.day = Math.min(D.days - 1, state.day + 1); renderReplay(); };
+  document.querySelectorAll("[data-layer]").forEach(b => b.onclick = () => {
+    state.layers[b.dataset.layer] = !state.layers[b.dataset.layer];
+    b.classList.toggle("on"); renderReplay();
+  });
+  const tl = document.getElementById("timeline");
+  const slotBg = (h) => h >= 7 && h < 10 ? "#e8f1fc" : h >= 10 && h < 17 ? "#f4f8fd" : h >= 17 && h < 22 ? "#fff1e6" : "#eceef1";
+  for (let h = 0; h < 24; h++) {
+    const d = document.createElement("div");
+    d.style.background = slotBg(h);
+    d.textContent = String(h).padStart(2, "0");
+    d.onclick = () => { state.hour = h; renderReplay(); };
+    tl.appendChild(d);
+  }
+  let timer = null;
+  const btn = document.getElementById("play");
+  const tick = () => {
+    state.hour++;
+    if (state.hour > 23) { state.hour = 0; state.day = (state.day + 1) % D.days; }
+    renderReplay();
+  };
+  const restart = () => { clearInterval(timer); timer = setInterval(tick, 1400 / +document.getElementById("speed").value); };
+  btn.onclick = () => {
+    state.playing = !state.playing;
+    btn.textContent = state.playing ? "❚❚ Пауза" : "▶ Играть";
+    if (state.playing) restart(); else clearInterval(timer);
+  };
+  document.getElementById("speed").oninput = () => { if (state.playing) restart(); };
+  document.getElementById("mapLegend").innerHTML =
+    `<span>свободных самокатов в зоне: ${[0, 2, 4, 6, 8, 10, "12+"].map((v, i) => `<span class="swatch" style="background:${seq(i * 2, 12)};border:1px solid #e3e5e8"></span>${v}`).join(" ")}</span>` +
+    `<span><svg width="14" height="14" style="display:inline;vertical-align:-2px"><circle cx="7" cy="7" r="5" fill="none" stroke="#ec4647" stroke-width="2"/></svg> потерянные клиенты</span>` +
+    `<span><svg width="18" height="10" style="display:inline"><path d="M1 9 Q9 0 17 9" fill="none" stroke="#f47230" stroke-width="1.5"/></svg> поездка</span>` +
+    `<span><svg width="12" height="12" style="display:inline;vertical-align:-1px"><rect x="2" y="2" width="8" height="8" transform="rotate(45 6 6)" fill="#6a4ce2"/></svg> разведчики</span>` +
+    `<span>D — база и зарядка</span>`;
+  drawDayChart();
+}
+
+function renderMap(key) {
+  const m = maps[key], H = D[key].hours[state.day * 24 + state.hour];
+  m.cells.forEach((rect, z) => rect.setAttribute("fill", seq(H.s[z], 12)));
+  m.layer.innerHTML = ""; m.top.innerHTML = "";
+  if (state.layers.trips) {
+    for (const [o, d] of H.t) {
+      const x1 = cx(o), y1 = cy(o), x2 = cx(d), y2 = cy(d);
+      const mx = (x1 + x2) / 2 - (y2 - y1) * 0.25, my = (y1 + y2) / 2 + (x2 - x1) * 0.25;
+      el("path", { d: `M${x1},${y1} Q${mx},${my} ${x2},${y2}`, fill: "none", stroke: "#f47230", "stroke-width": 1.4, opacity: 0.55 }, m.layer);
+    }
+  }
+  if (state.layers.lost) {
+    H.l.forEach((v, z) => { if (v > 0) el("circle", { cx: cx(z), cy: cy(z), r: 3 + 3 * Math.sqrt(v), fill: "rgba(236,70,71,0.12)", stroke: "#ec4647", "stroke-width": 2 }, m.layer); });
+  }
+  if (state.layers.explore && H.e) {
+    for (const [z, n] of H.e) {
+      el("rect", { x: cx(z) + 9, y: cy(z) - 19, width: 9, height: 9, fill: "#6a4ce2", transform: `rotate(45 ${cx(z) + 13.5} ${cy(z) - 14.5})` }, m.top);
+    }
+  }
+  for (const z of D.city.hotspots) if (state.day >= D.city.hotspotDay)
+    el("rect", { x: cx(z) - S / 2 + 1, y: cy(z) - S / 2 + 1, width: S - 2, height: S - 2, rx: 4, fill: "none", stroke: "#191919", "stroke-width": 1.5, "stroke-dasharray": "3 3" }, m.top);
+  if (state.layers.vans) {
+    const ops = D[key].ops.filter(o => o.d === state.day && o.h === state.hour);
+    for (const o of ops) drawRoutes(m.top, o.routes, o.op !== "deploy" && o.op !== "collect");
+  }
+  drawDepot(m.top, H.dep ? `⚡ ${H.dep}` : undefined);
+  return H;
+}
+
+const OP_TEXT = {
+  deploy: ["Утренняя расстановка заряженных", "Нейросеть предсказывает, сколько поездок начнётся в каждой зоне утром; феромоны ACO — куда эти самокаты уедут. Заряженные развозятся в дефицитные зоны, ε парка — разведчики в зоны с наибольшим UCB1."],
+  morning: ["Перебалансировка перед утренним пиком", "Из зон-излишков забираются самокаты с самым низким fitness (минуты поездок) — rank selection; везём их в ближние дефицитные зоны (гауссов шаг ES). Маршруты 3 фургонов — GA с жёсткими ограничениями."],
+  day: ["Дневная перебалансировка", "Спрос сместился (утро → центр и ТЦ, вечер → дом и бары). 2 фургона, смена 2.5 часа: что не влезает в смену — не делается."],
+  night: ["Ночная поездка к барам (пт/сб, Новый год)", "Ночной спрос в барах — 1 фургон подвозит самокаты к nightlife-зонам."],
+  collect: ["Ночной сбор на зарядку", "Самокаты с зарядом ниже 40% собираются на базу (5 фургонов, смена 5 часов). Ночью агент учится: феромоны, UCB-статистика, дообучение нейросети."],
+};
+function renderReplay() {
+  document.getElementById("daySel").value = state.day;
+  const hn = renderMap("none"), hs = renderMap("smart");
+  const dayStat = (key) => {
+    let req = 0, lost = 0;
+    for (let h = 0; h <= state.hour; h++) { const H = D[key].hours[state.day * 24 + h]; req += H.req; lost += H.lost; }
+    return { req, lost };
+  };
+  const a = dayStat("none"), b = dayStat("smart");
+  const pct = (x) => x.req ? (100 * (x.req - x.lost) / x.req).toFixed(1) + "%" : "—";
+  document.getElementById("statNone").textContent = `за сутки до ${String(state.hour).padStart(2, "0")}:59 обслужено ${pct(a)} · потеряно ${a.lost}`;
+  document.getElementById("statSmart").textContent = `обслужено ${pct(b)} · потеряно ${b.lost}`;
+  [...document.getElementById("timeline").children].forEach((d, h) => {
+    d.classList.toggle("cur", h === state.hour);
+    const has = D.smart.ops.some(o => o.d === state.day && o.h === h);
+    if (has && !d.querySelector(".op")) { const s = document.createElement("span"); s.className = "op"; d.appendChild(s); }
+    if (!has) d.querySelector(".op")?.remove();
+  });
+  const cal = D.calendar[state.day];
+  const ops = D.smart.ops.filter(o => o.d === state.day && o.h === state.hour);
+  let title, text;
+  if (ops.length) {
+    const o = ops[ops.length - 1];
+    [title, text] = OP_TEXT[o.op];
+    const km = ops.reduce((s, x) => s + x.km, 0);
+    text += ` Фургонов: ${o.routes.length}, пробег ${km.toFixed(1)} км.`;
+  } else {
+    const h = state.hour;
+    title = h >= 7 && h < 10 ? "Утренний пик: из домов к метро и офисам" : h >= 10 && h < 17 ? "День: центр, торговые центры, парки"
+      : h >= 17 && h < 22 ? "Вечер: поток разворачивается — домой и в бары" : "Ночь: спрос минимальный (кроме пт/сб у баров)";
+    text = "Клиенты ездят; агент наблюдает поездки и запоминает, где стояли самокаты. Слева самокаты «утекают» туда, куда едут люди, — и к следующему утру стоят не там.";
+  }
+  document.getElementById("phase").innerHTML =
+    `<h3>${DOW_RU[cal.dow]}, ${fmtDate(cal.date)} · ${String(state.hour).padStart(2, "0")}:00 — ${title}</h3>` +
+    (cal.kind !== "normal" ? `<span class="chip hol">${kindRu(cal.kind)}</span>` : "") +
+    (state.day === D.city.hotspotDay ? `<span class="chip warn">сегодня открылись 3 новые точки притяжения (пунктир)</span>` : "") +
+    `<p>${text}</p>`;
+  const toasts = [];
+  for (const [d, h, r] of D.rules) if (d === state.day && h === state.hour) toasts.push(`<div class="toast rule">Правило: ${ruleRu(r)}</div>`);
+  const slot = state.hour >= 7 && state.hour < 10 ? 0 : state.hour >= 10 && state.hour < 17 ? 1 : state.hour >= 17 && state.hour < 22 ? 2 : 3;
+  if (state.hour === 23) for (const a of D.alerts.filter(x => x.day === state.day).slice(0, 3))
+    toasts.push(`<div class="toast">⚠ Нехватка: ${districtRu(a.district)}, ${SLOT_RU[a.slot]} — самокаты кончались в ${Math.round(100 * a.stockout)}% часов, не хватает ≈${a.missing}</div>`);
+  document.getElementById("toasts").innerHTML = toasts.join("");
+  drawDayChart();
+}
+const ruleRu = (r) => r.startsWith("pre-holiday") ? "канун праздника → ×1.6 самокатов у ТЦ и развлечений"
+  : r.startsWith("New Year") ? "Новый год → ×2 у баров вечером" : r.startsWith("holiday") ? "праздник «дома» → эконом-режим: минимальное покрытие, 35% бюджета фургонов" : r;
+const districtRu = (s) => s.replace("district", "район");
+
+// ------------------------------------------------------------------ small charts
+function axes(svg, W, H, pad, xmax, ymin, ymax, xlabel, yfmt, xticks) {
+  const X = (x) => pad.l + (x / xmax) * (W - pad.l - pad.r);
+  const Y = (y) => H - pad.b - ((y - ymin) / (ymax - ymin)) * (H - pad.t - pad.b);
+  const g = el("g", {}, svg);
+  for (let i = 0; i <= 4; i++) {
+    const v = ymin + (i / 4) * (ymax - ymin);
+    el("line", { x1: pad.l, x2: W - pad.r, y1: Y(v), y2: Y(v), stroke: "#eceef1" }, g);
+    const t = el("text", { x: pad.l - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: "#8a8f96" }, g);
+    t.textContent = yfmt(v);
+  }
+  for (const [x, lab] of xticks) {
+    const t = el("text", { x: X(x), y: H - pad.b + 15, "text-anchor": "middle", "font-size": 11, fill: "#8a8f96" }, g);
+    t.textContent = lab;
+  }
+  if (xlabel) { const t = el("text", { x: W - pad.r, y: H - 2, "text-anchor": "end", "font-size": 11, fill: "#8a8f96" }, g); t.textContent = xlabel; }
+  return { X, Y };
+}
+function line(svg, pts, col, w = 2, dash) {
+  el("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: col, "stroke-width": w, "stroke-linejoin": "round", ...(dash ? { "stroke-dasharray": dash } : {}) }, svg);
+}
+function drawDayChart() {
+  const svg = document.getElementById("dayChart"); svg.innerHTML = "";
+  const W = 560, H = 190, pad = { l: 40, r: 12, t: 10, b: 26 };
+  const ticks = D.calendar.map((c, d) => [d, d % 7 === 0 || c.date.endsWith("-31") ? fmtDate(c.date) : ""]).filter(t => t[1]);
+  const { X, Y } = axes(svg, W, H, pad, D.days - 1, 30, 100, "", v => v.toFixed(0) + "%", ticks);
+  D.calendar.forEach((c, d) => { if (c.kind !== "normal") el("rect", { x: X(d) - 7, y: pad.t, width: 14, height: H - pad.t - pad.b, fill: c.kind === "pre" ? "#f6f3ff" : "#efeafd" }, svg); });
+  el("line", { x1: X(D.city.hotspotDay), x2: X(D.city.hotspotDay), y1: pad.t, y2: H - pad.b, stroke: "#8a8f96", "stroke-dasharray": "3 3" }, svg);
+  for (const [key, col] of [["none", "#f47230"], ["smart", "#257de0"]]) {
+    const pts = D[key].metrics.map((m, d) => [X(d), Y(100 * m.served_rate)]);
+    line(svg, pts, col);
+    pts.forEach(([x, y], d) => {
+      const c = el("circle", { cx: x, cy: y, r: d === state.day ? 5 : 3, fill: col, stroke: "#fff", "stroke-width": d === state.day ? 2 : 0, style: "cursor:pointer" }, svg);
+      c.addEventListener("mousemove", (ev) => {
+        const cal = D.calendar[d], a = D.none.metrics[d], b = D.smart.metrics[d];
+        showTip(ev, `<b>${DOW_RU[cal.dow]}, ${fmtDate(cal.date)} ${kindRu(cal.kind)}</b>` +
+          `<span style="color:#f47230">■</span> без перебалансировки: ${(100 * a.served_rate).toFixed(1)}%<br>` +
+          `<span style="color:#257de0">■</span> наш агент: ${(100 * b.served_rate).toFixed(1)}%<br>` +
+          `фургоны: ${a.van_km.toFixed(0)} / ${b.van_km.toFixed(0)} км`);
+      });
+      c.addEventListener("mouseleave", hideTip);
+      c.addEventListener("click", () => { state.day = d; renderReplay(); });
+    });
+  }
+  const lab = (x, y, t, col) => { const e = el("text", { x, y, "font-size": 12, fill: "#191919" }, svg); e.innerHTML = `<tspan fill="${col}">■</tspan> ${t}`; };
+  lab(pad.l + 6, pad.t + 12, "наш агент", "#257de0");
+  lab(pad.l + 90, pad.t + 12, "без перебалансировки", "#f47230");
+}
+
+// ------------------------------------------------------------------ GA
+function setupGA() {
+  const G = D.ga;
+  const picks = G.tasks.filter(t => t[1] > 0).reduce((s, t) => s + t[1], 0);
+  const drops = -G.tasks.filter(t => t[1] < 0).reduce((s, t) => s + t[1], 0);
+  document.getElementById("gaTask").textContent =
+    `${G.tasks.length} точек (можно забрать ${picks}, нужно привезти ${drops}), ${G.vans} фургона по ${G.cap} мест, смена ${G.shift} мин`;
+  const svg = document.getElementById("gaMap");
+  const base = drawBase(svg, { typeFill: false });
+  const sl = document.getElementById("gaSlider");
+  sl.max = G.frames.length - 1;
+  const render = () => {
+    const f = G.frames[+sl.value];
+    base.top.innerHTML = "";
+    const want = {};
+    for (const [z, q] of G.tasks) want[z] = (want[z] || 0) + q;
+    base.cells.forEach((r, z) => r.setAttribute("fill", want[z] > 0 ? "#fff1e6" : want[z] < 0 ? "#e8f1fc" : "#f7f8fa"));
+    drawRoutes(base.top, f.routes);
+    drawDepot(base.top);
+    document.getElementById("gaStat").innerHTML = f.gen === 0
+      ? `<b>старт: жадный алгоритм</b> · fitness ${f.fit} · ${f.km} км · не обслужено ${f.unserved}`
+      : `<b>поколение ${f.gen}</b> · fitness ${f.fit} · ${f.km} км · не обслужено ${f.unserved}`;
+    drawGAChart(f.gen);
+  };
+  sl.oninput = render;
+  let t = null;
+  document.getElementById("gaPlay").onclick = () => {
+    clearInterval(t); sl.value = 0; render();
+    t = setInterval(() => { if (+sl.value >= +sl.max) return clearInterval(t); sl.value = +sl.value + 1; render(); }, 650);
+  };
+  render();
+  drawGABars();
+}
+function drawGAChart(gen) {
+  const G = D.ga, svg = document.getElementById("gaChart"); svg.innerHTML = "";
+  const W = 560, H = 220, pad = { l: 44, r: 12, t: 12, b: 26 };
+  const vals = G.curve.flatMap(c => [c[1], c[2]]).concat([G.greedy]);
+  const ymin = Math.floor(Math.min(...vals) / 20) * 20, ymax = Math.ceil(Math.max(...vals) / 50) * 50;
+  const gmax = G.curve[G.curve.length - 1][0];
+  const { X, Y } = axes(svg, W, H, pad, gmax, ymin, ymax, "поколение", v => v.toFixed(0), [0, 20, 40, 60, 80].filter(x => x <= gmax).map(x => [x, x]));
+  line(svg, G.curve.map(c => [X(c[0]), Y(c[2])]), "#9dc8f7", 1.5);
+  line(svg, G.curve.map(c => [X(c[0]), Y(c[1])]), "#257de0", 2.5);
+  el("line", { x1: X(0), x2: X(gmax), y1: Y(G.greedy), y2: Y(G.greedy), stroke: "#8a8f96", "stroke-dasharray": "4 3" }, svg);
+  el("line", { x1: X(gen), x2: X(gen), y1: pad.t, y2: H - pad.b, stroke: "#191919" }, svg);
+  const t1 = el("text", { x: X(gmax) - 4, y: Y(G.greedy) - 6, "text-anchor": "end", "font-size": 11, fill: "#5f6368" }, svg); t1.textContent = `жадный: ${G.greedy}`;
+  const last = G.curve[G.curve.length - 1];
+  const t2 = el("text", { x: X(gmax) - 4, y: Y(last[1]) + 16, "text-anchor": "end", "font-size": 12, fill: "#191919" }, svg); t2.textContent = `лучший в популяции: ${last[1]}`;
+  const t3 = el("text", { x: X(4), y: Y(G.curve[3][2]) - 8, "font-size": 11, fill: "#5f6368" }, svg); t3.textContent = "среднее по популяции";
+}
+function drawGABars() {
+  const G = D.ga, svg = document.getElementById("gaBars"); svg.innerHTML = "";
+  const rows = [["Жадный (Week 5)", G.greedy], ["GA + PMX (Week 9–10)", G.frames[G.frames.length - 1].fit],
+    ["Ant System (Week 11)", G.others["Ant System"]], ["Имитация отжига (Week 6)", G.others["Sim. Annealing"]], ["Tabu (Week 6)", G.others["Tabu"]]];
+  const max = Math.max(...rows.map(r => r[1]));
+  rows.forEach(([name, v], i) => {
+    const y = 6 + i * 32, w = (v / max) * 330;
+    const t = el("text", { x: 0, y: y + 17, "font-size": 12, fill: "#191919" }, svg); t.textContent = name;
+    el("rect", { x: 180, y: y + 4, width: w, height: 18, rx: 4, fill: i === 1 ? "#257de0" : "#b6d5f8" }, svg);
+    const t2 = el("text", { x: 186 + w, y: y + 17, "font-size": 12, fill: "#191919" }, svg); t2.textContent = v.toFixed(1);
+  });
+}
+
+// ------------------------------------------------------------------ NN
+let nnZone = null;
+function setupNN() {
+  const sel = document.getElementById("nnDay");
+  D.nn.dow.forEach((d, i) => { const o = document.createElement("option"); o.value = i; o.textContent = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"][d]; sel.appendChild(o); });
+  const bt = drawBase(document.getElementById("nnTruth")), bp = drawBase(document.getElementById("nnPred"));
+  const hr = document.getElementById("nnHour");
+  nnZone = D.city.cells.findIndex(([r, c]) => r === 9 && c === 1);
+  const render = () => {
+    const i = +sel.value, h = +hr.value;
+    document.getElementById("nnHourLbl").textContent = String(h).padStart(2, "0") + ":00";
+    const T = D.nn.truth[i][h], P = D.nn.pred[i][h];
+    const max = Math.max(3, ...T, ...P);
+    for (const [b, V] of [[bt, T], [bp, P]]) {
+      b.cells.forEach((r, z) => {
+        r.setAttribute("fill", seq(V[z], max));
+        r.setAttribute("stroke", z === nnZone ? "#191919" : "none"); r.setAttribute("stroke-width", 2);
+        r.onmousemove = (ev) => showTip(ev, `<b>${TYPES_RU[D.city.type[z]]}</b>истина: ${T[z].toFixed(2)} поездок/ч<br>сеть: ${P[z].toFixed(2)} поездок/ч`);
+        r.onmouseleave = hideTip;
+        r.onclick = () => { nnZone = z; render(); };
+        r.style.cursor = "pointer";
+      });
+      b.top.innerHTML = ""; drawDepot(b.top);
+    }
+    drawProfile(i);
+  };
+  sel.onchange = render; hr.oninput = render; render();
+}
+function drawProfile(i) {
+  const svg = document.getElementById("nnProfile"); svg.innerHTML = "";
+  const z = nnZone, W = 1100, H = 200, pad = { l: 40, r: 12, t: 12, b: 24 };
+  const T = D.nn.truth[i].map(r => r[z]), P = D.nn.pred[i].map(r => r[z]);
+  document.getElementById("nnZoneTitle").textContent = `Профиль зоны (${D.city.cells[z][0]}, ${D.city.cells[z][1]}) — ${TYPES_RU[D.city.type[z]]}: поездок в час по часам`;
+  const ymax = Math.max(1, ...T, ...P) * 1.1;
+  const { X, Y } = axes(svg, W, H, pad, 23, 0, ymax, "час", v => v.toFixed(1), [0, 3, 6, 7, 10, 12, 15, 17, 20, 22].map(x => [x, x]));
+  const bw = (W - pad.l - pad.r) / 24 * 0.8;
+  T.forEach((v, h) => el("rect", { x: X(h) - bw / 2, y: Y(v), width: bw, height: Y(0) - Y(v), rx: 2, fill: "#cce3fd" }, svg));
+  line(svg, P.map((v, h) => [X(h), Y(v)]), "#257de0", 2.5);
+  const l = el("text", { x: pad.l + 8, y: pad.t + 12, "font-size": 12 }, svg);
+  l.innerHTML = `<tspan fill="#9dc8f7">■</tspan> истина   <tspan fill="#257de0">━</tspan> нейросеть`;
+}
+
+// ------------------------------------------------------------------ ACO
+function setupACO() {
+  const box = document.getElementById("acoBtns");
+  const opts = [["0-0", "утро, будни"], ["1-0", "день, будни"], ["2-0", "вечер, будни"], ["3-1", "ночь, выходные"], ["1-1", "день, выходные"]];
+  const base = drawBase(document.getElementById("acoMap"), { typeFill: true });
+  base.cells.forEach(r => r.setAttribute("opacity", 0.45));
+  el("defs", {}, document.getElementById("acoMap")).innerHTML =
+    `<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f47230"/></marker>`;
+  const render = (key) => {
+    [...box.children].forEach(b => b.classList.toggle("on", b.dataset.k === key));
+    base.top.innerHTML = "";
+    const E = D.pheromone[key], wmax = Math.max(...E.map(e => e[2]));
+    for (const [o, d, w] of E) {
+      const x1 = cx(o), y1 = cy(o), x2 = cx(d), y2 = cy(d);
+      const mx = (x1 + x2) / 2 - (y2 - y1) * 0.2, my = (y1 + y2) / 2 + (x2 - x1) * 0.2;
+      const p = el("path", { d: `M${x1},${y1} Q${mx},${my} ${x2},${y2}`, fill: "none", stroke: "#f47230", "stroke-width": 1 + 5 * w / wmax, opacity: 0.85, "marker-end": "url(#ah)" }, base.top);
+      p.addEventListener("mousemove", (ev) => showTip(ev, `<b>${TYPES_RU[D.city.type[o]]} → ${TYPES_RU[D.city.type[d]]}</b>феромон τ = ${w}`));
+      p.addEventListener("mouseleave", hideTip);
+    }
+    drawDepot(base.top);
+  };
+  for (const [k, lab] of opts) { const b = document.createElement("button"); b.textContent = lab; b.dataset.k = k; b.onclick = () => render(k); box.appendChild(b); }
+  const leg = document.createElement("div"); leg.className = "legend";
+  leg.innerHTML = TYPES_RU.map((t, i) => `<span><span class="swatch" style="background:${TYPE_COL[i]}"></span>${t}</span>`).join("");
+  document.getElementById("acoMap").after(leg);
+  render("0-0");
+}
+
+// ------------------------------------------------------------------ exploration
+function setupExplore() {
+  const W = 540, H = 200, pad = { l: 40, r: 12, t: 12, b: 26 };
+  const ticks = [[0, fmtDate(D.calendar[0].date)], [7, fmtDate(D.calendar[7].date)], [14, fmtDate(D.calendar[14].date)], [21, fmtDate(D.calendar[21].date)]];
+  const se = document.getElementById("epsChart");
+  let a = axes(se, W, H, pad, D.days, 0, 32, "", v => v.toFixed(0) + "%", ticks);
+  const pts = [];
+  D.eps.forEach(([d, e], i) => { pts.push([a.X(d), a.Y(100 * e)]); pts.push([a.X(d + 1), a.Y(100 * e)]); });
+  line(se, pts, "#6a4ce2", 2.5);
+  for (const r of D.reheats) { el("line", { x1: a.X(r + 1), x2: a.X(r + 1), y1: pad.t, y2: H - pad.b, stroke: "#ec4647", "stroke-dasharray": "4 3" }, se); const t = el("text", { x: a.X(r + 1) + 4, y: pad.t + 12, "font-size": 11 }, se); t.textContent = "reheat"; }
+  el("line", { x1: a.X(D.city.hotspotDay), x2: a.X(D.city.hotspotDay), y1: pad.t, y2: H - pad.b, stroke: "#8a8f96", "stroke-dasharray": "2 3" }, se);
+  const t = el("text", { x: a.X(D.city.hotspotDay) - 4, y: H - pad.b - 6, "font-size": 11, "text-anchor": "end", fill: "#5f6368" }, se); t.textContent = "новые точки →";
+  const ss = document.getElementById("surChart");
+  const smax = Math.max(...D.surprise.map(s => s[1])) * 1.1;
+  a = axes(ss, W, H, pad, D.days, 0, smax, "", v => v.toFixed(0), ticks);
+  line(ss, D.surprise.map(([d, s]) => [a.X(d), a.Y(s)]), "#257de0");
+  D.surprise.forEach(([d, s]) => {
+    const c = el("circle", { cx: a.X(d), cy: a.Y(s), r: 4, fill: D.reheats.includes(d) ? "#ec4647" : "#257de0" }, ss);
+    c.addEventListener("mousemove", ev => showTip(ev, `<b>${fmtDate(D.calendar[d].date)}</b>сюрприз ${s}${D.reheats.includes(d) ? "<br>→ reheat разведки" : ""}`));
+    c.addEventListener("mouseleave", hideTip);
+  });
+  el("line", { x1: a.X(D.city.hotspotDay), x2: a.X(D.city.hotspotDay), y1: pad.t, y2: H - pad.b, stroke: "#8a8f96", "stroke-dasharray": "2 3" }, ss);
+}
+
+// ------------------------------------------------------------------ rules & alerts
+function setupRules() {
+  const byDay = {};
+  for (const [d, h, r] of D.rules) { const k = `${d}|${r}`; byDay[k] = byDay[k] || { d, r, hours: [] }; byDay[k].hours.push(h); }
+  document.getElementById("ruleFeed").innerHTML = Object.values(byDay).map(x =>
+    `<div class="toast rule"><b>${DOW_RU[D.calendar[x.d].dow]}, ${fmtDate(D.calendar[x.d].date)}</b> · ${ruleRu(x.r)} <span class="small">(в ${x.hours.map(h => String(h).padStart(2, "0") + ":00").join(", ")})</span></div>`).join("") ||
+    `<p class="small">Правила не срабатывали.</p>`;
+  const A = D.alerts;
+  document.getElementById("alertCount").textContent = `— всего ${A.length} за ${D.days} дней`;
+  document.getElementById("alertFeed").innerHTML = A.slice().reverse().slice(0, 60).map(a =>
+    `<div class="toast"><b>${DOW_RU[D.calendar[a.day].dow]}, ${fmtDate(D.calendar[a.day].date)} · ${SLOT_RU[a.slot]}</b> · ${districtRu(a.district)}: самокаты кончались в ${Math.round(100 * a.stockout)}% часов, не хватает ≈${a.missing}</div>`).join("");
+}
+
+// ------------------------------------------------------------------ results & KPIs
+const POL_RU = {
+  "no rebalancing": "Без перебалансировки", "naive history (censored)": "Наивная «по истории» (цензура)",
+  "static map layout": "Статичная расстановка по карте", "smart, no exploration": "Агент без разведки",
+  "smart, constant eps=5%": "Агент, разведка 5% постоянно", "smart v2 (no adaptive ACO / idle explore / rules)": "Агент v2 (без новых идей)",
+  "smart, no holiday rules": "Агент без праздничных правил", "smart (NN+ACO+UCB)": "Наш агент (всё вместе)",
+};
+function setupResults() {
+  const S = D.summary;
+  const none = D.none.metrics.slice(7), smart = D.smart.metrics.slice(7);
+  const rate = (M) => M.reduce((s, m) => s + m.served, 0) / M.reduce((s, m) => s + m.requests, 0);
+  const avg = (M, k) => M.reduce((s, m) => s + m[k], 0) / M.length;
+  document.getElementById("kpis").innerHTML = [
+    [`${(100 * rate(none)).toFixed(0)}% → ${(100 * rate(smart)).toFixed(0)}%`, "обслуженных запросов на поездку"],
+    [`+${Math.round(avg(smart, "served") - avg(none, "served"))}`, "поездок в день с тем же парком"],
+    [`${avg(none, "util_min").toFixed(0)} → ${avg(smart, "util_min").toFixed(0)} мин`, "езды на самокат в день"],
+    [`+${Math.round(avg(smart, "van_km") - avg(none, "van_km"))} км`, "фургонов в день — цена"],
+  ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
+  if (!S) return;
+
+  document.getElementById("resTable").innerHTML =
+    `<tr><th>Стратегия</th><th>Обслужено, %</th><th>Поездок/день</th><th>Потеряно/день</th><th>Фургоны, км/день</th><th>Мин. езды на самокат</th><th>Новые точки, %</th><th>Праздники 29.12–3.01, %</th><th>Праздники, км/день</th></tr>` +
+    S.policies.map(p => `<tr class="${p.policy === "smart (NN+ACO+UCB)" ? "best" : ""}"><td>${POL_RU[p.policy] || p.policy}</td><td>${(100 * p.served_rate).toFixed(1)}</td><td>${p.served_per_day.toFixed(0)}</td><td>${p.lost_per_day.toFixed(0)}</td><td>${p.van_km_per_day.toFixed(0)}</td><td>${p.ride_min_per_scooter.toFixed(1)}</td><td>${(100 * p.hotspot_served_rate).toFixed(1)}</td><td>${p.holiday_served_rate !== undefined ? (100 * p.holiday_served_rate).toFixed(1) : "—"}</td><td>${p.holiday_van_km !== undefined ? p.holiday_van_km.toFixed(0) : "—"}</td></tr>`).join("");
+}
+
+(window.DEMO_DATA ? Promise.resolve(window.DEMO_DATA) : fetch("data.json").then(r => r.json())).then(data => {
+  D = data;
+  setupResults(); setupReplay(); renderReplay(); setupGA(); setupNN(); setupACO(); setupExplore(); setupRules();
+}).catch(err => { document.querySelector("main .wrap").insertAdjacentHTML("afterbegin", `<section><b>Не удалось загрузить data.json:</b> ${err}. Откройте страницу через веб-сервер (GitHub Pages или <code>python -m http.server</code>).</section>`); });
+</script>
+</body>
+</html>

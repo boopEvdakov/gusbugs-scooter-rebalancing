@@ -122,7 +122,7 @@ def fig_zone_roles(city, pred, true, out):
 def fig_dow(city, res, out):
     """Day-of-week pattern learned by the NN for each zone type vs truth."""
     model = res["smart (NN+ACO+UCB)"]["policy"].model
-    base_day = 28
+    base_day = 35                     # an ordinary week after the holidays
     fig, axes = plt.subplots(1, 3, figsize=(14, 3.8), sharey=False)
     for ax, t in zip(axes, [4, 5, 2]):
         zones = np.flatnonzero(city.ztype == t)

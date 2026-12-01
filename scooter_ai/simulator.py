@@ -41,6 +41,9 @@ class Simulator:
         self.util = np.zeros(max_days)
         self.explorers = np.zeros(max_days, int)
         self.unserved_ops = np.zeros(max_days, int)   # tasks dropped by hard constraints
+        self.explorer_supply = np.zeros(shape, np.int16)   # for the demo replay
+        self.at_depot = np.zeros((max_days, 24), np.int16)
+        self.left = np.zeros(shape, np.int32)      # available scooters left at the END of the hour
 
     # ---------------------------------------------------------------- helpers
     def available_mask(self):
@@ -86,6 +89,7 @@ class Simulator:
     def run_day(self, day, policy):
         city = self.city
         for h in range(24):
+            self.router.ctx = (day, h)
             if h == 6:                                       # morning deployment
                 ids = np.flatnonzero(self.charging)
                 if len(ids):
@@ -142,6 +146,9 @@ class Simulator:
         for i in avail:
             stock[self.pos[i]].append(i)
         self.supply[day, h] = [len(s) for s in stock]
+        self.explorer_supply[day, h] = np.bincount(
+            self.pos[avail[self.role[avail] == 1]], minlength=city.Z)
+        self.at_depot[day, h] = int(self.charging.sum())
 
         P = city.dest_probs(day, h)
         trips = []
@@ -166,6 +173,7 @@ class Simulator:
             self.pos[i] = d
             self.obs[day, h, o] += 1
             trips.append((h, o, d))
+        self.left[day, h] = [len(s) for s in stock]
         prev = self.trips[day]
         arr = np.array(trips, int).reshape(-1, 3)
         self.trips[day] = arr if prev is None else np.vstack([prev, arr])

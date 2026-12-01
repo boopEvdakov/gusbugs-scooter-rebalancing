@@ -15,7 +15,7 @@ dropped (zero trips there means "no supply", not "no demand").
 """
 import numpy as np
 
-from city import effective_dow
+from city import day_kind, effective_dow
 
 
 class MLP:
@@ -72,7 +72,7 @@ class DemandModel:
         self.rec_w = np.zeros((Z, 24))
         self.window = window_days
         self.data = []                     # list of (X_day, y_day)
-        self.n_features = self.static.shape[1] + 4 + 7 + 2
+        self.n_features = self.static.shape[1] + 4 + 7 + 2 + 2
         self.net = MLP([self.n_features, *hidden, 1], seed=seed)
         self.mu = None
         self.sd = None
@@ -87,10 +87,12 @@ class DemandModel:
             t = np.array([np.sin(2 * np.pi * h / 24), np.cos(2 * np.pi * h / 24),
                           np.sin(4 * np.pi * h / 24), np.cos(4 * np.pi * h / 24)])
             onehot = np.eye(7)[dow]
+            kind = day_kind(day, h)
+            hol = np.array([kind == "holiday", kind == "pre"], float)
             rec = np.column_stack([self.rec_rate[zones, h],
                                    (self.rec_w[zones, h] > 0.5).astype(float)])
             rows.append(np.column_stack([self.static[zones],
-                                         np.tile(np.concatenate([t, onehot]), (len(zones), 1)),
+                                         np.tile(np.concatenate([t, onehot, hol]), (len(zones), 1)),
                                          rec]))
         return np.vstack(rows)
 

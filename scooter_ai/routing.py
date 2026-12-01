@@ -172,7 +172,7 @@ def pmx(p1, p2, rng):
     return child
 
 
-def genetic(prob, rng, pop=40, gens=60, pc=0.9, pm=0.4, k=3, elite=2):
+def genetic(prob, rng, pop=40, gens=60, pc=0.9, pm=0.4, k=3, elite=2, trace=None):
     n = prob.n
     P = [greedy(prob)[0]] + [rng.permutation(n) for _ in range(pop - 1)]
     fit = np.array([prob.cost(p) for p in P])
@@ -198,6 +198,8 @@ def genetic(prob, rng, pop=40, gens=60, pc=0.9, pm=0.4, k=3, elite=2):
         P = new
         fit = np.array([prob.cost(p) for p in P])
         hist.append(min(hist[-1], fit.min()))
+        if trace is not None:                    # (generation, best, best fitness, mean fitness)
+            trace.append((len(hist) - 1, P[int(np.argmin(fit))].copy(), float(fit.min()), float(fit.mean())))
     b = int(np.argmin(fit))
     return P[b], fit[b], hist
 
@@ -297,6 +299,8 @@ class Router:
         self.rng = np.random.default_rng(seed)
         self.log = []            # (op, problem) captured for the offline benchmark
         self.last_routes = {}
+        self.ctx = None          # (day, hour) set by the simulator, for the demo replay
+        self.history = []        # (day, hour, op, routes, km)
 
     def solve(self, prob, op):
         if prob.n <= 2:
@@ -307,6 +311,8 @@ class Router:
             self.log.append((op, prob))
         routes, km, done = prob.decode(perm)
         self.last_routes[op] = routes
+        if self.ctx is not None and routes:
+            self.history.append((*self.ctx, op, routes, km))
         return routes, km, done
 
     def depot_op(self, counts, op):

@@ -10,24 +10,42 @@ SmartPolicy combines course algorithms:
   * population split exploit / explore    - explorers placed by UCB1 (MCTS, Week 7)
   * exploration schedule like SA temperature (Week 6): high during week 1, then cooling,
     with a "reheat" when the network's error suddenly jumps (the city changed).
+  * adaptive pheromone: a ride from a zone that rarely had scooters deposits MORE pheromone
+    (inverse-propensity weight 1 / coverage), so sparse areas are not under-estimated
+  * idle scooters in crowded zones go exploring instead of standing around
+  * holiday expert rules (Week 4: IF-THEN rules) and shortage alerts
 """
 import math
 
 import numpy as np
 
-from city import SLOT_HOURS, effective_dow, slot_of
+from city import SLOT_HOURS, TYPES, date_of, day_kind, effective_dow, is_new_year_eve, slot_of
 
 
 class PheromoneFlowMap:
-    def __init__(self, Z, rho=0.25, Q=1.0, tau0=0.02):
-        self.rho, self.Q = rho, Q
+    def __init__(self, Z, rho=0.25, Q=1.0, tau0=0.02, max_w=4.0):
+        self.rho, self.Q, self.tau0, self.max_w = rho, Q, tau0, max_w
         self.tau = np.full((4, 2, Z, Z), tau0)       # slot x (weekday/weekend) x O x D
 
-    def update(self, day, slots, o, d, hours):
-        """tau <- (1 - rho) tau + sum_k dtau_k (Ant System update, ants = riders)."""
-        self.tau *= (1 - self.rho)
+    def update(self, day, slots, o, d, hours, supply=None):
+        """tau <- (1 - rho) tau + sum_k dtau_k (Ant System update, ants = riders).
+        Adaptive deposit: dtau_k = Q / coverage(origin, slot), where coverage = share of the
+        slot's hours the origin zone had at least one scooter. A ride from a zone that was
+        rarely covered stands for more hidden demand -> stronger pheromone ("if there is
+        little data in this area, deposit stronger"). Only the layer of today's day type
+        evaporates, so weekday memory is not erased by a weekend."""
         wk = np.array([effective_dow(day, h) in (5, 6) for h in hours], int)
-        np.add.at(self.tau, (slots, wk, o, d), self.Q)
+        for layer in np.unique(wk):
+            self.tau[:, layer] *= (1 - self.rho)
+        w = np.full(len(o), self.Q)
+        if supply is not None:
+            cov = np.stack([(supply[SLOT_HOURS[s]] > 0).mean(0) for s in range(4)])   # (4, Z)
+            w = self.Q / np.maximum(cov[slots, o], 1.0 / self.max_w)
+        np.add.at(self.tau, (slots, wk, o, d), w)
+
+    def departures(self, slot, weekend):
+        """Expected departures per zone in this slot per day (steady state of the update)."""
+        return self.rho * np.maximum(self.tau[slot, int(weekend)] - self.tau0, 0).sum(1)
 
     def dest_distribution(self, slot, weekend):
         t = self.tau[slot, int(weekend)]
@@ -63,6 +81,77 @@ class ZoneUCB:
         mean = mean / (mean.max() + 1e-9)                        # rewards in [0, 1]
         bonus = self.c * np.sqrt(np.log(n.sum() + 2) / (n + 1))
         return mean + bonus
+
+
+class HolidayRules:
+    """A tiny expert system (Week 4). Facts come from the calendar and the map, rules fire
+    IF their condition holds and adjust the plan. In Prolog terms:
+
+        boost(Z, 1.6)  :- pre_holiday(Day), leisure_zone(Z).
+        boost(Z, 2.0)  :- new_year_eve(Day, Hour), nightlife_zone(Z), Hour >= 17.
+        economy(Day)   :- holiday(Day).
+        target(Z, T)   :- economy(Day), need(Z, N), N > 0.5, T is max(1, 0.5 * N).
+        budget(B2)     :- economy(Day), budget(B), B2 is 0.35 * B.
+    """
+
+    def __init__(self, city):
+        share = city.feat / city.feat.sum(1, keepdims=True)
+        self.leisure = (share[:, TYPES.index("mall")] + share[:, TYPES.index("nightlife")]) > 0.3
+        self.nightlife = share[:, TYPES.index("nightlife")] > 0.3
+        self.log = []                                   # (day, hour, rule) - fired rules
+
+    def apply(self, day, hour, need, budget):
+        kind = day_kind(day, hour)
+        fired = []
+        need = need.copy()
+        if kind == "pre":
+            need[self.leisure] *= 1.6
+            fired.append("pre-holiday: x1.6 scooters at malls & entertainment")
+        if is_new_year_eve(day, hour) and hour >= 17:
+            need[self.nightlife] *= 2.0
+            fired.append("New Year's Eve: x2 at nightlife")
+        if kind == "holiday":
+            need = np.where(need > 0.5, np.maximum(1.0, 0.5 * need), 0.0)
+            budget = int(0.35 * budget)
+            fired.append("holiday at home: economy mode (minimum coverage, 35% van budget)")
+        for f in fired:
+            self.log.append((int(day), int(hour), f))
+        return need, budget
+
+
+class ShortageMonitor:
+    """'Almost all scooters in an area are in use' -> notify the operator.
+    Observable signal: in a district (3x3 zones) the stock ran out (0 left at the end of
+    the hour) in most of the supplied zone-hours of a slot. The missing number is estimated
+    from the network's demand forecast minus rides actually served."""
+
+    def __init__(self, city, threshold=0.75, block=3):
+        self.city = city
+        self.threshold = threshold
+        rc = city.coords.astype(int) // block
+        self.district = rc[:, 0] * (city.size // block) + rc[:, 1]
+        self.names = {d: f"district {chr(65 + d // (city.size // block))}{d % (city.size // block) + 1}"
+                      for d in np.unique(self.district)}
+        self.alerts = []                                # dicts
+
+    def check(self, sim, day, model):
+        pred = model.predict(day, list(range(24))) if model.trained else None   # (Z, 24)
+        for s, hours in enumerate(SLOT_HOURS):
+            sup = sim.supply[day, hours] > 0                           # (H, Z)
+            out = (sim.left[day, hours] == 0) & sup
+            for d in np.unique(self.district):
+                z = self.district == d
+                n = sup[:, z].sum()
+                if n < 6:
+                    continue
+                share = out[:, z].sum() / n
+                if share >= self.threshold:
+                    miss = float(out[:, z].sum())          # >= 1 unmet client per stock-out hour
+                    if pred is not None:
+                        p = pred[np.ix_(z, hours)].sum()
+                        miss = max(miss, p - sim.obs[day][np.ix_(hours, np.flatnonzero(z))].sum())
+                    self.alerts.append(dict(day=int(day), slot=s, district=self.names[d],
+                                            stockout=round(float(share), 2), missing=int(round(miss))))
 
 
 class Policy:
@@ -148,7 +237,8 @@ class SmartPolicy(Policy):
 
     def __init__(self, city, model, explore=True, eps_start=0.30, eps_min=0.04,
                  cooling=0.80, warm_days=7, reheat=1.6, k_cov=1.4, ucb_c=1.0,
-                 sigma_km=1.5, budget=None, name=None, seed=0):
+                 sigma_km=1.5, budget=None, name=None, seed=0, aco_w=0.3, holiday_rules=True,
+                 idle_explore=True):
         self.city, self.model = city, model
         self.explore = explore
         self.eps_start, self.eps_min, self.cooling = eps_start, eps_min, cooling
@@ -160,6 +250,10 @@ class SmartPolicy(Policy):
         self.budget = budget or {6: 120, 10: 60, 17: 60, 21: 40}
         self.rng = np.random.default_rng(seed)
         self.name = name or ("smart (NN+ACO+UCB)" if explore else "smart, no exploration")
+        self.aco_w = aco_w
+        self.rules = HolidayRules(city) if holiday_rules else None
+        self.idle_explore = idle_explore
+        self.monitor = ShortageMonitor(city)
         self.err_hist = []
         self.surprise_hist = []
         self.eps_hist = []
@@ -176,6 +270,10 @@ class SmartPolicy(Policy):
         slot = slot_of(hours[0])
         weekend = effective_dow(day, hours[0]) in (5, 6)
         dep = self._expected_departures(sim, day, hours)               # NN: how many
+        if self.model.trained and self.aco_w > 0 and day_kind(day, hours[0]) == "normal":
+            # ACO: where is it "denser" - adaptive pheromone departures for this slot
+            aco = self.flow.departures(slot, weekend) * len(hours) / len(SLOT_HOURS[slot])
+            dep = (1 - self.aco_w) * dep + self.aco_w * aco
         arr = dep @ self.flow.dest_distribution(slot, weekend)          # ACO: where to
         need = self.k_cov * np.maximum(dep - 0.5 * arr, 0.25 * dep)
         if need.sum() > n_avail:
@@ -203,6 +301,8 @@ class SmartPolicy(Policy):
         field = (~sim.charging) & (sim.battery >= 15)
         cur = np.bincount(sim.pos[field], minlength=Z)
         need = self.targets(sim, day, SLOT_HOURS[0], field.sum() + len(workers))
+        if self.rules:
+            need, _ = self.rules.apply(day, 6, need, 0)
         k = allocate(len(workers), np.maximum(need - cur, 0) + 0.05 * need + 1e-6)
         k = batch_stops(k, min_batch=3)                 # fewer, fuller van stops
         for sc, z in zip(workers, np.repeat(np.arange(Z), k)):
@@ -217,14 +317,16 @@ class SmartPolicy(Policy):
         drop[z] = scooters wanted in deficit zone z, weighted to stay NEAR the surplus
                   (ES-style small Gaussian step: w ~ exp(-d^2 / 2 sigma^2))."""
         Z, D = self.city.Z, self.city.road_km
-        if hour == 21 and effective_dow(day, 23) not in (4, 5):
-            return None                                   # night moves only on Fri/Sat
+        if hour == 21 and effective_dow(day, 23) not in (4, 5) and not is_new_year_eve(day, 21):
+            return None                                   # night moves only on Fri/Sat (and NYE)
         hours = SLOT_HOURS[slot_of(hour)] if hour != 21 else [22, 23, 0, 1]
         budget = self.budget[hour]
         avail = sim.available_mask()
         workers = avail & (sim.role == 0)
         cur = np.bincount(sim.pos[workers], minlength=Z)
         need = self.targets(sim, day, hours, cur.sum())
+        if self.rules:
+            need, budget = self.rules.apply(day, hour, need, budget)
         surplus = np.floor(cur - need).astype(int)
         deficit = np.maximum(need - cur, 0)
         if surplus.max() <= 0 or deficit.sum() < 1:
@@ -249,12 +351,21 @@ class SmartPolicy(Policy):
         near = (w_src[:, None] * np.exp(-D[src] ** 2 / (2 * self.sigma ** 2))).sum(0) / w_src.sum()
         w = deficit * (0.1 + near)
         drop = np.minimum(allocate(min(n_pick, int(deficit.sum())), w), np.ceil(deficit)).astype(int)
+        # idle scooters in crowded zones: nothing nearby needs them -> explore a little
+        extra = n_pick - int(drop.sum())
+        if self.explore and self.idle_explore and extra >= 2 and day_kind(day, hour) != "holiday":
+            n_x = min(extra, budget // 4)
+            zones = [z for z in self._explore_zones(slot_of(hour), 12) if deficit[z] < 1 and z not in pick]
+            for i in range(n_x):
+                if zones:
+                    drop[zones[(i // 2) % len(zones)]] += 1
         return pick, batch_stops(drop, min_batch=2)
 
     # ---------------------------------------------------------------- learning
     def end_of_day(self, sim, day):
         s, o, d = sim.slot_of_trips(day)
-        self.flow.update(day, s, o, d, sim.trips[day][:, 0])
+        self.flow.update(day, s, o, d, sim.trips[day][:, 0], supply=sim.supply[day])
+        self.monitor.check(sim, day, self.model)
         self.ucb.update(sim.obs[day], sim.supply[day])
         surprise = None
         if self.model.trained:                            # per-zone surprise BEFORE retrain
