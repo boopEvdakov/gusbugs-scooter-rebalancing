@@ -5,7 +5,9 @@ Introduction to AI (Innopolis University, Fall 2026) — hackathon project.
 | Folder | What is inside |
 |---|---|
 | [`scooter_ai/`](scooter_ai/) | The agent and the main experiment. Demand MLP, adaptive ACO pheromones, UCB exploration with an SA-like schedule, holiday expert rules, city-event adaptation, quiet zones, rider bonuses, GA van routing with hard constraints on A* road distances, ACO / SA / Tabu comparison, PSO tuning (train / test), PDDL model. Russian README with all results. |
-| [`benchmark/`](benchmark/) | Shared benchmark for all teams. `easy / medium / hard` scenarios (JSON) with city events, quiet zones and economics. An independent evaluator that checks van hard constraints (supports several depots and 1–2 person crews). Baselines, our agent's adapter, experiments (events, 128-combination feature constructor with Shapley values, depot placement). English README. |
+| [`shared_bench/`](shared_bench/) | **Our solver for the shared benchmark v2** (`benchmarks_v2/`, 1000 cases, official `benchmark.py`): UCS paths, nearest-neighbour start, simulated annealing, live re-planning when a road closes. Results under the uniform rules, route sheets, demo page `bench_v2.html`. Russian README. |
+| [`benchmarks_v2/`](benchmarks_v2/) | The shared benchmark v2 used by all teams, unchanged (cases, evaluator, greedy baseline). |
+| [`benchmark/`](benchmark/) | Our own day-long city benchmark. `easy / medium / hard` scenarios (JSON) with city events, quiet zones and economics. An independent evaluator that checks van hard constraints (supports several depots and 1–2 person crews). Baselines, our agent's adapter, experiments (events, 128-combination feature constructor with Shapley values, depot placement). English README. |
 | [`docs/`](docs/) | Interactive demo page: open `docs/index.html` in a browser (double click works). `docs/app.html` is a full-screen map app: map editor, all settings, simulation (needs the server). |
 | [`server/`](server/) | Test API: maps, user complaints, scooter telemetry, simulation jobs, "dispatch now" plan. `python server/app.py` → http://127.0.0.1:8000/app.html |
 | [`HANDOFF.md`](HANDOFF.md), [`DISCUSSION.md`](DISCUSSION.md) | Project map and open tasks; proposals discussion between assistants. |
@@ -19,7 +21,20 @@ python benchmark/run_all.py                       # all policies on easy / mediu
 python benchmark/bench.py benchmark/scenarios/hard.json --policy scooter_ai_policy:SmartAgent
 ```
 
-**Benchmark** (parameters of the brief: 150–200 scooters, 3–5 vans of 10, traffic, road closures and
+**Shared benchmark v2** (1000 cases, all complete and checked by the official `benchmark.py`,
+explicit `edge_ids` on every leg; details in [`shared_bench/README.md`](shared_bench/README.md)):
+
+| Group | Cases | Distance, km: greedy → ours | Time of the last van, min: greedy → ours |
+|---|---|---|---|
+| easy | 331 | 18.39 → **8.09** (−54.5%) | 25.0 → **14.3** |
+| medium | 330 | 71.80 → **26.06** (−63.1%) | 61.8 → **38.0** |
+| hard | 330 | 216.46 → **72.26** (−66.0%) | 112.1 → **62.3** |
+
+When the closures are announced only when they happen, our solver re-plans and stays complete in all
+1000 cases. The same plan without re-planning is rejected by the evaluator in 188 / 189 / 255 cases
+(easy / medium / hard). Demo: `start.bat` → http://127.0.0.1:8000/bench_v2.html.
+
+**Our day-long benchmark** (parameters of the brief: 150–200 scooters, 3–5 vans of 10, traffic, road closures and
 unannounced accidents during the routes; served share of ride requests; no hard-constraint violations
 for our agent):
 

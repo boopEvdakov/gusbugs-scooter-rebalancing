@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Общий бенчмарк v2 — наше решение</title>
+<style>
+  :root { --bg: #eef1f4; --panel: #fff; --ink: #1b1f24; --ink2: #5d6670; --line: #e2e6ea; --blue: #1c7ed6; --red: #e03131; --green: #2b8a3e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  #top { position: fixed; top: 0; left: 0; right: 0; height: 52px; background: #17202b; color: #fff; display: flex; align-items: center; gap: 12px; padding: 0 14px; z-index: 20; }
+  #top b { font-size: 16px; }
+  #top .sp { flex: 1; }
+  #top .pill { background: rgba(255,255,255,.1); border-radius: 99px; padding: 4px 12px; font-size: 13px; }
+  #top button { background: #2f9e44; color: #fff; border: 0; border-radius: 8px; padding: 8px 16px; font-weight: 700; cursor: pointer; font-size: 14px; }
+  #top button.ghost { background: rgba(255,255,255,.12); font-weight: 600; }
+  #top a { color: #cfd8e3; font-size: 13px; }
+  #side { position: fixed; top: 52px; left: 0; bottom: 0; width: 400px; background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; overflow-x: hidden; }
+  #map { position: fixed; top: 52px; left: 400px; right: 0; bottom: 64px; }
+  #map svg { width: 100%; height: 100%; display: block; background: #e9edf1; }
+  #player { position: fixed; left: 400px; right: 0; bottom: 0; height: 64px; background: #fff; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+  #player input[type=range] { flex: 1; }
+  #clock { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 120px; }
+  details { border-bottom: 1px solid var(--line); }
+  summary { padding: 12px 16px; font-weight: 700; cursor: pointer; }
+  .sec { padding: 0 16px 14px; }
+  .row { display: flex; gap: 8px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+  .row label { min-width: 90px; color: var(--ink2); }
+  select, input[type=number] { font: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; background: #fff; }
+  .btn { border: 1px solid var(--line); background: #f8f9fa; border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; }
+  .btn.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .hint { color: var(--ink2); font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+  td, th { padding: 4px 4px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
+  td:first-child, th:first-child { text-align: left; }
+  th { color: var(--ink2); font-weight: 600; }
+  .runs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .runs .btn { text-align: left; font-size: 12.5px; }
+  .good { color: var(--green); font-weight: 700; }
+  .bad { color: var(--red); font-weight: 700; }
+  .sheet h5 { margin: 10px 0 4px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .path { color: var(--ink2); font-size: 11.5px; word-break: break-all; }
+  #banner { position: fixed; top: 64px; right: 14px; max-width: 460px; background: #fff4e6; border: 1px solid #ffc078; border-radius: 10px; padding: 10px 12px; display: none; z-index: 12; font-size: 13px; }
+  #toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #17202b; color: #fff; padding: 8px 14px; border-radius: 8px; display: none; z-index: 30; }
+  text { font-family: system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<div id="top">
+  <b>🛴 Общий бенчмарк v2</b>
+  <span class="pill" id="status">выберите сценарий</span>
+  <span class="sp"></span>
+  <a href="app.html">← карта города</a>
+  <button id="solveBtn">▶ Решить</button>
+</div>
+
+<div id="side">
+  <details open><summary>Сценарий</summary><div class="sec">
+    <div class="row"><label>Сложность</label><select id="diff"></select></div>
+    <div class="row"><label>Период</label><select id="period"></select></div>
+    <div class="row"><label>Сценарий</label><select id="caseSel" style="flex:1"></select></div>
+    <div class="row"><label>Свой JSON</label><input type="file" id="file" accept=".json"></div>
+    <div id="caseInfo" class="hint"></div>
+  </div></details>
+
+  <details open><summary>Решения и итоговые метрики</summary><div class="sec">
+    <div class="runs" id="runs"></div>
+    <div style="margin-top:8px" id="metrics"></div>
+    <div class="hint" style="margin-top:6px">Все цифры даёт официальный <code>benchmark.py</code>.
+      Метрика 1 — время последнего фургона, метрика 2 — суммарный пробег. Пути заданы явными <code>edge_ids</code>.</div>
+  </div></details>
+
+  <details open><summary>Перекрытия и перепланирование</summary><div class="sec" id="events"></div></details>
+
+  <details open><summary>План распределения и маршрутные листы</summary><div class="sec sheet" id="sheets"></div></details>
+</div>
+
+<div id="map"><svg id="svg"></svg></div>
+<div id="banner"></div>
+<div id="player">
+  <button class="btn" id="play">▶</button>
+  <span id="clock">0.0 мин</span>
+  <input type="range" id="time" min="0" max="100" step="0.1" value="0">
+  <select id="speed"><option value="2">×2</option><option value="5" selected>×5</option><option value="15">×15</option></select>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const COLORS = ["#1c7ed6", "#e8590c", "#9c36b5", "#2b8a3e", "#c2255c"];
+const RUNS = [["greedy", "Greedy (база набора)"], ["ours", "Наше: SA, перекрытия известны"],
+  ["replan", "Наше: перекрытия в пути, перепланирование"], ["no_replan", "Наше: перекрытия в пути, без перепланирования"]];
+let CASES = [], CASE = null, RES = null, RUN = "ours", T = 0, playing = false, GEO = null;
+
+function toast(t, ms = 2500) { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = "none", ms); }
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+async function api(path, opt) { const r = await fetch("/api" + path, opt); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j; }
+
+// ---------------------------------------------------------------- case list
+async function loadCases() {
+  try { CASES = await api("/v2/cases"); }
+  catch (e) { $("status").textContent = "нет API: запустите start.bat"; $("caseInfo").innerHTML = `<b class="bad">${e.message}</b><br>Страница работает только через сервер: <code>start.bat</code> → http://127.0.0.1:8000/bench_v2.html`; return; }
+  const diffs = [...new Set(CASES.map(c => c.difficulty))];
+  $("diff").innerHTML = diffs.map(d => `<option>${d}</option>`).join("");
+  const q = new URLSearchParams(location.search);
+  const want = q.get("case") && CASES.find(c => c.id === q.get("case"));
+  if (want) $("diff").value = want.difficulty;
+  fillPeriods(want);
+  if (q.get("run")) RUN = q.get("run");
+  if (want && q.get("job")) { await caseReady; showJob(q.get("job")); }
+  else if (want && q.get("solve")) { await caseReady; solve(); }
+}
+function fillPeriods(want) {
+  const ps = [...new Set(CASES.filter(c => c.difficulty === $("diff").value).map(c => c.period))];
+  $("period").innerHTML = ps.map(p => `<option>${p}</option>`).join("");
+  if (want) $("period").value = want.period;
+  fillCases(want);
+}
+function fillCases(want) {
+  const cs = CASES.filter(c => c.difficulty === $("diff").value && c.period === $("period").value);
+  $("caseSel").innerHTML = cs.map(c => `<option value="${c.id}">${c.id} · ${c.stations} ст., ${c.trucks} фург., перекрытий ${c.closures}</option>`).join("");
+  if (want) $("caseSel").value = want.id;
+  pickCase($("caseSel").value);
+}
+$("diff").onchange = () => fillPeriods();
+$("period").onchange = () => fillCases();
+$("caseSel").onchange = () => pickCase($("caseSel").value);
+$("file").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try { setCase(JSON.parse(await f.text())); toast("Сценарий загружен, нажмите «Решить»"); } catch (err) { toast("Не JSON: " + err.message); }
+};
+let caseReady = Promise.resolve();
+async function pickCase(id) { if (!id) return; caseReady = api("/v2/cases/" + id).then(setCase); return caseReady; }
+async function showJob(id) { const j = await api("/jobs/" + id); if (j.status === "done") { RES = j.result; afterSolve(); } }
+function afterSolve() {
+  $("status").textContent = `${CASE.id}: решено за ${RES.seconds} с`;
+  if (!RES[RUN]) RUN = "ours";
+  T = 0; renderRuns(); renderMetrics(); renderEvents(); renderSheets(); setMax();
+  const q = new URLSearchParams(location.search); if (q.get("t")) { T = Math.min(+q.get("t"), +$("time").max); $("time").value = T; }
+  draw();
+}
+
+function setCase(c) {
+  CASE = c; RES = null; T = 0; $("time").value = 0;
+  const stock = c.stations.reduce((a, s) => a + s.available, 0);
+  const moves = c.stations.reduce((a, s) => a + Math.max(0, s.available - s.target), 0);
+  $("caseInfo").innerHTML = `<b>${c.id}</b>: период ${c.period}, срок ${c.deadline_minutes} мин.<br>${c.nodes.length} узлов, ${c.edges.length} дорог, ${c.stations.length} парковок,
+    ${stock} самокатов, перевезти нужно ${moves}.<br>${c.trucks.length} фургона по ${c.trucks[0].capacity} мест, на старте пустые.
+    Перекрытий: ${c.events.length}${c.events.length ? " (" + c.events.map(e => `на ${e.at_minute}-й мин`).join(", ") + ")" : ""}.`;
+  $("status").textContent = c.id; $("metrics").innerHTML = ""; $("sheets").innerHTML = ""; $("events").innerHTML = "";
+  layout(); renderRuns(); draw();
+}
+
+// ---------------------------------------------------------------- geometry
+function layout() {
+  const nodes = CASE.nodes, has = nodes.every(n => n.x_km !== undefined);
+  const pos = {};
+  nodes.forEach((n, i) => {
+    if (has) pos[n.id] = [n.x_km, -n.y_km];
+    else { const a = 2 * Math.PI * i / nodes.length; pos[n.id] = [Math.cos(a), Math.sin(a)]; }
+  });
+  const xs = Object.values(pos).map(p => p[0]), ys = Object.values(pos).map(p => p[1]);
+  const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
+  const span = Math.max(maxx - minx, maxy - miny) || 1, W = 1000, pad = 60, k = (W - 2 * pad) / span;
+  for (const id in pos) pos[id] = [pad + (pos[id][0] - minx) * k, pad + (pos[id][1] - miny) * k];
+  const edges = Object.fromEntries(CASE.edges.map(e => [e.id, e]));
+  GEO = { pos, edges, W: pad * 2 + (maxx - minx) * k, H: pad * 2 + (maxy - miny) * k, r: Math.max(7, Math.min(16, 260 / Math.sqrt(nodes.length))) };
+}
+
+// ---------------------------------------------------------------- solve
+$("solveBtn").onclick = () => solve();
+async function solve() {
+  if (!CASE) return;
+  $("status").textContent = "решаем…"; $("solveBtn").disabled = true;
+  try {
+    const { job_id } = await api("/v2/solve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ case: CASE }) });
+    for (;;) {
+      await new Promise(r => setTimeout(r, 700));
+      const j = await api("/jobs/" + job_id);
+      if (j.status === "done") { RES = j.result; break; }
+      if (j.status === "error") throw new Error(j.error);
+      $("status").textContent = `решаем… ${j.seconds || 0} с`;
+    }
+    afterSolve();
+  } catch (e) { $("status").textContent = "ошибка"; toast(e.message, 5000); }
+  $("solveBtn").disabled = false;
+}
+
+function renderRuns() {
+  $("runs").innerHTML = RUNS.filter(([k]) => !RES || RES[k]).map(([k, t]) =>
+    `<button class="btn ${k === RUN ? "on" : ""}" data-k="${k}">${t}</button>`).join("");
+  $("runs").querySelectorAll("button").forEach(b => b.onclick = () => { RUN = b.dataset.k; T = 0; renderRuns(); renderSheets(); setMax(); draw(); });
+}
+const f1 = (x) => x === undefined ? "—" : (+x).toFixed(1), f2 = (x) => x === undefined ? "—" : (+x).toFixed(2);
+function renderMetrics() {
+  const ks = RUNS.map(r => r[0]).filter(k => RES[k]);
+  const head = { greedy: "Greedy", ours: "Наше", replan: "Перепл.", no_replan: "Без перепл." };
+  const g = RES.greedy;
+  const row = (name, fn) => `<tr><td>${name}</td>${ks.map(k => `<td>${fn(RES[k])}</td>`).join("")}</tr>`;
+  $("metrics").innerHTML = `<table><tr><th></th>${ks.map(k => `<th>${head[k]}</th>`).join("")}</tr>` +
+    row("Допустимо", r => r.ok ? '<span class="good">да</span>' : '<span class="bad">отклонено</span>') +
+    row("Полный план", r => r.ok ? (r.complete ? '<span class="good">да</span>' : '<span class="bad">нет</span>') : "—") +
+    row("Дефицит", r => r.ok ? r.unmet_target : "—") +
+    row("<b>Метрика 1</b>: время, мин", r => r.ok ? `<b>${f1(r.makespan_minutes)}</b>` : "—") +
+    row("<b>Метрика 2</b>: пробег, км", r => r.ok ? `<b>${f2(r.distance_km)}</b>` : "—") +
+    row("Пробег к greedy", r => r.ok && g.ok ? `${(100 * (r.distance_km / g.distance_km - 1)).toFixed(0)}%` : "—") +
+    row("Сумма минут фургонов", r => r.ok ? f1(r.vehicle_minutes) : "—") + "</table>" +
+    (RES.no_replan && !RES.no_replan.ok ? `<div class="hint" style="margin-top:6px">Без перепланирования оценщик отклонил план: <b class="bad">${RES.no_replan.error}</b></div>` : "");
+}
+function renderEvents() {
+  if (!CASE.events.length) { $("events").innerHTML = '<div class="hint">В этом сценарии перекрытий нет.</div>'; return; }
+  const names = (ids) => [...new Set(ids.map(id => { const e = GEO.edges[id]; return [e.from, e.to].sort().join("↔"); }))].join(", ");
+  let h = "<table><tr><th>Минута</th><th>Что закрыто</th><th>Реакция</th></tr>";
+  for (const e of CASE.events) {
+    const rp = RES && RES.replan && RES.replan.replans ? RES.replan.replans.find(x => Math.abs(x.at_minute - e.at_minute) < 1e-6) : null;
+    h += `<tr><td>${e.at_minute}</td><td>${names(e.edge_ids)}</td><td>${rp ? `в пути ${rp.vans_on_road} фург. → остаток работы перепланирован` : (RES ? "все фургоны уже закончили" : "—")}</td></tr>`;
+  }
+  $("events").innerHTML = h + "</table><div class='hint' style='margin-top:6px'>В режиме «перекрытия в пути» решатель не видит перекрытий заранее. В момент события фургоны сообщают, где они, и решатель заново планирует оставшуюся работу.</div>";
+}
+function routesOf(run) {
+  const r = RES && RES[run];
+  if (!r) return null;
+  if (r.ok) return r.routes;
+  return null;
+}
+function renderSheets() {
+  if (!RES) return;
+  const r = RES[RUN];
+  if (!r.ok) {               // rejected: show the plan that was submitted
+    $("sheets").innerHTML = `<div class="bad">Оценщик отклонил этот план: ${r.error}</div>` + r.solution.routes.map((rt, i) =>
+      `<h5><span class="dot" style="background:${COLORS[i % 5]}"></span>${rt.truck_id}</h5><div class="path">${rt.stops.map(s => `${s.station_id} ${s.pickup ? "+" + s.pickup : "−" + (s.drop || 0)}`).join(" → ")}</div>`).join("");
+    return;
+  }
+  const node2st = Object.fromEntries(CASE.stations.map(s => [s.node_id, s.id]));
+  let h = "<b>План распределения</b><table><tr><th>Фургон</th><th>Парковки (забрать + / оставить −)</th><th>Км</th><th>Мин</th></tr>";
+  r.routes.forEach((rt, i) => {
+    h += `<tr><td><span class="dot" style="background:${COLORS[i % 5]}"></span> ${rt.truck_id}</td><td style="text-align:left">${rt.visits.map(v => `${v.station_id} ${v.pickup ? "+" + v.pickup : ""}${v.drop ? "−" + v.drop : ""}`).join(", ") || "не выезжал"}</td><td>${f2(rt.distance_km)}</td><td>${f1(rt.minutes)}</td></tr>`;
+  });
+  h += "</table>";
+  r.routes.forEach((rt, i) => {
+    if (!rt.visits.length) return;
+    h += `<h5><span class="dot" style="background:${COLORS[i % 5]}"></span>Маршрутный лист ${rt.truck_id}: ${f2(rt.distance_km)} км, закончил на ${f1(rt.minutes)}-й мин</h5>`;
+    h += "<table><tr><th>#</th><th>Куда</th><th>Путь по дорогам</th><th>Выезд</th><th>Прибытие</th><th>Груз</th></tr>";
+    let start = 0, leave = 0;
+    rt.visits.forEach((v, j) => {
+      const tr = rt.traversals.slice(start, v.edges_traversed);
+      const path = tr.length ? [GEO.edges[tr[0].edge_id].from, ...tr.map(t => GEO.edges[t.edge_id].to)].join("→") : "на месте";
+      h += `<tr><td>${j + 1}</td><td>${v.station_id} ${v.pickup ? "+" + v.pickup : ""}${v.drop ? "−" + v.drop : ""}</td><td class="path" style="text-align:left">${path}</td><td>${f1(tr.length ? tr[0].depart_minute : leave)}</td><td>${f1(v.at_minute)}</td><td>${v.load_after}</td></tr>`;
+      start = v.edges_traversed; leave = v.at_minute;
+    });
+    h += "</table>";
+    if (rt.reroutes && rt.reroutes.length) h += `<div class="hint">Оценщик перестроил путь ${rt.reroutes.length} раз.</div>`;
+  });
+  $("sheets").innerHTML = h + `<p><b>Итог:</b> метрика 1 — ${f1(r.makespan_minutes)} мин, метрика 2 — ${f2(r.distance_km)} км.</p>`;
+}
+
+// ---------------------------------------------------------------- drawing
+function setMax() { const r = RES && RES[RUN]; const m = r && r.ok ? r.makespan_minutes : (CASE.events.length ? Math.max(...CASE.events.map(e => e.at_minute)) + 5 : 10); $("time").max = Math.max(1, m); $("time").value = T; }
+function closedAt(t) { const s = new Set(); for (const e of CASE.events) if (e.at_minute <= t + 1e-9) e.edge_ids.forEach(id => s.add(id)); return s; }
+function vanAt(rt, t) {
+  let node = null, frac = null;
+  for (const tr of rt.traversals) {
+    if (t >= tr.arrive_minute) { node = GEO.edges[tr.edge_id].to; continue; }
+    if (t >= tr.depart_minute) { frac = [tr, (t - tr.depart_minute) / (tr.arrive_minute - tr.depart_minute)]; }
+    break;
+  }
+  if (frac) { const e = GEO.edges[frac[0].edge_id], a = GEO.pos[e.from], b = GEO.pos[e.to]; return [a[0] + (b[0] - a[0]) * frac[1], a[1] + (b[1] - a[1]) * frac[1]]; }
+  return GEO.pos[node || CASE.trucks.find(x => x.id === rt.truck_id).start_node_id];
+}
+function draw() {
+  const svg = $("svg"); svg.innerHTML = "";
+  if (!CASE) return;
+  svg.setAttribute("viewBox", `0 0 ${GEO.W} ${GEO.H}`);
+  const r = RES && RES[RUN], routes = r && r.ok ? r.routes : null;
+  const closed = closedAt(T), seen = new Set();
+  const gE = el("g", {}, svg), gP = el("g", {}, svg), gN = el("g", {}, svg), gV = el("g", {}, svg);
+  for (const e of CASE.edges) {
+    const key = [e.from, e.to].sort().join("|"); if (seen.has(key)) continue; seen.add(key);
+    const a = GEO.pos[e.from], b = GEO.pos[e.to], isC = closed.has(e.id);
+    el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: isC ? "#e03131" : "#fff", "stroke-width": isC ? 6 : 7, "stroke-linecap": "round", "stroke-dasharray": isC ? "10 8" : "" }, gE);
+    if (isC) { const t = el("text", { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 + 7, "text-anchor": "middle", "font-size": 22 }, gE); t.textContent = "⛔"; }
+  }
+  // driven paths so far
+  if (routes) routes.forEach((rt, i) => {
+    for (const tr of rt.traversals) {
+      if (tr.depart_minute > T) break;
+      const e = GEO.edges[tr.edge_id], a = GEO.pos[e.from], b0 = GEO.pos[e.to];
+      const f = Math.min(1, (T - tr.depart_minute) / (tr.arrive_minute - tr.depart_minute));
+      const b = [a[0] + (b0[0] - a[0]) * f, a[1] + (b0[1] - a[1]) * f];
+      el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: COLORS[i % 5], "stroke-width": 4, opacity: .75, "stroke-linecap": "round" }, gP);
+    }
+  });
+  else if (r && !r.ok) r.solution.routes.forEach((rt, i) => {
+    for (const s of rt.stops) for (const id of (s.edge_ids || [])) {
+      const e = GEO.edges[id], a = GEO.pos[e.from], b = GEO.pos[e.to];
+      el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: COLORS[i % 5], "stroke-width": 3, "stroke-dasharray": "6 5", opacity: .8 }, gP);
+    }
+  });
+  // stock at time T
+  const stock = Object.fromEntries(CASE.stations.map(s => [s.id, s.available]));
+  if (routes) for (const rt of routes) for (const v of rt.visits) if (v.at_minute <= T + 1e-9) stock[v.station_id] += (v.drop || 0) - (v.pickup || 0);
+  const st = Object.fromEntries(CASE.stations.map(s => [s.node_id, s]));
+  for (const n of CASE.nodes) {
+    const [x, y] = GEO.pos[n.id], s = st[n.id];
+    if (!s) { el("circle", { cx: x, cy: y, r: GEO.r * .35, fill: "#adb5bd" }, gN); continue; }
+    const d = stock[s.id] - s.target;
+    el("circle", { cx: x, cy: y, r: GEO.r, fill: d > 0 ? "#d3f9d8" : d < 0 ? "#ffe3e3" : "#f1f3f5", stroke: d > 0 ? "#2b8a3e" : d < 0 ? "#e03131" : "#adb5bd", "stroke-width": 2.5 }, gN);
+    const t = el("text", { x, y: y + 4, "text-anchor": "middle", "font-size": Math.max(10, GEO.r * .9), "font-weight": 700, fill: d > 0 ? "#2b8a3e" : d < 0 ? "#c92a2a" : "#868e96" }, gN);
+    t.textContent = d > 0 ? "+" + d : d < 0 ? "−" + (-d) : "✓";
+    const lab = el("text", { x, y: y - GEO.r - 3, "text-anchor": "middle", "font-size": 10, fill: "#868e96" }, gN); lab.textContent = s.id;
+  }
+  // vans
+  const vans = routes || CASE.trucks.map(t => ({ truck_id: t.id, traversals: [], visits: [] }));
+  vans.forEach((rt, i) => {
+    const [x, y] = vanAt(rt, T);
+    let load = 0; for (const v of rt.visits || []) if (v.at_minute <= T + 1e-9) load = v.load_after;
+    el("rect", { x: x - 15, y: y - 11, width: 30, height: 22, rx: 6, fill: COLORS[i % 5], stroke: "#fff", "stroke-width": 2 }, gV);
+    const t = el("text", { x, y: y + 5, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: "#fff" }, gV); t.textContent = load;
+  });
+  $("clock").textContent = `${T.toFixed(1)} мин`;
+  const ev = CASE.events.filter(e => e.at_minute <= T + 1e-9);
+  const b = $("banner");
+  if (ev.length && RES) {
+    const last = ev[ev.length - 1];
+    b.style.display = "block";
+    b.innerHTML = `⛔ <b>${last.at_minute}-я минута:</b> закрыта дорога. ` + ({ replan: "Решатель узнал об этом только сейчас и перепланировал остаток работы фургонов в пути.",
+      ours: "В этом режиме перекрытие известно заранее (оно есть во входном файле), пути его обходят.",
+      no_replan: "План не меняли — фургон въезжает на закрытую дорогу, оценщик отклоняет решение.",
+      greedy: "Greedy не задаёт пути: оценщик сам ищет объезд." })[RUN];
+  } else b.style.display = "none";
+}
+
+$("time").oninput = () => { T = +$("time").value; draw(); };
+$("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "⏸" : "▶"; if (playing && T >= +$("time").max) T = 0; tick(); };
+let last = 0;
+function tick(ts) {
+  if (!playing) return;
+  if (ts && last) { T = Math.min(+$("time").max, T + (ts - last) / 1000 * +$("speed").value); $("time").value = T; draw(); if (T >= +$("time").max) { playing = false; $("play").textContent = "▶"; } }
+  last = ts || 0; if (playing) requestAnimationFrame(tick); else last = 0;
+}
+addEventListener("keydown", (e) => { if (e.code === "Space" && e.target.tagName !== "INPUT") { e.preventDefault(); $("play").click(); } });
+loadCases();
+</script>
+</body>
+</html>

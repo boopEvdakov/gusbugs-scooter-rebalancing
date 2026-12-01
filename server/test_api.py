@@ -77,6 +77,21 @@ def main():
         print("     error:", j.get("error"))
     st, r = call("DELETE", f"/api/maps/{mid}")
     good &= check("delete map", st == 200)
+    # shared benchmark v2
+    st, cases = call("GET", "/api/v2/cases")
+    good &= check("v2 case list", st == 200 and len(cases) == 1000)
+    st, case = call("GET", "/api/v2/cases/edge_closure_detour")
+    st, r = call("POST", "/api/v2/solve", {"case": case})
+    job = r["job_id"]
+    for _ in range(60):
+        time.sleep(0.5)
+        st, j = call("GET", f"/api/jobs/{job}?result=0")
+        if j["status"] in ("done", "error"):
+            break
+    st, j = call("GET", f"/api/jobs/{job}")
+    res = j.get("result", {})
+    good &= check("v2 solve (official evaluator)", j["status"] == "done" and res["ours"]["complete"]
+                  and res["replan"]["complete"] and not res["no_replan"]["ok"])
     print("ALL OK" if good else "SOME CHECKS FAILED")
     sys.exit(0 if good else 1)
 

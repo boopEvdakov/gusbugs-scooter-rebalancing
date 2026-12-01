@@ -175,7 +175,7 @@ class MyPolicy:
         return [                                        # one list of stops per van
             [{"zone": 17, "drop": 8}, {"zone": 40, "drop": 2},
              {"zone": DEPOT, "reload": True}, {"zone": 41, "drop": 9}],
-        ]                                               # a van leaves the depot full (from the charged pool)
+        ]                                               # a van starts empty and loads charged scooters at the depot
 
     def plan(self, obs, op):                            # other operations (day / night)
         return [[{"zone": 5, "pick": [12, 87, 140]}, {"zone": 9, "drop": 3}]]

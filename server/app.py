@@ -40,6 +40,9 @@ API_DOC = {
     "POST /api/telemetry": "{map_id, scooters:[{id, cell:[r,c], battery, charging}], trips:[{origin:[r,c], dest:[r,c], minutes, hour}]}",
     "GET /api/stats?map_id=": "scooter statistics: by cell, battery, trips by hour, complaints",
     "POST /api/plan": "{map_id, op: morning|day|night|deploy, hour, vans, shift_min, crew} -> van routes for the latest telemetry",
+    "GET /api/v2/cases": "shared benchmark v2: list of the 1000 cases (manifest)",
+    "GET /api/v2/cases/{id}": "one case of the shared benchmark",
+    "POST /api/v2/solve": "{case_id | case (v2 JSON), seed} -> {job_id}; greedy, our solver, live closures with / without re-planning, all checked by the official benchmark.py",
 }
 
 
@@ -114,12 +117,16 @@ class Handler(SimpleHTTPRequestHandler):
                 if method == "DELETE" and len(p) == 2:
                     engine.delete_map(p[1])
                     return self._send(200, dict(deleted=p[1]))
-            if method == "POST" and (p == ["simulate"] or p == ["depots", "optimize"]):
+            if p[0] == "v2" and method == "GET" and p[1:] == ["cases"]:
+                return self._send(200, engine.v2_cases())
+            if p[0] == "v2" and method == "GET" and len(p) == 3 and p[1] == "cases":
+                return self._send(200, engine.v2_case(p[2]))
+            if method == "POST" and (p == ["simulate"] or p == ["depots", "optimize"] or p == ["v2", "solve"]):
                 payload = self._body()
                 job_id = uuid.uuid4().hex[:10]
                 with LOCK:
                     JOBS[job_id] = dict(status="queued", created=time.time(), kind=p[0])
-                fn = "run_simulation" if p == ["simulate"] else "optimize_depots"
+                fn = {"simulate": "run_simulation", "depots": "optimize_depots", "v2": "v2_solve"}[p[0]]
                 threading.Thread(target=_run_job, args=(job_id, payload, fn), daemon=True).start()
                 return self._send(202, dict(job_id=job_id))
             if p[0] == "jobs" and len(p) == 2 and method == "GET":

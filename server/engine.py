@@ -314,3 +314,70 @@ def optimize_depots(payload):
                                    saved_rub_per_day=round(row["profit_per_day"] - cur_row["profit_per_day"]), **row))
     out["seconds"] = round(time.time() - t0, 1)
     return jsonable(out)
+
+
+# ---------------------------------------------------------------- shared benchmark v2
+V2_DIR = os.path.join(ROOT, "benchmarks_v2")
+_V2 = {}
+
+
+def _v2():
+    """The official evaluator of the shared benchmark and our solver (loaded once per process)."""
+    if not _V2:
+        if not os.path.isfile(os.path.join(V2_DIR, "benchmark.py")):
+            raise KeyError("benchmarks_v2/ not found: unpack benchmarks_v2.zip into the project folder")
+        sys.path.insert(0, V2_DIR)
+        sys.path.insert(0, os.path.join(ROOT, "shared_bench"))
+        import benchmark as official                     # noqa: E402
+        import solver_v2                                 # noqa: E402
+        _V2.update(B=official, S=solver_v2)
+    return _V2["B"], _V2["S"]
+
+
+def v2_cases():
+    with open(os.path.join(V2_DIR, "manifest.json"), encoding="utf-8") as f:
+        m = json.load(f)
+    return [{k: c[k] for k in ("id", "difficulty", "period", "stations", "trucks", "closures") if k in c}
+            for c in m["cases"]]
+
+
+def v2_case(case_id):
+    if not all(ch.isalnum() or ch in "_-" for ch in case_id):
+        raise KeyError("bad case id")
+    p = os.path.join(V2_DIR, "cases", case_id + ".json")
+    if not os.path.isfile(p):
+        raise KeyError(f"no case {case_id}")
+    with open(p, encoding="utf-8-sig") as f:
+        return json.load(f)
+
+
+def _v2_eval(B, case, sol):
+    try:
+        r = B.evaluate(case, sol)
+        return {"ok": True, "complete": r["complete"], "unmet_target": r["unmet_target"],
+                "distance_km": r["distance_km"], "makespan_minutes": r["makespan_minutes"],
+                "vehicle_minutes": r["vehicle_minutes"], "reroute_count": r["reroute_count"],
+                "routes": r["routes"], "solution": sol}
+    except (ValueError, KeyError, TypeError) as e:
+        return {"ok": False, "error": str(e), "solution": sol}
+
+
+def v2_solve(payload):
+    """{case_id | case, seed} -> greedy, ours (closures known), ours (closures announced live: re-plan / no re-plan)."""
+    B, S = _v2()
+    case = payload.get("case") or v2_case(payload["case_id"])
+    B.validate_case(case)
+    seed = int(payload.get("seed", case.get("seed", 0)))
+    t = time.time()
+    greedy = B.greedy(case)
+    out = {"case": case, "greedy": _v2_eval(B, case, greedy)}
+    sol, _ = S.solve_static(case, seed=seed)
+    out["ours"] = _v2_eval(B, case, sol)
+    if case["events"]:
+        dyn, info = S.solve_dynamic(case, seed=seed)
+        out["replan"] = _v2_eval(B, case, dyn)
+        out["replan"]["replans"] = info["replans"]
+        blind, _ = S.solve_static({**case, "events": []}, seed=seed)
+        out["no_replan"] = _v2_eval(B, case, blind)
+    out["seconds"] = round(time.time() - t, 1)
+    return out
