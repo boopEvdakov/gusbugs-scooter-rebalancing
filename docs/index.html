@@ -91,6 +91,13 @@
   .acoList li { display: flex; align-items: center; gap: 10px; padding: 6px 10px; margin-bottom: 6px; border-radius: 14px; background: #fff; border: 1.5px solid #ffdeeb; font-size: 14px; }
   .acoList .bar { height: 10px; border-radius: 99px; background: linear-gradient(90deg, #ffc9de, #f06595, #c2255c); box-shadow: 0 0 8px rgba(240,101,149,.5); }
   .acoList .pct { font-weight: 800; color: #c2255c; min-width: 38px; text-align: right; }
+  .stepbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .clock { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 92px; }
+  .phasebadge { font-size: 13px; padding: 3px 10px; border-radius: 99px; background: #eef3fb; color: #1b4f8f; }
+  .phasebadge.vans { background: #fff1e6; color: #9a4a12; }
+  .stepcount { font-size: 13px; color: var(--text-2); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .stepcount b { color: var(--text); }
+  canvas.steps { width: 100%; max-width: 560px; aspect-ratio: 1; border-radius: 12px; background: #f7f9fc; display: block; }
   @media (max-width: 820px) { .kpis, .cycle { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
@@ -155,6 +162,35 @@
       <div class="small"><b style="color:var(--text)">Доля обслуженных запросов по дням</b> — клик по точке открывает день</div>
       <svg id="dayChart" viewBox="0 0 560 190"></svg>
     </div>
+  </div>
+</section>
+
+<section id="steps">
+  <h2>1б. Пошагово: люди, самокаты и фургоны</h2>
+  <p class="lead">Одни и те же люди в один и тот же день (среда, 16 декабря, сценарий <i>medium</i> бенчмарка) — слева без
+     перебалансировки, справа наш агент. Каждый значок — реальный запрос из бенчмарка: человек 🙋 открывает приложение;
+     если самоката в его клетке нет, он 🚶 идёт в соседнюю; 🛴 едет до места назначения и оставляет там самокат;
+     😞 — самоката рядом не нашлось, клиент потерян. В часы работы фургонов время ненадолго «замирает»
+     и показывается, как 🚐 забирают и развозят самокаты.</p>
+  <div class="stepbar">
+    <button class="primary" id="stPlay">▶ Играть</button>
+    <button id="stStep">+5 мин</button>
+    <button id="stNextHour">следующий час ▶</button>
+    <select id="stHour" aria-label="Перейти к часу"></select>
+    <label class="small">скорость <select id="stSpeed"><option value="1">медленно</option><option value="3" selected>нормально</option><option value="8">быстро</option><option value="20">очень быстро</option></select></label>
+    <span class="clock" id="stClock">06:00</span>
+    <span class="phasebadge" id="stPhase"></span>
+  </div>
+  <div class="row">
+    <div class="col"><div class="maptitle"><b><span class="swatch" style="background:var(--none)"></span>Без перебалансировки</b></div>
+      <canvas class="steps" id="stNone" width="480" height="480"></canvas><div class="stepcount" id="stCountNone"></div></div>
+    <div class="col"><div class="maptitle"><b><span class="swatch" style="background:var(--smart)"></span>Наш агент</b></div>
+      <canvas class="steps" id="stSmart" width="480" height="480"></canvas><div class="stepcount" id="stCountSmart"></div></div>
+  </div>
+  <div class="legend">
+    <span><span class="swatch" style="background:#0ca678;border-radius:3px"></span>свободный самокат (число — если больше 9)</span>
+    <span>🙋 открыл приложение</span><span>🚶 идёт в соседнюю клетку</span><span>🛴 едет</span>
+    <span>😞 ушёл без самоката</span><span>🚐 фургон (+k забрал, −k привёз)</span><span>D — база и зарядка</span>
   </div>
 </section>
 
@@ -247,6 +283,7 @@
 <footer>Introduction to AI · Innopolis University · Fall 2026 · данные синтетические, симулятор в репозитории</footer>
 <div id="tip"></div>
 <script src="data.js"></script>
+<script src="steps.js"></script>
 
 <script>
 const S = 40;                                   // px per cell
@@ -618,6 +655,192 @@ function drawDayChart() {
   lab(pad.l + 90, pad.t + 12, "без перебалансировки", "#f47230");
 }
 
+// ------------------------------------------------------------------ step-by-step people & scooters
+function setupSteps() {
+  const SD = window.STEPS_DATA;
+  if (!SD) { document.getElementById("steps").style.display = "none"; return; }
+  const P = ["none", "smart"], VANS = 24, WALK = 4, WAIT = 1.2;
+  const EMO = "'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
+  const pos = (z) => [SD.city.cells[z][1] * S + S / 2, SD.city.cells[z][0] * S + S / 2];
+  const hash = (i) => { let x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  // timeline: each hour = optional van phase (time frozen) + 60 minutes of riders
+  const sched = [];
+  let v = 0;
+  for (let hr = 0; hr < 24; hr++) {
+    const ops = P.some(p => SD.policies[p].hours[hr].ops.length);
+    sched.push({ hr, v0: v, vans: ops ? VANS : 0 });
+    v += (ops ? VANS : 0) + 60;
+  }
+  const TOTAL = v;
+  for (const p of P) SD.policies[p].hours.forEach(H => {
+    H.ev = H.req.map(([m, z, o, d, dur], i) => {
+      const served = o >= 0, walk = served && o !== z, tPick = m + (walk ? WALK : WAIT);
+      return { m, z, o, d, served, walk, tPick, tArr: tPick + dur, jx: (hash(i) - 0.5) * 18, jy: (hash(i + 7) - 0.5) * 18, bend: hash(i + 3) > 0.5 ? 0.18 : -0.18 };
+    });
+    H.served = H.ev.filter(e => e.served).length;
+    H.lost = H.ev.length - H.served;
+  });
+  const ctx = {}, bg = {};
+  for (const p of P) {
+    const cv = document.getElementById(p === "none" ? "stNone" : "stSmart");
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = 480 * dpr; cv.height = 480 * dpr;
+    ctx[p] = cv.getContext("2d"); ctx[p].scale(dpr, dpr);
+    const off = document.createElement("canvas"); off.width = 480 * dpr; off.height = 480 * dpr;
+    const g = off.getContext("2d"); g.scale(dpr, dpr);
+    g.fillStyle = "#f7f9fc"; g.fillRect(0, 0, 480, 480);
+    for (const [r, c] of SD.city.water) { g.fillStyle = "#dbe7f3"; g.fillRect(c * S, r * S, S, S); }
+    for (const [r, c] of SD.city.bridges) { g.fillStyle = "#eef3f8"; g.fillRect(c * S, r * S, S, S); g.fillStyle = "#9aa5b1"; g.fillRect(c * S + 6, r * S + S / 2 - 2, S - 12, 4); }
+    SD.city.cells.forEach(([r, c], z) => {
+      g.fillStyle = ["#ffffff", "#eef5ff", "#f1edff", "#fff6e0", "#eaf7ee", "#fff0f6"][SD.city.type[z]];
+      roundRect(g, c * S + 1.5, r * S + 1.5, S - 3, S - 3, 5); g.fill();
+    });
+    bg[p] = off;
+  }
+  function roundRect(g, x, y, w, hh, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + hh, r); g.arcTo(x + w, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function emoji(g, ch, x, y, size, alpha = 1) { g.globalAlpha = alpha; g.font = `${size}px ${EMO}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ch, x, y); g.globalAlpha = 1; }
+  function scooters(g, counts) {
+    counts.forEach((n, z) => {
+      if (!n) return;
+      const [r, c] = SD.city.cells[z];
+      const k = Math.min(n, 9);
+      for (let i = 0; i < k; i++) { g.fillStyle = "#0ca678"; roundRect(g, c * S + 6 + (i % 3) * 10, r * S + 6 + Math.floor(i / 3) * 10, 7, 7, 2); g.fill(); }
+      if (n > 9) {
+        g.fillStyle = "rgba(255,255,255,0.85)"; roundRect(g, c * S + 15, r * S + 13, 22, 15, 5); g.fill();
+        g.fillStyle = "#087f5b"; g.font = "bold 11px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n, c * S + 26, r * S + 21);
+      }
+    });
+  }
+  function depot(g) {
+    const [x, y] = pos(SD.city.depot);
+    g.fillStyle = "#191919"; roundRect(g, x - 12, y - 12, 24, 24, 6); g.fill();
+    g.fillStyle = "#fff"; g.font = "bold 13px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("D", x, y + 1);
+  }
+  const VCOL = ["#e8590c", "#7048e8", "#0ca678", "#d6336c", "#f59f00", "#1971c2"];
+  function drawVans(g, H, prog) {
+    const counts = H.pre.slice();
+    let k = 0;
+    for (const op of H.ops) for (const van of op.vans) {
+      const col = VCOL[k++ % VCOL.length], L = van.path.length - 1, at = prog * L;
+      if (!g) { for (const [z, d, idx] of van.stops) if (idx <= at) { if (d > 0) counts[z] = Math.max(0, counts[z] - d); else if (d < 0) counts[z] -= d; } continue; }
+      const line = (from, to, alpha, w) => {                     // part of the route from..to (path indices)
+        g.strokeStyle = col; g.globalAlpha = alpha; g.lineWidth = w; g.lineJoin = "round"; g.beginPath();
+        for (let i = Math.floor(from); i <= Math.min(L, Math.ceil(to)); i++) {
+          const [r, c] = van.path[i];
+          i === Math.floor(from) ? g.moveTo(c * S + S / 2, r * S + S / 2) : g.lineTo(c * S + S / 2, r * S + S / 2);
+        }
+        g.stroke(); g.globalAlpha = 1;
+      };
+      line(0, L, 0.13, 2.5);                                     // whole route, faint
+      line(0, at, 0.75, 3.5);                                    // already driven, bright
+      for (const [z, d, idx] of van.stops) {
+        if (idx <= at) {
+          if (d > 0) counts[z] = Math.max(0, counts[z] - d); else if (d < 0) counts[z] -= d;
+          if (d && at - idx < L * 0.12) {
+            const [x, y] = pos(z);
+            g.fillStyle = d > 0 ? "#e8590c" : "#1971c2"; g.font = "bold 13px system-ui"; g.textAlign = "center";
+            g.globalAlpha = 1 - (at - idx) / (L * 0.12); g.fillText((d > 0 ? "+" : "−") + Math.abs(d), x, y - 16 - 10 * (at - idx) / (L * 0.12)); g.globalAlpha = 1;
+          }
+        }
+      }
+      const i0 = Math.min(L, Math.floor(at)), i1 = Math.min(L, i0 + 1), f = at - i0;
+      const [r0, c0] = van.path[i0], [r1, c1] = van.path[i1];
+      const x = (c0 + (c1 - c0) * f) * S + S / 2, y = (r0 + (r1 - r0) * f) * S + S / 2;
+      g.fillStyle = col; g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill();
+      emoji(g, "🚐", x, y + 1, 16);
+    }
+    return counts;
+  }
+  function drawRiders(g, H, m) {
+    const counts = H.post.slice();
+    for (const e of H.ev) {
+      if (e.served && e.tPick <= m) counts[e.o] = Math.max(0, counts[e.o] - 1);
+      if (e.served && e.tArr <= m) counts[e.d]++;
+    }
+    scooters(g, counts);
+    for (const e of H.ev) {
+      if (m < e.m) continue;
+      const [zx, zy] = pos(e.z);
+      if (!e.served) {
+        if (m < e.m + 5) {
+          const a = 1 - (m - e.m) / 5;
+          g.strokeStyle = `rgba(236,70,71,${a})`; g.lineWidth = 2; g.beginPath(); g.arc(zx + e.jx, zy + e.jy, 11, 0, 7); g.stroke();
+          emoji(g, "😞", zx + e.jx, zy + e.jy, 15, a);
+        }
+        continue;
+      }
+      const [ox, oy] = pos(e.o), [dx, dy] = pos(e.d);
+      if (m < e.tPick) {
+        if (e.walk) { const f = (m - e.m) / WALK; emoji(g, "🚶", zx + e.jx + (ox - zx) * f, zy + e.jy + (oy - zy) * f, 15); }
+        else emoji(g, "🙋", zx + e.jx, zy + e.jy, 15);
+      } else if (m < e.tArr) {
+        const f = (m - e.tPick) / (e.tArr - e.tPick);
+        const mx = (ox + dx) / 2 - (dy - oy) * e.bend, my = (oy + dy) / 2 + (dx - ox) * e.bend;
+        const qp = (t) => { const u = 1 - t; return [u * u * ox + 2 * u * t * mx + t * t * dx, u * u * oy + 2 * u * t * my + t * t * dy]; };
+        g.strokeStyle = "rgba(12,166,120,0.45)"; g.lineWidth = 2; g.lineCap = "round"; g.beginPath();
+        for (let i = 0; i <= 8; i++) { const [px, py] = qp(Math.max(0, f - 0.25) + (f - Math.max(0, f - 0.25)) * i / 8); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+        g.stroke();                                              // short tail behind the rider
+        const [x, y] = qp(f);
+        emoji(g, "🛴", x, y, 16);
+      } else if (m < e.tArr + 1.5) {
+        g.strokeStyle = `rgba(12,166,120,${1 - (m - e.tArr) / 1.5})`; g.lineWidth = 2.5; g.beginPath(); g.arc(dx, dy, 8 + 8 * (m - e.tArr) / 1.5, 0, 7); g.stroke();
+      }
+    }
+  }
+  const state2 = { v: sched[6].v0, playing: false };
+  const clockEl = document.getElementById("stClock"), phaseEl = document.getElementById("stPhase");
+  function render() {
+    const vv = state2.v;
+    let s = sched[23];
+    for (const x of sched) if (vv >= x.v0) s = x;
+    const inVans = vv < s.v0 + s.vans;
+    const m = inVans ? 0 : vv - s.v0 - s.vans;
+    clockEl.textContent = String(s.hr).padStart(2, "0") + ":" + String(Math.floor(m)).padStart(2, "0");
+    phaseEl.textContent = inVans ? "🚐 работают фургоны (время на паузе)" : s.hr >= 7 && s.hr < 10 ? "утренний пик" : s.hr >= 17 && s.hr < 22 ? "вечерний пик" : s.hr >= 22 || s.hr < 7 ? "ночь" : "день";
+    phaseEl.className = "phasebadge" + (inVans ? " vans" : "");
+    document.getElementById("stHour").value = s.hr;
+    for (const p of P) {
+      const g = ctx[p], H = SD.policies[p].hours[s.hr];
+      g.drawImage(bg[p], 0, 0, 480, 480);
+      if (inVans) {
+        const prog = (vv - s.v0) / s.vans;
+        if (H.ops.length) { scooters(g, drawVans(null, H, prog)); drawVans(g, H, prog); }
+        else scooters(g, H.pre);
+      } else drawRiders(g, H, m);
+      depot(g);
+      let srv = 0, lst = 0;
+      for (let k = 0; k < s.hr; k++) { srv += SD.policies[p].hours[k].served; lst += SD.policies[p].hours[k].lost; }
+      if (!inVans) for (const e of H.ev) if (e.m <= m) { if (e.served) srv++; else lst++; }
+      const ops = H.ops.map(o => `${o.vans.length} фург., ${o.km.toFixed(0)} км`).join(" + ");
+      document.getElementById(p === "none" ? "stCountNone" : "stCountSmart").innerHTML =
+        `с полуночи: <b>${srv}</b> поездок · <b style="color:#e03131">${lst}</b> ушли ни с чем (${srv + lst ? Math.round(100 * srv / (srv + lst)) : 0}% обслужено)` +
+        (H.ops.length ? ` · фургоны в ${String(s.hr).padStart(2, "0")}:00: ${ops}` : "");
+    }
+  }
+  const hs = document.getElementById("stHour");
+  for (let hr = 0; hr < 24; hr++) { const o = document.createElement("option"); o.value = hr; o.textContent = String(hr).padStart(2, "0") + ":00"; hs.appendChild(o); }
+  hs.onchange = () => { state2.v = sched[+hs.value].v0; render(); };
+  document.getElementById("stStep").onclick = () => { state2.v = Math.min(TOTAL - 0.01, state2.v + 5); render(); };
+  document.getElementById("stNextHour").onclick = () => { const s = sched.find(x => x.v0 > state2.v); state2.v = s ? s.v0 : 0; render(); };
+  const btn = document.getElementById("stPlay");
+  let last = null;
+  const loop = (t) => {
+    if (!state2.playing) return;
+    if (last !== null) state2.v += (t - last) / 1000 * (+document.getElementById("stSpeed").value);
+    last = t;
+    if (state2.v >= TOTAL) state2.v = 0;
+    render();
+    requestAnimationFrame(loop);
+  };
+  btn.onclick = () => {
+    state2.playing = !state2.playing;
+    btn.textContent = state2.playing ? "❚❚ Пауза" : "▶ Играть";
+    last = null;
+    if (state2.playing) requestAnimationFrame(loop);
+  };
+  render();
+}
+
 // ------------------------------------------------------------------ GA
 function setupGA() {
   const G = D.ga;
@@ -914,7 +1137,7 @@ function setupResults() {
 
 (window.DEMO_DATA ? Promise.resolve(window.DEMO_DATA) : fetch("data.json").then(r => r.json())).then(data => {
   D = data;
-  setupResults(); setupReplay(); renderReplay(); setupGA(); setupNN(); setupACO(); setupExplore(); setupRules();
+  setupResults(); setupReplay(); renderReplay(); setupSteps(); setupGA(); setupNN(); setupACO(); setupExplore(); setupRules();
 }).catch(err => { document.querySelector("main .wrap").insertAdjacentHTML("afterbegin", `<section><b>Не удалось загрузить data.json:</b> ${err}. Откройте страницу через веб-сервер (GitHub Pages или <code>python -m http.server</code>).</section>`); });
 </script>
 </body>

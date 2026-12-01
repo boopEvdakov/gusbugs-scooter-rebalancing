@@ -1,0 +1,2142 @@
+[
+ {
+  "scenario": "easy",
+  "days": 7,
+  "requests": 10010,
+  "served": 7608,
+  "served_rate": 0.76,
+  "van_km_per_day": 90.1,
+  "violations": 0,
+  "ride_min_per_scooter_day": 32.8,
+  "score": 74.2,
+  "seconds": 0.1,
+  "policy": "NoRebalance",
+  "per_day": [
+   {
+    "day": 0,
+    "requests": 1333,
+    "served": 1184,
+    "lost": 149,
+    "served_rate": 0.8882220555138785,
+    "van_km": 0.0,
+    "violations": 0,
+    "ride_min_per_scooter": 36.38999999999955
+   },
+   {
+    "day": 1,
+    "requests": 1367,
+    "served": 1163,
+    "lost": 204,
+    "served_rate": 0.8507681053401609,
+    "van_km": 99.9,
+    "violations": 0,
+    "ride_min_per_scooter": 35.040444444444056
+   },
+   {
+    "day": 2,
+    "requests": 1433,
+    "served": 1097,
+    "lost": 336,
+    "served_rate": 0.7655268667131891,
+    "van_km": 137.0,
+    "violations": 0,
+    "ride_min_per_scooter": 33.14644444444406
+   },
+   {
+    "day": 3,
+    "requests": 1387,
+    "served": 1045,
+    "lost": 342,
+    "served_rate": 0.7534246575342466,
+    "van_km": 90.8,
+    "violations": 0,
+    "ride_min_per_scooter": 30.852888888888597
+   },
+   {
+    "day": 4,
+    "requests": 1358,
+    "served": 1016,
+    "lost": 342,
+    "served_rate": 0.748159057437408,
+    "van_km": 113.0,
+    "violations": 0,
+    "ride_min_per_scooter": 31.154888888888635
+   },
+   {
+    "day": 5,
+    "requests": 1613,
+    "served": 1096,
+    "lost": 517,
+    "served_rate": 0.6794792312461252,
+    "van_km": 87.2,
+    "violations": 0,
+    "ride_min_per_scooter": 31.969555555555207
+   },
+   {
+    "day": 6,
+    "requests": 1519,
+    "served": 1007,
+    "lost": 512,
+    "served_rate": 0.662936142198815,
+    "van_km": 102.6,
+    "violations": 0,
+    "ride_min_per_scooter": 30.769999999999737
+   }
+  ]
+ },
+ {
+  "scenario": "easy",
+  "days": 7,
+  "requests": 10010,
+  "served": 8474,
+  "served_rate": 0.8466,
+  "van_km_per_day": 107.1,
+  "violations": 0,
+  "ride_min_per_scooter_day": 36.7,
+  "score": 82.51,
+  "seconds": 0.1,
+  "policy": "StaticMapLayout",
+  "per_day": [
+   {
+    "day": 0,
+    "requests": 1333,
+    "served": 1184,
+    "lost": 149,
+    "served_rate": 0.8882220555138785,
+    "van_km": 0.0,
+    "violations": 0,
+    "ride_min_per_scooter": 36.38999999999955
+   },
+   {
+    "day": 1,
+    "requests": 1367,
+    "served": 1204,
+    "lost": 163,
+    "served_rate": 0.880760790051207,
+    "van_km": 111.4,
+    "violations": 0,
+    "ride_min_per_scooter": 36.4151111111107
+   },
+   {
+    "day": 2,
+    "requests": 1433,
+    "served": 1207,
+    "lost": 226,
+    "served_rate": 0.8422889043963713,
+    "van_km": 139.6,
+    "violations": 0,
+    "ride_min_per_scooter": 36.89311111111063
+   },
+   {
+    "day": 3,
+    "requests": 1387,
+    "served": 1154,
+    "lost": 233,
+    "served_rate": 0.8320115356885364,
+    "van_km": 103.3,
+    "violations": 0,
+    "ride_min_per_scooter": 34.22755555555515
+   },
+   {
+    "day": 4,
+    "requests": 1358,
+    "served": 1156,
+    "lost": 202,
+    "served_rate": 0.8512518409425626,
+    "van_km": 130.1,
+    "violations": 0,
+    "ride_min_per_scooter": 35.81955555555518
+   },
+   {
+    "day": 5,
+    "requests": 1613,
+    "served": 1322,
+    "lost": 291,
+    "served_rate": 0.819590824550527,
+    "van_km": 119.3,
+    "violations": 0,
+    "ride_min_per_scooter": 39.187555555555114
+   },
+   {
+    "day": 6,
+    "requests": 1519,
+    "served": 1247,
+    "lost": 272,
+    "served_rate": 0.8209348255431205,
+    "van_km": 146.1,
+    "violations": 0,
+    "ride_min_per_scooter": 38.29711111111071
+   }
+  ]
+ },
+ {
+  "scenario": "easy",
+  "days": 7,
+  "requests": 10010,
+  "served": 8414,
+  "served_rate": 0.8406,
+  "van_km_per_day": 258.8,
+  "violations": 0,
+  "ride_min_per_scooter_day": 36.6,
+  "score": 78.88,
+  "seconds": 1.6,
+  "policy": "scooter_ai_policy:SmartAgentGreedyRoutes",
+  "per_day": [
+   {
+    "day": 0,
+    "requests": 1333,
+    "served": 1176,
+    "lost": 157,
+    "served_rate": 0.8822205551387847,
+    "van_km": 163.6,
+    "violations": 0,
+    "ride_min_per_scooter": 36.091111111110656
+   },
+   {
+    "day": 1,
+    "requests": 1367,
+    "served": 1168,
+    "lost": 199,
+    "served_rate": 0.8544257498171178,
+    "van_km": 261.6,
+    "violations": 0,
+    "ride_min_per_scooter": 35.096444444444074
+   },
+   {
+    "day": 2,
+    "requests": 1433,
+    "served": 1140,
+    "lost": 293,
+    "served_rate": 0.7955338450802513,
+    "van_km": 312.9,
+    "violations": 0,
+    "ride_min_per_scooter": 34.69799999999957
+   },
+   {
+    "day": 3,
+    "requests": 1387,
+    "served": 1165,
+    "lost": 222,
+    "served_rate": 0.839942321557318,
+    "van_km": 258.2,
+    "violations": 0,
+    "ride_min_per_scooter": 34.87599999999961
+   },
+   {
+    "day": 4,
+    "requests": 1358,
+    "served": 1164,
+    "lost": 194,
+    "served_rate": 0.8571428571428571,
+    "van_km": 255.2,
+    "violations": 0,
+    "ride_min_per_scooter": 36.1748888888885
+   },
+   {
+    "day": 5,
+    "requests": 1613,
+    "served": 1352,
+    "lost": 261,
+    "served_rate": 0.838189708617483,
+    "van_km": 288.3,
+    "violations": 0,
+    "ride_min_per_scooter": 40.05311111111066
+   },
+   {
+    "day": 6,
+    "requests": 1519,
+    "served": 1249,
+    "lost": 270,
+    "served_rate": 0.8222514812376563,
+    "van_km": 271.9,
+    "violations": 0,
+    "ride_min_per_scooter": 38.8642222222218
+   }
+  ]
+ },
+ {
+  "scenario": "easy",
+  "days": 7,
+  "requests": 10010,
+  "served": 8729,
+  "served_rate": 0.872,
+  "van_km_per_day": 264.1,
+  "violations": 0,
+  "ride_min_per_scooter_day": 38.0,
+  "score": 81.92,
+  "seconds": 15.7,
+  "policy": "scooter_ai_policy:SmartAgent",
+  "per_day": [
+   {
+    "day": 0,
+    "requests": 1333,
+    "served": 1198,
+    "lost": 135,
+    "served_rate": 0.8987246811702926,
+    "van_km": 193.2,
+    "violations": 0,
+    "ride_min_per_scooter": 36.68333333333288
+   },
+   {
+    "day": 1,
+    "requests": 1367,
+    "served": 1212,
+    "lost": 155,
+    "served_rate": 0.8866130212143379,
+    "van_km": 272.4,
+    "violations": 0,
+    "ride_min_per_scooter": 36.77399999999961
+   },
+   {
+    "day": 2,
+    "requests": 1433,
+    "served": 1196,
+    "lost": 237,
+    "served_rate": 0.834612700628053,
+    "van_km": 282.5,
+    "violations": 0,
+    "ride_min_per_scooter": 36.35955555555508
+   },
+   {
+    "day": 3,
+    "requests": 1387,
+    "served": 1221,
+    "lost": 166,
+    "served_rate": 0.8803172314347513,
+    "van_km": 265.5,
+    "violations": 0,
+    "ride_min_per_scooter": 36.83022222222176
+   },
+   {
+    "day": 4,
+    "requests": 1358,
+    "served": 1177,
+    "lost": 181,
+    "served_rate": 0.8667157584683358,
+    "van_km": 272.2,
+    "violations": 0,
+    "ride_min_per_scooter": 36.79799999999963
+   },
+   {
+    "day": 5,
+    "requests": 1613,
+    "served": 1370,
+    "lost": 243,
+    "served_rate": 0.8493490390576566,
+    "van_km": 285.0,
+    "violations": 0,
+    "ride_min_per_scooter": 40.795333333332906
+   },
+   {
+    "day": 6,
+    "requests": 1519,
+    "served": 1355,
+    "lost": 164,
+    "served_rate": 0.892034233048058,
+    "van_km": 277.8,
+    "violations": 0,
+    "ride_min_per_scooter": 41.920444444444016
+   }
+  ]
+ },
+ {
+  "scenario": "medium",
+  "days": 14,
+  "requests": 32049,
+  "served": 19697,
+  "served_rate": 0.6146,
+  "van_km_per_day": 116.2,
+  "violations": 0,
+  "ride_min_per_scooter_day": 47.5,
+  "score": 59.13,
+  "seconds": 0.3,
+  "policy": "NoRebalance",
+  "per_day": [
+   {
+    "day": 0,
+    "requests": 2182,
+    "served": 1740,
+    "lost": 442,
+    "served_rate": 0.7974335472043996,
+    "van_km": 0.0,
+    "violations": 0,
+    "ride_min_per_scooter": 58.42249999999941
+   },
+   {
+    "day": 1,
+    "requests": 2174,
+    "served": 1372,
+    "lost": 802,
+    "served_rate": 0.6310947562097516,
+    "van_km": 121.3,
+    "violations": 0,
+    "ride_min_per_scooter": 46.11974999999945
+   },
+   {
+    "day": 2,
+    "requests": 2242,
+    "served": 1420,
+    "lost": 822,
+    "served_rate": 0.6333630686886709,
+    "van_km": 102.8,
+    "violations": 0,
+    "ride_min_per_scooter": 48.42724999999943
+   },
+   {
+    "day": 3,
+    "requests": 2233,
+    "served": 1426,
+    "lost": 807,
+    "served_rate": 0.638602776533811,
+    "van_km": 132.4,
+    "violations": 0,
+    "ride_min_per_scooter": 49.544499999999445
+   },
+   {
+    "day": 4,
+    "requests": 2178,
+    "served": 1432,
+    "lost": 746,
+    "served_rate": 0.657483930211203,
+    "van_km": 127.4,
+    "violations": 0,
+    "ride_min_per_scooter": 49.46574999999939
+   },
+   {
+    "day": 5,
+    "requests": 2546,
+    "served": 1538,
+    "lost": 1008,
+    "served_rate": 0.6040848389630793,
+    "van_km": 128.0,
+    "violations": 0,
+    "ride_min_per_scooter": 52.51224999999938
+   },
+   {
+    "day": 6,
+    "requests": 2433,
+    "served": 1481,
+    "lost": 952,
+    "served_rate": 0.6087135224003288,
+    "van_km": 139.8,
+    "violations": 0,
+    "ride_min_per_scooter": 49.90424999999942
+   },
+   {
+    "day": 7,
+    "requests": 2119,
+    "served": 1305,
+    "lost": 814,
+    "served_rate": 0.6158565361019349,
+    "van_km": 130.2,
+    "violations": 0,
+    "ride_min_per_scooter": 43.976499999999525
+   },
+   {
+    "day": 8,
+    "requests": 2196,
+    "served": 1318,
+    "lost": 878,
+    "served_rate": 0.6001821493624773,
+    "van_km": 89.6,
+    "violations": 0,
+    "ride_min_per_scooter": 44.02474999999948
+   },
+   {
+    "day": 9,
+    "requests": 2187,
+    "served": 1324,
+    "lost": 863,
+    "served_rate": 0.6053955189757659,
+    "van_km": 139.6,
+    "violations": 0,
+    "ride_min_per_scooter": 44.135249999999466
+   },
+   {
+    "day": 10,
+    "requests": 2305,
+    "served": 1297,
+    "lost": 1008,
+    "served_rate": 0.5626898047722343,
+    "van_km": 117.3,
+    "violations": 0,
+    "ride_min_per_scooter": 43.0522499999994
+   },
+   {
+    "day": 11,
+    "requests": 2241,
+    "served": 1332,
+    "lost": 909,
+    "served_rate": 0.5943775100401606,
+    "van_km": 132.9,
+    "violations": 0,
+    "ride_min_per_scooter": 44.6447499999995
+   },
+   {
+    "day": 12,
+    "requests": 2557,
+    "served": 1414,
+    "lost": 1143,
+    "served_rate": 0.5529917872506844,
+    "van_km": 140.3,
+    "violations": 0,
+    "ride_min_per_scooter": 47.52424999999952
+   },
+   {
+    "day": 13,
+    "requests": 2456,
+    "served": 1298,
+    "lost": 1158,
+    "served_rate": 0.5285016286644951,
+    "van_km": 125.3,
+    "violations": 0,
+    "ride_min_per_scooter": 43.87699999999936
+   }
+  ]
+ },
+ {
+  "scenario": "medium",
+  "days": 14,
+  "requests": 32049,
+  "served": 20820,
+  "served_rate": 0.6496,
+  "van_km_per_day": 125.1,
+  "violations": 0,
+  "ride_min_per_scooter_day": 50.3,
+  "score": 62.46,
+  "seconds": 0.3,
+  "policy": "StaticMapLayout",
+  "per_day": [
+   {
+    "day": 0,
+    "requests": 2182,
+    "served": 1740,
+    "lost": 442,
+    "served_rate": 0.7974335472043996,
+    "van_km": 0.0,
+    "violations": 0,
+    "ride_min_per_scooter": 58.42249999999941
+   },
+   {
+    "day": 1,
+    "requests": 2174,
+    "served": 1394,
+    "lost": 780,
+    "served_rate": 0.641214351425943,
+    "van_km": 127.9,
+    "violations": 0,
+    "ride_min_per_scooter": 46.888999999999434
+   },
+   {
+    "day": 2,
+    "requests": 2242,
+    "served": 1517,
+    "lost": 725,
+    "served_rate": 0.6766280107047279,
+    "van_km": 120.8,
+    "violations": 0,
+    "ride_min_per_scooter": 51.757249999999374
+   },
+   {
+    "day": 3,
+    "requests": 2233,
+    "served": 1482,
+    "lost": 751,
+    "served_rate": 0.6636811464397672,
+    "van_km": 136.9,
+    "violations": 0,
+    "ride_min_per_scooter": 51.61199999999937
+   },
+   {
+    "day": 4,
+    "requests": 2178,
+    "served": 1432,
+    "lost": 746,
+    "served_rate": 0.657483930211203,
+    "van_km": 133.7,
+    "violations": 0,
+    "ride_min_per_scooter": 49.33824999999938
+   },
+   {
+    "day": 5,
+    "requests": 2546,
+    "served": 1524,
+    "lost": 1022,
+    "served_rate": 0.598586017282011,
+    "van_km": 141.8,
+    "violations": 0,
+    "ride_min_per_scooter": 52.161999999999374
+   },
+   {
+    "day": 6,
+    "requests": 2433,
+    "served": 1502,
+    "lost": 931,
+    "served_rate": 0.6173448417591451,
+    "van_km": 138.2,
+    "violations": 0,
+    "ride_min_per_scooter": 50.76349999999943
+   },
+   {
+    "day": 7,
+    "requests": 2119,
+    "served": 1380,
+    "lost": 739,
+    "served_rate": 0.6512505899008967,
+    "van_km": 117.3,
+    "violations": 0,
+    "ride_min_per_scooter": 46.215999999999475
+   },
+   {
+    "day": 8,
+    "requests": 2196,
+    "served": 1506,
+    "lost": 690,
+    "served_rate": 0.6857923497267759,
+    "van_km": 142.0,
+    "violations": 0,
+    "ride_min_per_scooter": 50.63249999999948
+   },
+   {
+    "day": 9,
+    "requests": 2187,
+    "served": 1383,
+    "lost": 804,
+    "served_rate": 0.6323731138545954,
+    "van_km": 148.0,
+    "violations": 0,
+    "ride_min_per_scooter": 45.63574999999946
+   },
+   {
+    "day": 10,
+    "requests": 2305,
+    "served": 1477,
+    "lost": 828,
+    "served_rate": 0.6407809110629067,
+    "van_km": 137.3,
+    "violations": 0,
+    "ride_min_per_scooter": 49.63024999999935
+   },
+   {
+    "day": 11,
+    "requests": 2241,
+    "served": 1454,
+    "lost": 787,
+    "served_rate": 0.6488174921909862,
+    "van_km": 133.0,
+    "violations": 0,
+    "ride_min_per_scooter": 48.56899999999947
+   },
+   {
+    "day": 12,
+    "requests": 2557,
+    "served": 1621,
+    "lost": 936,
+    "served_rate": 0.6339460305044975,
+    "van_km": 130.8,
+    "violations": 0,
+    "ride_min_per_scooter": 55.25874999999941
+   },
+   {
+    "day": 13,
+    "requests": 2456,
+    "served": 1408,
+    "lost": 1048,
+    "served_rate": 0.5732899022801303,
+    "van_km": 144.1,
+    "violations": 0,
+    "ride_min_per_scooter": 47.70299999999936
+   }
+  ]
+ },
+ {
+  "scenario": "medium",
+  "days": 14,
+  "requests": 32049,
+  "served": 23511,
+  "served_rate": 0.7336,
+  "van_km_per_day": 225.0,
+  "violations": 0,
+  "ride_min_per_scooter_day": 57.1,
+  "score": 68.86,
+  "seconds": 4.1,
+  "policy": "scooter_ai_policy:SmartAgentGreedyRoutes",
+  "per_day": [
+   {
+    "day": 0,
+    "requests": 2182,
+    "served": 1710,
+    "lost": 472,
+    "served_rate": 0.7836846929422548,
+    "van_km": 110.4,
+    "violations": 0,
+    "ride_min_per_scooter": 57.36824999999945
+   },
+   {
+    "day": 1,
+    "requests": 2174,
+    "served": 1575,
+    "lost": 599,
+    "served_rate": 0.7244710211591536,
+    "van_km": 231.8,
+    "violations": 0,
+    "ride_min_per_scooter": 53.609749999999366
+   },
+   {
+    "day": 2,
+    "requests": 2242,
+    "served": 1577,
+    "lost": 665,
+    "served_rate": 0.7033898305084746,
+    "van_km": 195.9,
+    "violations": 0,
+    "ride_min_per_scooter": 53.56699999999941
+   },
+   {
+    "day": 3,
+    "requests": 2233,
+    "served": 1690,
+    "lost": 543,
+    "served_rate": 0.7568293775190327,
+    "van_km": 239.1,
+    "violations": 0,
+    "ride_min_per_scooter": 58.98349999999926
+   },
+   {
+    "day": 4,
+    "requests": 2178,
+    "served": 1601,
+    "lost": 577,
+    "served_rate": 0.7350780532598714,
+    "van_km": 249.7,
+    "violations": 0,
+    "ride_min_per_scooter": 55.1987499999992
+   },
+   {
+    "day": 5,
+    "requests": 2546,
+    "served": 1870,
+    "lost": 676,
+    "served_rate": 0.7344854673998429,
+    "van_km": 261.5,
+    "violations": 0,
+    "ride_min_per_scooter": 63.95199999999929
+   },
+   {
+    "day": 6,
+    "requests": 2433,
+    "served": 1818,
+    "lost": 615,
+    "served_rate": 0.7472256473489519,
+    "van_km": 248.0,
+    "violations": 0,
+    "ride_min_per_scooter": 62.008999999999276
+   },
+   {
+    "day": 7,
+    "requests": 2119,
+    "served": 1576,
+    "lost": 543,
+    "served_rate": 0.7437470504955167,
+    "van_km": 256.4,
+    "violations": 0,
+    "ride_min_per_scooter": 53.562249999999466
+   },
+   {
+    "day": 8,
+    "requests": 2196,
+    "served": 1622,
+    "lost": 574,
+    "served_rate": 0.738615664845173,
+    "van_km": 208.4,
+    "violations": 0,
+    "ride_min_per_scooter": 54.679749999999395
+   },
+   {
+    "day": 9,
+    "requests": 2187,
+    "served": 1641,
+    "lost": 546,
+    "served_rate": 0.7503429355281207,
+    "van_km": 244.0,
+    "violations": 0,
+    "ride_min_per_scooter": 55.093499999999366
+   },
+   {
+    "day": 10,
+    "requests": 2305,
+    "served": 1591,
+    "lost": 714,
+    "served_rate": 0.690238611713666,
+    "van_km": 206.1,
+    "violations": 0,
+    "ride_min_per_scooter": 53.220999999999286
+   },
+   {
+    "day": 11,
+    "requests": 2241,
+    "served": 1695,
+    "lost": 546,
+    "served_rate": 0.7563587684069611,
+    "van_km": 254.3,
+    "violations": 0,
+    "ride_min_per_scooter": 57.44549999999936
+   },
+   {
+    "day": 12,
+    "requests": 2557,
+    "served": 1821,
+    "lost": 736,
+    "served_rate": 0.7121626906531091,
+    "van_km": 215.4,
+    "violations": 0,
+    "ride_min_per_scooter": 61.42024999999938
+   },
+   {
+    "day": 13,
+    "requests": 2456,
+    "served": 1724,
+    "lost": 732,
+    "served_rate": 0.7019543973941368,
+    "van_km": 229.7,
+    "violations": 0,
+    "ride_min_per_scooter": 59.280249999999285
+   }
+  ]
+ },
+ {
+  "scenario": "medium",
+  "days": 14,
+  "requests": 32049,
+  "served": 24429,
+  "served_rate": 0.7622,
+  "van_km_per_day": 233.6,
+  "violations": 0,
+  "ride_min_per_scooter_day": 59.5,
+  "score": 71.55,
+  "seconds": 24.5,
+  "policy": "scooter_ai_policy:SmartAgent",
+  "per_day": [
+   {
+    "day": 0,
+    "requests": 2182,
+    "served": 1756,
+    "lost": 426,
+    "served_rate": 0.8047662694775435,
+    "van_km": 110.9,
+    "violations": 0,
+    "ride_min_per_scooter": 58.77899999999941
+   },
+   {
+    "day": 1,
+    "requests": 2174,
+    "served": 1592,
+    "lost": 582,
+    "served_rate": 0.7322907083716651,
+    "van_km": 221.6,
+    "violations": 0,
+    "ride_min_per_scooter": 54.18374999999934
+   },
+   {
+    "day": 2,
+    "requests": 2242,
+    "served": 1642,
+    "lost": 600,
+    "served_rate": 0.7323818019625334,
+    "van_km": 206.5,
+    "violations": 0,
+    "ride_min_per_scooter": 56.04799999999936
+   },
+   {
+    "day": 3,
+    "requests": 2233,
+    "served": 1727,
+    "lost": 506,
+    "served_rate": 0.7733990147783252,
+    "van_km": 263.2,
+    "violations": 0,
+    "ride_min_per_scooter": 60.677749999999236
+   },
+   {
+    "day": 4,
+    "requests": 2178,
+    "served": 1642,
+    "lost": 536,
+    "served_rate": 0.7539026629935721,
+    "van_km": 248.2,
+    "violations": 0,
+    "ride_min_per_scooter": 56.53474999999925
+   },
+   {
+    "day": 5,
+    "requests": 2546,
+    "served": 1885,
+    "lost": 661,
+    "served_rate": 0.7403770620581304,
+    "van_km": 251.6,
+    "violations": 0,
+    "ride_min_per_scooter": 64.38224999999935
+   },
+   {
+    "day": 6,
+    "requests": 2433,
+    "served": 1916,
+    "lost": 517,
+    "served_rate": 0.7875051376900946,
+    "van_km": 259.7,
+    "violations": 0,
+    "ride_min_per_scooter": 65.30799999999921
+   },
+   {
+    "day": 7,
+    "requests": 2119,
+    "served": 1677,
+    "lost": 442,
+    "served_rate": 0.7914110429447853,
+    "van_km": 240.0,
+    "violations": 0,
+    "ride_min_per_scooter": 57.41574999999944
+   },
+   {
+    "day": 8,
+    "requests": 2196,
+    "served": 1579,
+    "lost": 617,
+    "served_rate": 0.7190346083788707,
+    "van_km": 214.2,
+    "violations": 0,
+    "ride_min_per_scooter": 53.219749999999415
+   },
+   {
+    "day": 9,
+    "requests": 2187,
+    "served": 1737,
+    "lost": 450,
+    "served_rate": 0.7942386831275721,
+    "van_km": 275.9,
+    "violations": 0,
+    "ride_min_per_scooter": 58.508499999999316
+   },
+   {
+    "day": 10,
+    "requests": 2305,
+    "served": 1709,
+    "lost": 596,
+    "served_rate": 0.7414316702819956,
+    "van_km": 203.0,
+    "violations": 0,
+    "ride_min_per_scooter": 57.43849999999938
+   },
+   {
+    "day": 11,
+    "requests": 2241,
+    "served": 1822,
+    "lost": 419,
+    "served_rate": 0.8130298973672467,
+    "van_km": 274.0,
+    "violations": 0,
+    "ride_min_per_scooter": 61.940499999999346
+   },
+   {
+    "day": 12,
+    "requests": 2557,
+    "served": 1883,
+    "lost": 674,
+    "served_rate": 0.7364098552991787,
+    "van_km": 235.6,
+    "violations": 0,
+    "ride_min_per_scooter": 64.24574999999933
+   },
+   {
+    "day": 13,
+    "requests": 2456,
+    "served": 1862,
+    "lost": 594,
+    "served_rate": 0.75814332247557,
+    "van_km": 266.6,
+    "violations": 0,
+    "ride_min_per_scooter": 63.917749999999295
+   }
+  ]
+ },
+ {
+  "scenario": "hard",
+  "days": 28,
+  "requests": 68330,
+  "served": 38939,
+  "served_rate": 0.5699,
+  "van_km_per_day": 102.4,
+  "violations": 0,
+  "ride_min_per_scooter_day": 53.7,
+  "score": 54.94,
+  "seconds": 0.5,
+  "policy": "NoRebalance",
+  "per_day": [
+   {
+    "day": 0,
+    "requests": 2404,
+    "served": 1729,
+    "lost": 675,
+    "served_rate": 0.7192179700499168,
+    "van_km": 0.0,
+    "violations": 0,
+    "ride_min_per_scooter": 67.32399999999934
+   },
+   {
+    "day": 1,
+    "requests": 2355,
+    "served": 1316,
+    "lost": 1039,
+    "served_rate": 0.5588110403397027,
+    "van_km": 97.5,
+    "violations": 0,
+    "ride_min_per_scooter": 51.27171428571377
+   },
+   {
+    "day": 2,
+    "requests": 2321,
+    "served": 1456,
+    "lost": 865,
+    "served_rate": 0.6273158121499354,
+    "van_km": 101.2,
+    "violations": 0,
+    "ride_min_per_scooter": 55.54428571428502
+   },
+   {
+    "day": 3,
+    "requests": 2320,
+    "served": 1321,
+    "lost": 999,
+    "served_rate": 0.569396551724138,
+    "van_km": 108.0,
+    "violations": 0,
+    "ride_min_per_scooter": 50.39085714285654
+   },
+   {
+    "day": 4,
+    "requests": 2501,
+    "served": 1426,
+    "lost": 1075,
+    "served_rate": 0.570171931227509,
+    "van_km": 107.5,
+    "violations": 0,
+    "ride_min_per_scooter": 55.194571428570825
+   },
+   {
+    "day": 5,
+    "requests": 2743,
+    "served": 1435,
+    "lost": 1308,
+    "served_rate": 0.5231498359460445,
+    "van_km": 113.2,
+    "violations": 0,
+    "ride_min_per_scooter": 54.88285714285653
+   },
+   {
+    "day": 6,
+    "requests": 2669,
+    "served": 1363,
+    "lost": 1306,
+    "served_rate": 0.5106781566129637,
+    "van_km": 107.8,
+    "violations": 0,
+    "ride_min_per_scooter": 52.97371428571364
+   },
+   {
+    "day": 7,
+    "requests": 2269,
+    "served": 1267,
+    "lost": 1002,
+    "served_rate": 0.5583957690612604,
+    "van_km": 99.1,
+    "violations": 0,
+    "ride_min_per_scooter": 48.41057142857091
+   },
+   {
+    "day": 8,
+    "requests": 2387,
+    "served": 1391,
+    "lost": 996,
+    "served_rate": 0.5827398408043569,
+    "van_km": 107.1,
+    "violations": 0,
+    "ride_min_per_scooter": 52.42428571428507
+   },
+   {
+    "day": 9,
+    "requests": 2359,
+    "served": 1391,
+    "lost": 968,
+    "served_rate": 0.58965663416702,
+    "van_km": 97.4,
+    "violations": 0,
+    "ride_min_per_scooter": 53.838857142856554
+   },
+   {
+    "day": 10,
+    "requests": 2382,
+    "served": 1356,
+    "lost": 1026,
+    "served_rate": 0.5692695214105793,
+    "van_km": 104.8,
+    "violations": 0,
+    "ride_min_per_scooter": 51.96542857142795
+   },
+   {
+    "day": 11,
+    "requests": 2413,
+    "served": 1337,
+    "lost": 1076,
+    "served_rate": 0.5540820555325321,
+    "van_km": 99.5,
+    "violations": 0,
+    "ride_min_per_scooter": 52.03171428571365
+   },
+   {
+    "day": 12,
+    "requests": 2672,
+    "served": 1422,
+    "lost": 1250,
+    "served_rate": 0.532185628742515,
+    "van_km": 117.9,
+    "violations": 0,
+    "ride_min_per_scooter": 54.71371428571367
+   },
+   {
+    "day": 13,
+    "requests": 2702,
+    "served": 1398,
+    "lost": 1304,
+    "served_rate": 0.5173945225758697,
+    "van_km": 95.1,
+    "violations": 0,
+    "ride_min_per_scooter": 54.83342857142784
+   },
+   {
+    "day": 14,
+    "requests": 2233,
+    "served": 1304,
+    "lost": 929,
+    "served_rate": 0.5839677563815495,
+    "van_km": 98.1,
+    "violations": 0,
+    "ride_min_per_scooter": 50.1328571428566
+   },
+   {
+    "day": 15,
+    "requests": 2379,
+    "served": 1355,
+    "lost": 1024,
+    "served_rate": 0.569567044976881,
+    "van_km": 104.8,
+    "violations": 0,
+    "ride_min_per_scooter": 52.5688571428565
+   },
+   {
+    "day": 16,
+    "requests": 2427,
+    "served": 1341,
+    "lost": 1086,
+    "served_rate": 0.5525339925834364,
+    "van_km": 116.6,
+    "violations": 0,
+    "ride_min_per_scooter": 51.05228571428499
+   },
+   {
+    "day": 17,
+    "requests": 2401,
+    "served": 1345,
+    "lost": 1056,
+    "served_rate": 0.5601832569762599,
+    "van_km": 112.1,
+    "violations": 0,
+    "ride_min_per_scooter": 51.48314285714222
+   },
+   {
+    "day": 18,
+    "requests": 2430,
+    "served": 1314,
+    "lost": 1116,
+    "served_rate": 0.5407407407407407,
+    "van_km": 105.8,
+    "violations": 0,
+    "ride_min_per_scooter": 50.78542857142799
+   },
+   {
+    "day": 19,
+    "requests": 2815,
+    "served": 1527,
+    "lost": 1288,
+    "served_rate": 0.5424511545293073,
+    "van_km": 112.0,
+    "violations": 0,
+    "ride_min_per_scooter": 59.81885714285642
+   },
+   {
+    "day": 20,
+    "requests": 2656,
+    "served": 1417,
+    "lost": 1239,
+    "served_rate": 0.5335090361445783,
+    "van_km": 97.8,
+    "violations": 0,
+    "ride_min_per_scooter": 55.2108571428565
+   },
+   {
+    "day": 21,
+    "requests": 2397,
+    "served": 1431,
+    "lost": 966,
+    "served_rate": 0.5969962453066333,
+    "van_km": 117.6,
+    "violations": 0,
+    "ride_min_per_scooter": 56.8377142857136
+   },
+   {
+    "day": 22,
+    "requests": 2442,
+    "served": 1442,
+    "lost": 1000,
+    "served_rate": 0.5904995904995906,
+    "van_km": 102.7,
+    "violations": 0,
+    "ride_min_per_scooter": 54.479142857142264
+   },
+   {
+    "day": 23,
+    "requests": 2490,
+    "served": 1361,
+    "lost": 1129,
+    "served_rate": 0.5465863453815261,
+    "van_km": 102.7,
+    "violations": 0,
+    "ride_min_per_scooter": 51.74828571428508
+   },
+   {
+    "day": 24,
+    "requests": 2650,
+    "served": 1431,
+    "lost": 1219,
+    "served_rate": 0.54,
+    "van_km": 115.3,
+    "violations": 0,
+    "ride_min_per_scooter": 55.45799999999933
+   },
+   {
+    "day": 25,
+    "requests": 2226,
+    "served": 1425,
+    "lost": 801,
+    "served_rate": 0.6401617250673854,
+    "van_km": 104.5,
+    "violations": 0,
+    "ride_min_per_scooter": 55.65371428571364
+   },
+   {
+    "day": 26,
+    "requests": 2227,
+    "served": 1375,
+    "lost": 852,
+    "served_rate": 0.6174225415356982,
+    "van_km": 110.9,
+    "violations": 0,
+    "ride_min_per_scooter": 53.74628571428505
+   },
+   {
+    "day": 27,
+    "requests": 2060,
+    "served": 1263,
+    "lost": 797,
+    "served_rate": 0.6131067961165049,
+    "van_km": 111.6,
+    "violations": 0,
+    "ride_min_per_scooter": 49.56914285714229
+   }
+  ]
+ },
+ {
+  "scenario": "hard",
+  "days": 28,
+  "requests": 68330,
+  "served": 35757,
+  "served_rate": 0.5233,
+  "van_km_per_day": 98.7,
+  "violations": 0,
+  "ride_min_per_scooter_day": 49.3,
+  "score": 50.36,
+  "seconds": 0.4,
+  "policy": "StaticMapLayout",
+  "per_day": [
+   {
+    "day": 0,
+    "requests": 2404,
+    "served": 1729,
+    "lost": 675,
+    "served_rate": 0.7192179700499168,
+    "van_km": 0.0,
+    "violations": 0,
+    "ride_min_per_scooter": 67.32399999999934
+   },
+   {
+    "day": 1,
+    "requests": 2355,
+    "served": 1367,
+    "lost": 988,
+    "served_rate": 0.5804670912951168,
+    "van_km": 102.7,
+    "violations": 0,
+    "ride_min_per_scooter": 53.33914285714233
+   },
+   {
+    "day": 2,
+    "requests": 2321,
+    "served": 1401,
+    "lost": 920,
+    "served_rate": 0.6036191296854804,
+    "van_km": 123.8,
+    "violations": 0,
+    "ride_min_per_scooter": 53.37828571428502
+   },
+   {
+    "day": 3,
+    "requests": 2320,
+    "served": 1246,
+    "lost": 1074,
+    "served_rate": 0.5370689655172414,
+    "van_km": 105.2,
+    "violations": 0,
+    "ride_min_per_scooter": 47.504857142856636
+   },
+   {
+    "day": 4,
+    "requests": 2501,
+    "served": 1352,
+    "lost": 1149,
+    "served_rate": 0.5405837664934027,
+    "van_km": 110.4,
+    "violations": 0,
+    "ride_min_per_scooter": 52.670285714285114
+   },
+   {
+    "day": 5,
+    "requests": 2743,
+    "served": 1274,
+    "lost": 1469,
+    "served_rate": 0.46445497630331756,
+    "van_km": 110.8,
+    "violations": 0,
+    "ride_min_per_scooter": 48.49799999999946
+   },
+   {
+    "day": 6,
+    "requests": 2669,
+    "served": 1276,
+    "lost": 1393,
+    "served_rate": 0.47808167853128514,
+    "van_km": 108.3,
+    "violations": 0,
+    "ride_min_per_scooter": 49.54571428571371
+   },
+   {
+    "day": 7,
+    "requests": 2269,
+    "served": 1200,
+    "lost": 1069,
+    "served_rate": 0.5288673424416043,
+    "van_km": 104.7,
+    "violations": 0,
+    "ride_min_per_scooter": 45.5525714285709
+   },
+   {
+    "day": 8,
+    "requests": 2387,
+    "served": 1294,
+    "lost": 1093,
+    "served_rate": 0.5421030582320905,
+    "van_km": 90.1,
+    "violations": 0,
+    "ride_min_per_scooter": 48.83657142857086
+   },
+   {
+    "day": 9,
+    "requests": 2359,
+    "served": 1203,
+    "lost": 1156,
+    "served_rate": 0.50996184824078,
+    "van_km": 99.6,
+    "violations": 0,
+    "ride_min_per_scooter": 46.88714285714231
+   },
+   {
+    "day": 10,
+    "requests": 2382,
+    "served": 1200,
+    "lost": 1182,
+    "served_rate": 0.5037783375314862,
+    "van_km": 99.7,
+    "violations": 0,
+    "ride_min_per_scooter": 45.901999999999454
+   },
+   {
+    "day": 11,
+    "requests": 2413,
+    "served": 1155,
+    "lost": 1258,
+    "served_rate": 0.4786572731040199,
+    "van_km": 93.4,
+    "violations": 0,
+    "ride_min_per_scooter": 45.07399999999953
+   },
+   {
+    "day": 12,
+    "requests": 2672,
+    "served": 1279,
+    "lost": 1393,
+    "served_rate": 0.4786676646706587,
+    "van_km": 90.8,
+    "violations": 0,
+    "ride_min_per_scooter": 49.41114285714229
+   },
+   {
+    "day": 13,
+    "requests": 2702,
+    "served": 1272,
+    "lost": 1430,
+    "served_rate": 0.4707623982235381,
+    "van_km": 90.4,
+    "violations": 0,
+    "ride_min_per_scooter": 49.63171428571361
+   },
+   {
+    "day": 14,
+    "requests": 2233,
+    "served": 1253,
+    "lost": 980,
+    "served_rate": 0.5611285266457681,
+    "van_km": 85.8,
+    "violations": 0,
+    "ride_min_per_scooter": 48.32457142857086
+   },
+   {
+    "day": 15,
+    "requests": 2379,
+    "served": 1264,
+    "lost": 1115,
+    "served_rate": 0.5313156788566624,
+    "van_km": 119.1,
+    "violations": 0,
+    "ride_min_per_scooter": 48.65428571428509
+   },
+   {
+    "day": 16,
+    "requests": 2427,
+    "served": 1222,
+    "lost": 1205,
+    "served_rate": 0.503502266172229,
+    "van_km": 110.9,
+    "violations": 0,
+    "ride_min_per_scooter": 46.39799999999936
+   },
+   {
+    "day": 17,
+    "requests": 2401,
+    "served": 1254,
+    "lost": 1147,
+    "served_rate": 0.5222823823406914,
+    "van_km": 114.3,
+    "violations": 0,
+    "ride_min_per_scooter": 47.93514285714222
+   },
+   {
+    "day": 18,
+    "requests": 2430,
+    "served": 1236,
+    "lost": 1194,
+    "served_rate": 0.508641975308642,
+    "van_km": 92.2,
+    "violations": 0,
+    "ride_min_per_scooter": 47.56657142857089
+   },
+   {
+    "day": 19,
+    "requests": 2815,
+    "served": 1245,
+    "lost": 1570,
+    "served_rate": 0.4422735346358792,
+    "van_km": 96.2,
+    "violations": 0,
+    "ride_min_per_scooter": 48.64999999999944
+   },
+   {
+    "day": 20,
+    "requests": 2656,
+    "served": 1288,
+    "lost": 1368,
+    "served_rate": 0.48493975903614456,
+    "van_km": 110.2,
+    "violations": 0,
+    "ride_min_per_scooter": 49.85342857142801
+   },
+   {
+    "day": 21,
+    "requests": 2397,
+    "served": 1343,
+    "lost": 1054,
+    "served_rate": 0.5602836879432624,
+    "van_km": 99.4,
+    "violations": 0,
+    "ride_min_per_scooter": 53.44257142857081
+   },
+   {
+    "day": 22,
+    "requests": 2442,
+    "served": 1310,
+    "lost": 1132,
+    "served_rate": 0.5364455364455365,
+    "van_km": 108.4,
+    "violations": 0,
+    "ride_min_per_scooter": 49.45314285714227
+   },
+   {
+    "day": 23,
+    "requests": 2490,
+    "served": 1264,
+    "lost": 1226,
+    "served_rate": 0.5076305220883535,
+    "van_km": 101.6,
+    "violations": 0,
+    "ride_min_per_scooter": 48.32857142857091
+   },
+   {
+    "day": 24,
+    "requests": 2650,
+    "served": 1312,
+    "lost": 1338,
+    "served_rate": 0.4950943396226415,
+    "van_km": 107.1,
+    "violations": 0,
+    "ride_min_per_scooter": 50.79314285714228
+   },
+   {
+    "day": 25,
+    "requests": 2226,
+    "served": 1197,
+    "lost": 1029,
+    "served_rate": 0.5377358490566038,
+    "van_km": 108.3,
+    "violations": 0,
+    "ride_min_per_scooter": 46.28542857142803
+   },
+   {
+    "day": 26,
+    "requests": 2227,
+    "served": 1216,
+    "lost": 1011,
+    "served_rate": 0.5460260440053885,
+    "van_km": 90.7,
+    "violations": 0,
+    "ride_min_per_scooter": 47.42171428571374
+   },
+   {
+    "day": 27,
+    "requests": 2060,
+    "served": 1105,
+    "lost": 955,
+    "served_rate": 0.5364077669902912,
+    "van_km": 88.8,
+    "violations": 0,
+    "ride_min_per_scooter": 43.634857142856724
+   }
+  ]
+ },
+ {
+  "scenario": "hard",
+  "days": 28,
+  "requests": 68330,
+  "served": 45679,
+  "served_rate": 0.6685,
+  "van_km_per_day": 173.2,
+  "violations": 0,
+  "ride_min_per_scooter_day": 63.3,
+  "score": 63.39,
+  "seconds": 12.2,
+  "policy": "scooter_ai_policy:SmartAgentGreedyRoutes",
+  "per_day": [
+   {
+    "day": 0,
+    "requests": 2404,
+    "served": 1740,
+    "lost": 664,
+    "served_rate": 0.7237936772046589,
+    "van_km": 76.2,
+    "violations": 0,
+    "ride_min_per_scooter": 67.64971428571351
+   },
+   {
+    "day": 1,
+    "requests": 2355,
+    "served": 1519,
+    "lost": 836,
+    "served_rate": 0.6450106157112526,
+    "van_km": 168.1,
+    "violations": 0,
+    "ride_min_per_scooter": 59.76599999999937
+   },
+   {
+    "day": 2,
+    "requests": 2321,
+    "served": 1547,
+    "lost": 774,
+    "served_rate": 0.6665230504093064,
+    "van_km": 176.7,
+    "violations": 0,
+    "ride_min_per_scooter": 58.90542857142778
+   },
+   {
+    "day": 3,
+    "requests": 2320,
+    "served": 1563,
+    "lost": 757,
+    "served_rate": 0.6737068965517241,
+    "van_km": 175.3,
+    "violations": 0,
+    "ride_min_per_scooter": 60.19114285714217
+   },
+   {
+    "day": 4,
+    "requests": 2501,
+    "served": 1676,
+    "lost": 825,
+    "served_rate": 0.6701319472211116,
+    "van_km": 186.4,
+    "violations": 0,
+    "ride_min_per_scooter": 65.36742857142795
+   },
+   {
+    "day": 5,
+    "requests": 2743,
+    "served": 1784,
+    "lost": 959,
+    "served_rate": 0.6503827925628873,
+    "van_km": 175.4,
+    "violations": 0,
+    "ride_min_per_scooter": 68.82999999999936
+   },
+   {
+    "day": 6,
+    "requests": 2669,
+    "served": 1707,
+    "lost": 962,
+    "served_rate": 0.6395653802922443,
+    "van_km": 179.8,
+    "violations": 0,
+    "ride_min_per_scooter": 67.3108571428564
+   },
+   {
+    "day": 7,
+    "requests": 2269,
+    "served": 1443,
+    "lost": 826,
+    "served_rate": 0.6359629792860291,
+    "van_km": 174.0,
+    "violations": 0,
+    "ride_min_per_scooter": 55.808571428570865
+   },
+   {
+    "day": 8,
+    "requests": 2387,
+    "served": 1449,
+    "lost": 938,
+    "served_rate": 0.6070381231671554,
+    "van_km": 146.5,
+    "violations": 0,
+    "ride_min_per_scooter": 55.39028571428508
+   },
+   {
+    "day": 9,
+    "requests": 2359,
+    "served": 1624,
+    "lost": 735,
+    "served_rate": 0.6884272997032641,
+    "van_km": 193.1,
+    "violations": 0,
+    "ride_min_per_scooter": 63.177428571427946
+   },
+   {
+    "day": 10,
+    "requests": 2382,
+    "served": 1581,
+    "lost": 801,
+    "served_rate": 0.663727959697733,
+    "van_km": 156.0,
+    "violations": 0,
+    "ride_min_per_scooter": 60.520285714285
+   },
+   {
+    "day": 11,
+    "requests": 2413,
+    "served": 1540,
+    "lost": 873,
+    "served_rate": 0.6382096974720265,
+    "van_km": 189.6,
+    "violations": 0,
+    "ride_min_per_scooter": 60.03914285714227
+   },
+   {
+    "day": 12,
+    "requests": 2672,
+    "served": 1762,
+    "lost": 910,
+    "served_rate": 0.6594311377245509,
+    "van_km": 207.7,
+    "violations": 0,
+    "ride_min_per_scooter": 68.58257142857069
+   },
+   {
+    "day": 13,
+    "requests": 2702,
+    "served": 1795,
+    "lost": 907,
+    "served_rate": 0.6643227239082161,
+    "van_km": 172.8,
+    "violations": 0,
+    "ride_min_per_scooter": 71.15914285714204
+   },
+   {
+    "day": 14,
+    "requests": 2233,
+    "served": 1540,
+    "lost": 693,
+    "served_rate": 0.6896551724137931,
+    "van_km": 186.6,
+    "violations": 0,
+    "ride_min_per_scooter": 58.860285714285006
+   },
+   {
+    "day": 15,
+    "requests": 2379,
+    "served": 1534,
+    "lost": 845,
+    "served_rate": 0.644808743169399,
+    "van_km": 160.7,
+    "violations": 0,
+    "ride_min_per_scooter": 59.527714285713685
+   },
+   {
+    "day": 16,
+    "requests": 2427,
+    "served": 1605,
+    "lost": 822,
+    "served_rate": 0.6613102595797281,
+    "van_km": 169.5,
+    "violations": 0,
+    "ride_min_per_scooter": 61.454285714284936
+   },
+   {
+    "day": 17,
+    "requests": 2401,
+    "served": 1561,
+    "lost": 840,
+    "served_rate": 0.6501457725947521,
+    "van_km": 165.6,
+    "violations": 0,
+    "ride_min_per_scooter": 59.975142857142224
+   },
+   {
+    "day": 18,
+    "requests": 2430,
+    "served": 1592,
+    "lost": 838,
+    "served_rate": 0.6551440329218107,
+    "van_km": 196.4,
+    "violations": 0,
+    "ride_min_per_scooter": 62.14342857142792
+   },
+   {
+    "day": 19,
+    "requests": 2815,
+    "served": 1825,
+    "lost": 990,
+    "served_rate": 0.6483126110124334,
+    "van_km": 199.5,
+    "violations": 0,
+    "ride_min_per_scooter": 71.28914285714205
+   },
+   {
+    "day": 20,
+    "requests": 2656,
+    "served": 1778,
+    "lost": 878,
+    "served_rate": 0.6694277108433735,
+    "van_km": 186.0,
+    "violations": 0,
+    "ride_min_per_scooter": 70.2817142857135
+   },
+   {
+    "day": 21,
+    "requests": 2397,
+    "served": 1591,
+    "lost": 806,
+    "served_rate": 0.6637463496036713,
+    "van_km": 170.8,
+    "violations": 0,
+    "ride_min_per_scooter": 62.513142857142135
+   },
+   {
+    "day": 22,
+    "requests": 2442,
+    "served": 1644,
+    "lost": 798,
+    "served_rate": 0.6732186732186732,
+    "van_km": 161.8,
+    "violations": 0,
+    "ride_min_per_scooter": 62.31714285714218
+   },
+   {
+    "day": 23,
+    "requests": 2490,
+    "served": 1647,
+    "lost": 843,
+    "served_rate": 0.6614457831325301,
+    "van_km": 152.0,
+    "violations": 0,
+    "ride_min_per_scooter": 62.55628571428488
+   },
+   {
+    "day": 24,
+    "requests": 2650,
+    "served": 1684,
+    "lost": 966,
+    "served_rate": 0.6354716981132076,
+    "van_km": 181.4,
+    "violations": 0,
+    "ride_min_per_scooter": 64.65571428571363
+   },
+   {
+    "day": 25,
+    "requests": 2226,
+    "served": 1591,
+    "lost": 635,
+    "served_rate": 0.7147349505840072,
+    "van_km": 196.8,
+    "violations": 0,
+    "ride_min_per_scooter": 61.91799999999933
+   },
+   {
+    "day": 26,
+    "requests": 2227,
+    "served": 1764,
+    "lost": 463,
+    "served_rate": 0.7920969914683431,
+    "van_km": 205.2,
+    "violations": 0,
+    "ride_min_per_scooter": 69.30057142857075
+   },
+   {
+    "day": 27,
+    "requests": 2060,
+    "served": 1593,
+    "lost": 467,
+    "served_rate": 0.7733009708737864,
+    "van_km": 138.4,
+    "violations": 0,
+    "ride_min_per_scooter": 62.28199999999936
+   }
+  ]
+ },
+ {
+  "scenario": "hard",
+  "days": 28,
+  "requests": 68330,
+  "served": 49113,
+  "served_rate": 0.7188,
+  "van_km_per_day": 189.7,
+  "violations": 0,
+  "ride_min_per_scooter_day": 68.4,
+  "score": 68.08,
+  "seconds": 50.2,
+  "policy": "scooter_ai_policy:SmartAgent",
+  "per_day": [
+   {
+    "day": 0,
+    "requests": 2404,
+    "served": 1755,
+    "lost": 649,
+    "served_rate": 0.7300332778702163,
+    "van_km": 80.5,
+    "violations": 0,
+    "ride_min_per_scooter": 68.48571428571364
+   },
+   {
+    "day": 1,
+    "requests": 2355,
+    "served": 1638,
+    "lost": 717,
+    "served_rate": 0.6955414012738853,
+    "van_km": 194.3,
+    "violations": 0,
+    "ride_min_per_scooter": 64.41828571428503
+   },
+   {
+    "day": 2,
+    "requests": 2321,
+    "served": 1675,
+    "lost": 646,
+    "served_rate": 0.7216716932356743,
+    "van_km": 188.3,
+    "violations": 0,
+    "ride_min_per_scooter": 63.72685714285626
+   },
+   {
+    "day": 3,
+    "requests": 2320,
+    "served": 1619,
+    "lost": 701,
+    "served_rate": 0.6978448275862069,
+    "van_km": 183.0,
+    "violations": 0,
+    "ride_min_per_scooter": 61.87371428571353
+   },
+   {
+    "day": 4,
+    "requests": 2501,
+    "served": 1766,
+    "lost": 735,
+    "served_rate": 0.7061175529788085,
+    "van_km": 216.9,
+    "violations": 0,
+    "ride_min_per_scooter": 69.17628571428502
+   },
+   {
+    "day": 5,
+    "requests": 2743,
+    "served": 1894,
+    "lost": 849,
+    "served_rate": 0.6904848705796574,
+    "van_km": 209.4,
+    "violations": 0,
+    "ride_min_per_scooter": 73.48799999999933
+   },
+   {
+    "day": 6,
+    "requests": 2669,
+    "served": 1838,
+    "lost": 831,
+    "served_rate": 0.6886474334956912,
+    "van_km": 218.9,
+    "violations": 0,
+    "ride_min_per_scooter": 72.44171428571343
+   },
+   {
+    "day": 7,
+    "requests": 2269,
+    "served": 1600,
+    "lost": 669,
+    "served_rate": 0.7051564565888057,
+    "van_km": 208.6,
+    "violations": 0,
+    "ride_min_per_scooter": 62.54799999999929
+   },
+   {
+    "day": 8,
+    "requests": 2387,
+    "served": 1769,
+    "lost": 618,
+    "served_rate": 0.741097612065354,
+    "van_km": 168.3,
+    "violations": 0,
+    "ride_min_per_scooter": 68.09314285714206
+   },
+   {
+    "day": 9,
+    "requests": 2359,
+    "served": 1752,
+    "lost": 607,
+    "served_rate": 0.7426875794828317,
+    "van_km": 200.8,
+    "violations": 0,
+    "ride_min_per_scooter": 69.02742857142788
+   },
+   {
+    "day": 10,
+    "requests": 2382,
+    "served": 1747,
+    "lost": 635,
+    "served_rate": 0.7334172963895886,
+    "van_km": 181.5,
+    "violations": 0,
+    "ride_min_per_scooter": 67.94942857142775
+   },
+   {
+    "day": 11,
+    "requests": 2413,
+    "served": 1716,
+    "lost": 697,
+    "served_rate": 0.7111479486116867,
+    "van_km": 198.3,
+    "violations": 0,
+    "ride_min_per_scooter": 67.35399999999932
+   },
+   {
+    "day": 12,
+    "requests": 2672,
+    "served": 1910,
+    "lost": 762,
+    "served_rate": 0.7148203592814372,
+    "van_km": 219.1,
+    "violations": 0,
+    "ride_min_per_scooter": 73.8371428571421
+   },
+   {
+    "day": 13,
+    "requests": 2702,
+    "served": 1866,
+    "lost": 836,
+    "served_rate": 0.6905995558845299,
+    "van_km": 192.9,
+    "violations": 0,
+    "ride_min_per_scooter": 74.15999999999913
+   },
+   {
+    "day": 14,
+    "requests": 2233,
+    "served": 1713,
+    "lost": 520,
+    "served_rate": 0.7671294223018361,
+    "van_km": 217.8,
+    "violations": 0,
+    "ride_min_per_scooter": 66.48628571428505
+   },
+   {
+    "day": 15,
+    "requests": 2379,
+    "served": 1701,
+    "lost": 678,
+    "served_rate": 0.7150063051702396,
+    "van_km": 197.9,
+    "violations": 0,
+    "ride_min_per_scooter": 66.75971428571367
+   },
+   {
+    "day": 16,
+    "requests": 2427,
+    "served": 1705,
+    "lost": 722,
+    "served_rate": 0.7025133910177174,
+    "van_km": 200.0,
+    "violations": 0,
+    "ride_min_per_scooter": 66.00885714285644
+   },
+   {
+    "day": 17,
+    "requests": 2401,
+    "served": 1674,
+    "lost": 727,
+    "served_rate": 0.6972094960433153,
+    "van_km": 185.5,
+    "violations": 0,
+    "ride_min_per_scooter": 64.56885714285647
+   },
+   {
+    "day": 18,
+    "requests": 2430,
+    "served": 1783,
+    "lost": 647,
+    "served_rate": 0.7337448559670782,
+    "van_km": 205.7,
+    "violations": 0,
+    "ride_min_per_scooter": 69.65457142857068
+   },
+   {
+    "day": 19,
+    "requests": 2815,
+    "served": 1996,
+    "lost": 819,
+    "served_rate": 0.7090586145648312,
+    "van_km": 233.6,
+    "violations": 0,
+    "ride_min_per_scooter": 77.88257142857042
+   },
+   {
+    "day": 20,
+    "requests": 2656,
+    "served": 1872,
+    "lost": 784,
+    "served_rate": 0.7048192771084337,
+    "van_km": 193.0,
+    "violations": 0,
+    "ride_min_per_scooter": 73.55342857142777
+   },
+   {
+    "day": 21,
+    "requests": 2397,
+    "served": 1763,
+    "lost": 634,
+    "served_rate": 0.7355027117229871,
+    "van_km": 195.5,
+    "violations": 0,
+    "ride_min_per_scooter": 70.54285714285633
+   },
+   {
+    "day": 22,
+    "requests": 2442,
+    "served": 1736,
+    "lost": 706,
+    "served_rate": 0.7108927108927109,
+    "van_km": 191.6,
+    "violations": 0,
+    "ride_min_per_scooter": 66.34942857142786
+   },
+   {
+    "day": 23,
+    "requests": 2490,
+    "served": 1757,
+    "lost": 733,
+    "served_rate": 0.7056224899598393,
+    "van_km": 164.6,
+    "violations": 0,
+    "ride_min_per_scooter": 67.6408571428563
+   },
+   {
+    "day": 24,
+    "requests": 2650,
+    "served": 1939,
+    "lost": 711,
+    "served_rate": 0.7316981132075472,
+    "van_km": 202.4,
+    "violations": 0,
+    "ride_min_per_scooter": 75.9154285714277
+   },
+   {
+    "day": 25,
+    "requests": 2226,
+    "served": 1630,
+    "lost": 596,
+    "served_rate": 0.7322551662174304,
+    "van_km": 146.0,
+    "violations": 0,
+    "ride_min_per_scooter": 63.34799999999937
+   },
+   {
+    "day": 26,
+    "requests": 2227,
+    "served": 1730,
+    "lost": 497,
+    "served_rate": 0.776829815895824,
+    "van_km": 172.7,
+    "violations": 0,
+    "ride_min_per_scooter": 68.1011428571421
+   },
+   {
+    "day": 27,
+    "requests": 2060,
+    "served": 1569,
+    "lost": 491,
+    "served_rate": 0.7616504854368932,
+    "van_km": 144.5,
+    "violations": 0,
+    "ride_min_per_scooter": 60.903999999999336
+   }
+  ]
+ }
+]

@@ -88,7 +88,9 @@ class VanProblem:
                         continue
                 add_km += D[frm, z]
                 add_t += drive_min(D[frm, z]) + STOP_MIN + PER_SCOOTER_MIN * abs(amt)
-                if t + add_t + drive_min(D[z, depot]) <= self.shift:   # HARD constraint
+                # pick-up & delivery: keep time to unload everything still on board
+                reserve = PER_SCOOTER_MIN * (load + amt) if self.kind == "pd" else 0.0
+                if t + add_t + reserve + drive_min(D[z, depot]) <= self.shift:   # HARD constraint
                     if reload:
                         route.append((depot, 0))
                         load = cap
