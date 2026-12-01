@@ -123,8 +123,22 @@ def main():
     pher = {}
     for slot in range(4):
         for wk in (0, 1):
-            o, dd, w = p_smart.flow.corridors(slot, wk, k=40)
-            pher[f"{slot}-{wk}"] = [[int(a), int(b), round(float(x), 2)] for a, b, x in zip(o, dd, w)]
+            fl = p_smart.flow
+            tau = np.maximum(fl.tau[slot, wk] - fl.tau0, 0)
+            np.fill_diagonal(tau, 0)
+            o, dd, w = fl.corridors(slot, wk, k=40)
+            out = {}
+            for z in range(city.Z):                     # where rides from zone z go (top 6, share)
+                row = tau[z]
+                if row.sum() <= 0:
+                    continue
+                top = np.argsort(row)[::-1][:6]
+                out[int(z)] = [[int(t), round(float(row[t] / row.sum()), 3)] for t in top if row[t] > 0]
+            pher[f"{slot}-{wk}"] = dict(
+                top=[[int(a), int(b), round(float(x), 2)] for a, b, x in zip(o, dd, w) if a != b],
+                dep=np.round(fl.rho * tau.sum(1), 2).tolist(),
+                arr=np.round(fl.rho * tau.sum(0), 2).tolist(),
+                out=out)
 
     data = dict(
         city=dict(size=city.size, cells=[[int(r), int(c)] for r, c in city.cells],
