@@ -32,7 +32,9 @@ explicit `edge_ids` on every leg; details in [`shared_bench/README.md`](shared_b
 
 When the closures are announced only when they happen, our solver re-plans and stays complete in all
 1000 cases. The same plan with no reaction is rejected by the evaluator in 188 / 191 / 248 cases
-(easy / medium / hard). Re-planning the remaining stops saves 4–7% km over a pure detour. Demo: `start.bat` → http://127.0.0.1:8000/bench_v2.html.
+(easy / medium / hard). Re-planning the remaining stops saves 4–7% km over a pure detour.
+On small cases an exact A* search proves the optimum (297 of 331 easy cases, each replayed by the
+official evaluator): our solver is on average **2.1%** above the optimum, greedy 137.5%. Demo: `start.bat` → http://127.0.0.1:8000/bench_v2.html.
 
 **Our day-long benchmark** (parameters of the brief: 150–200 scooters, 3–5 vans of 10, traffic, road closures and
 unannounced accidents during the routes; served share of ride requests; no hard-constraint violations
