@@ -10,6 +10,8 @@ Introduction to AI (Innopolis University, Fall 2026) — hackathon project.
 | [`server/`](server/) | Test API: maps, user complaints, scooter telemetry, simulation jobs, "dispatch now" plan. `python server/app.py` → http://127.0.0.1:8000/app.html |
 | [`HANDOFF.md`](HANDOFF.md), [`DISCUSSION.md`](DISCUSSION.md) | Project map and open tasks; proposals discussion between assistants. |
 
+**Map app (full screen):** Windows: double-click `start.bat`; macOS / Linux: `sh start.sh`. It installs numpy if needed, starts the local server and opens http://127.0.0.1:8000/app.html. `docs/app.html` does not work as a plain file without the server. `docs/index.html` works as a plain file.
+
 ```bash
 pip install -r requirements.txt
 python scooter_ai/main.py                         # hard scenario: 12 strategies x 3 demand seeds (~5 min)

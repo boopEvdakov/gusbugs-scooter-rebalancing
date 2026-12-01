@@ -166,11 +166,22 @@ class Handler(SimpleHTTPRequestHandler):
         self._route("DELETE")
 
 
+class Server(ThreadingHTTPServer):
+    # On Windows SO_REUSEADDR lets a second server silently share a busy port; refuse instead.
+    allow_reuse_address = sys.platform != "win32"
+    daemon_threads = True
+
+
 def main():
     global POOL
     port = int(os.environ.get("PORT", 8000))
+    host = os.environ.get("HOST", "127.0.0.1")            # HOST=0.0.0.0 to open it from other devices in the LAN
+    try:
+        srv = Server((host, port), Handler)
+    except OSError as e:
+        sys.exit(f"Port {port} is busy or not allowed ({e}). Is the server already running? "
+                 f"Try another port: PORT=8080 python server/app.py")
     POOL = ProcessPoolExecutor(max_workers=2)
-    srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     print(f"Scooter app:  http://127.0.0.1:{port}/app.html")
     print(f"API index:    http://127.0.0.1:{port}/api")
     try:

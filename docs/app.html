@@ -158,6 +158,18 @@
   <div class="seg" id="polSeg"><button data-p="agent" class="on">Агент</button><button data-p="baseline">Без перебалансировки</button></div>
   <span class="hint" id="hourInfo"></span>
 </div>
+<div id="offline" style="display:none;position:fixed;left:50%;top:90px;transform:translateX(-50%);z-index:50;background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:18px 22px;max-width:560px;font-size:14px">
+  <b style="font-size:16px">Сервер не запущен — симуляция и сохранение карт недоступны</b>
+  <p style="margin:8px 0">Эта страница работает только вместе с локальным сервером из репозитория. Редактор карты доступен и без него.</p>
+  <ol style="margin:6px 0 10px;padding-left:20px;line-height:1.6">
+    <li>Windows: двойной клик по <code>start.bat</code> в корне репозитория. macOS / Linux: <code>sh start.sh</code>.<br>
+        Или вручную: <code>pip install -r requirements.txt</code>, затем <code>python server/app.py</code>.</li>
+    <li>Откройте <b>http://127.0.0.1:8000/app.html</b> на своём компьютере. Ссылка с 127.0.0.1 с чужого компьютера не откроется: это адрес «этот компьютер».</li>
+    <li>Если порт 8000 занят: <code>set PORT=8080</code> (Windows) или <code>PORT=8080 sh start.sh</code>, и откройте :8080.</li>
+  </ol>
+  <div class="hint" id="offlineWhy"></div>
+  <div style="text-align:right;margin-top:8px"><button class="btn" onclick="location.reload()">Проверить снова</button> <button class="btn" onclick="this.closest('#offline').style.display='none'">Работать без API</button></div>
+</div>
 <div id="tip"></div><div id="toast"></div>
 
 <script>
@@ -471,7 +483,11 @@ async function refreshMaps(select) {
     for (const m of maps) { const o = document.createElement("option"); o.value = m.id; o.textContent = m.name + (m.builtin ? "" : ` · ${m.size}×${m.size}`); s.appendChild(o); }
     if (select) s.value = select;
     apiOk = true; $("status").textContent = "API: подключено ✓";
-  } catch (e) { apiOk = false; $("status").textContent = "API: нет связи — запустите python server/app.py"; }
+  } catch (e) {
+    apiOk = false; $("status").textContent = "API: нет связи — запустите start.bat";
+    $("offline").style.display = "block";
+    $("offlineWhy").textContent = `Страница открыта как ${location.protocol === "file:" ? "файл (file://)" : location.origin}; запрос к ${API || location.origin}/api/maps не прошёл: ${e.message}.`;
+  }
 }
 async function openMap(id) {
   M = await api("GET", "/api/maps/" + id); mapId = id;
