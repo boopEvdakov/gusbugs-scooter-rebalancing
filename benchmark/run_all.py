@@ -13,7 +13,7 @@ sys.path.insert(0, HERE)
 import bench                                                    # noqa: E402
 
 POLICIES = ["NoRebalance", "StaticMapLayout", "scooter_ai_policy:SmartAgentGreedyRoutes",
-            "scooter_ai_policy:SmartAgent"]
+            "scooter_ai_policy:SmartAgentNoReplan", "scooter_ai_policy:SmartAgent"]
 SCENARIOS = ["easy", "medium", "hard"]
 LOG = ("medium", 8)
 
@@ -44,17 +44,20 @@ def main():
         json.dump(rows, f, default=float, indent=1)
     names = {"NoRebalance": "NoRebalance (baseline)", "StaticMapLayout": "StaticMapLayout (baseline)",
              "scooter_ai_policy:SmartAgentGreedyRoutes": "Our agent, greedy van routes",
-             "scooter_ai_policy:SmartAgent": "Our agent (NN + ACO + UCB + GA routes)"}
+             "scooter_ai_policy:SmartAgentNoReplan": "Our agent, no re-planning after road incidents",
+             "scooter_ai_policy:SmartAgent": "Our agent (NN + ACO + UCB + GA routes + re-planning)"}
     L = ["# Benchmark results\n",
-         "score = 100 x served share - 0.02 x van km/day - 2 x violations/day (higher is better)\n"]
+         "score = 100 x served share - 0.02 x van km/day - 2 x violations/day - 0.02 x quiet-zone excess/day "
+         "(higher is better). Total time = time to complete all tasks of an operation (the slowest van), mean "
+         "over all operations with vans. Profit uses illustrative tariffs.\n"]
     for scen in SCENARIOS:
-        L += [f"\n## {scen}\n", "| Policy | Served % | Van km/day | Violations | Ride min/scooter/day | Score |",
-              "|---|---|---|---|---|---|"]
+        L += [f"\n## {scen}\n", "| Policy | Served % | Van km/day | Violations | Total time, min (mean / worst) | "
+              "Ride min/scooter/day | Profit/day, RUB | Score |", "|---|---|---|---|---|---|---|---|"]
         for r in rows:
             if r["scenario"] == scen:
                 L.append(f"| {names.get(r['policy'], r['policy'])} | {100 * r['served_rate']:.1f} | "
-                         f"{r['van_km_per_day']:.0f} | {r['violations']} | {r['ride_min_per_scooter_day']:.1f} | "
-                         f"{r['score']:.2f} |")
+                         f"{r['van_km_per_day']:.0f} | {r['violations']} | {r['makespan_mean_min']:.0f} / {r['makespan_max_min']:.0f} | "
+                         f"{r['ride_min_per_scooter_day']:.1f} | {r['profit_per_day']:,} | {r['score']:.2f} |")
     with open(os.path.join(HERE, "results", "results.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
     print("\n".join(L))

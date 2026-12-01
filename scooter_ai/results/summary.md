@@ -4,55 +4,50 @@ Scenario `hard` of the shared benchmark (4 weeks, 7 Dec 2026 - 3 Jan 2027: holid
 
 | Policy | Served % | Served / day | Lost / day | Van km / day | Ride min / scooter / day | Profit / day, ₽ | New hotspots, % | During events, % | Holidays, % | Holidays van km | Quiet-zone excess | Bonuses ₽/day | Violations |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| no rebalancing | 56.8 ± 0.3 | 1374 | 1043 | 103 | 53.2 | 208252 ± 1172 | 52.8 ± 1.2 | 55.5 ± 0.6 | 59.5 ± 1.7 | 101 | 53 | 0 | 1.0 |
-| naive history (censored) | 56.9 ± 0.3 | 1375 | 1041 | 103 | 53.1 | 207888 ± 1741 | 52.1 ± 1.8 | 55.1 ± 0.5 | 60.3 ± 0.5 | 102 | 59 | 0 | 0.0 |
-| static map layout | 52.7 ± 0.3 | 1273 | 1143 | 106 | 49.4 | 192182 ± 911 | 49.2 ± 0.4 | 52.0 ± 0.2 | 53.2 ± 1.0 | 106 | 44 | 0 | 0.0 |
-| smart, greedy van routes | 68.2 ± 0.3 | 1648 | 768 | 176 | 64.3 | 241062 ± 1760 | 65.7 ± 1.1 | 66.8 ± 0.2 | 70.9 ± 0.4 | 163 | 47 | 700 | 0.0 |
-| smart, no exploration | 71.8 ± 0.4 | 1734 | 682 | 191 | 67.6 | 253673 ± 1396 | 69.2 ± 1.1 | 71.3 ± 0.5 | 72.3 ± 0.5 | 179 | 46 | 741 | 0.0 |
-| smart, constant eps=5% | 72.9 ± 0.3 | 1760 | 656 | 192 | 68.7 | 258267 ± 1344 | 70.4 ± 1.5 | 72.5 ± 0.5 | 72.9 ± 0.2 | 173 | 39 | 744 | 0.0 |
-| smart v2 (no adaptive ACO / idle explore / rules) | 72.0 ± 0.3 | 1739 | 677 | 198 | 67.8 | 253741 ± 1634 | 68.8 ± 1.3 | 71.1 ± 0.7 | 73.3 ± 0.8 | 192 | 47 | 756 | 0.0 |
-| smart, no holiday rules | 72.2 ± 0.2 | 1744 | 672 | 197 | 68.0 | 254540 ± 1448 | 69.3 ± 3.4 | 71.7 ± 0.4 | 72.5 ± 1.1 | 192 | 48 | 738 | 0.0 |
-| smart, ignores city events | 70.5 ± 0.6 | 1703 | 713 | 168 | 66.5 | 251900 ± 2551 | 68.3 ± 1.2 | 68.5 ± 1.0 | 72.9 ± 0.4 | 172 | 43 | 731 | 25.3 |
-| smart, ignores quiet zones | 70.8 ± 0.2 | 1710 | 706 | 171 | 66.6 | 252412 ± 458 | 66.6 ± 0.6 | 70.1 ± 0.3 | 71.2 ± 0.9 | 156 | 109 | 703 | 20.3 |
-| smart, no rider bonuses | 71.9 ± 0.2 | 1738 | 678 | 189 | 67.7 | 255255 ± 1189 | 69.1 ± 1.8 | 71.6 ± 0.3 | 71.8 ± 0.3 | 169 | 44 | 0 | 0.0 |
-| smart (NN+ACO+UCB) | 72.0 ± 0.1 | 1740 | 677 | 190 | 67.8 | 254965 ± 962 | 70.1 ± 2.0 | 71.7 ± 0.4 | 71.8 ± 0.7 | 168 | 44 | 734 | 0.0 |
+| no rebalancing | 55.9 ± 1.1 | 188 | 148 | 49 | 13.7 | 21655 ± 412 | 50.6 ± 2.5 | 55.6 ± 1.8 | 57.3 ± 2.3 | 49 | 26 | 0 | 0.0 |
+| naive history (censored) | 52.2 ± 0.4 | 175 | 161 | 40 | 12.7 | 20163 ± 195 | 47.1 ± 0.7 | 52.4 ± 1.5 | 52.4 ± 3.1 | 40 | 28 | 0 | 0.0 |
+| static map layout | 56.4 ± 0.5 | 190 | 146 | 47 | 13.8 | 22024 ± 128 | 50.8 ± 4.7 | 56.4 ± 1.9 | 57.4 ± 2.7 | 47 | 12 | 0 | 0.0 |
+| smart, greedy van routes | 62.6 ± 1.2 | 210 | 126 | 70 | 15.4 | 22749 ± 439 | 54.3 ± 3.6 | 62.9 ± 1.5 | 62.5 ± 2.1 | 68 | 18 | 17 | 0.0 |
+| smart, no exploration | 61.9 ± 1.1 | 208 | 128 | 59 | 15.2 | 23164 ± 99 | 54.7 ± 4.9 | 62.1 ± 1.4 | 63.2 ± 3.2 | 61 | 25 | 18 | 0.0 |
+| smart, constant eps=5% | 64.8 ± 1.5 | 218 | 118 | 68 | 15.9 | 23924 ± 385 | 59.6 ± 1.9 | 64.8 ± 2.1 | 66.3 ± 1.6 | 71 | 18 | 16 | 0.0 |
+| smart v2 (no adaptive ACO / idle explore / rules) | 62.8 ± 1.1 | 211 | 125 | 57 | 15.4 | 23908 ± 150 | 58.4 ± 2.6 | 63.1 ± 2.1 | 63.7 ± 2.4 | 63 | 20 | 24 | 0.0 |
+| smart, no holiday rules | 64.4 ± 1.2 | 216 | 120 | 61 | 15.8 | 24225 ± 284 | 58.9 ± 1.7 | 65.1 ± 2.0 | 64.0 ± 2.7 | 62 | 22 | 17 | 0.0 |
+| smart, ignores city events | 63.8 ± 0.8 | 214 | 121 | 61 | 15.7 | 24091 ± 181 | 58.9 ± 3.6 | 64.6 ± 1.8 | 64.2 ± 1.9 | 65 | 18 | 17 | 2.7 |
+| smart, ignores quiet zones | 64.4 ± 1.4 | 216 | 119 | 61 | 15.8 | 24379 ± 241 | 59.6 ± 1.9 | 64.7 ± 2.3 | 64.9 ± 3.0 | 70 | 22 | 14 | 2.3 |
+| smart, no rider bonuses | 65.6 ± 0.4 | 220 | 116 | 65 | 16.1 | 24655 ± 236 | 62.6 ± 2.3 | 65.6 ± 1.4 | 67.3 ± 2.0 | 73 | 21 | 0 | 0.0 |
+| smart (NN+ACO+UCB) | 64.8 ± 1.2 | 218 | 118 | 62 | 16.0 | 24519 ± 410 | 60.0 ± 2.2 | 65.1 ± 2.0 | 65.6 ± 2.2 | 63 | 22 | 17 | 0.0 |
 
 ## Demand network vs hidden truth (all zones x 24 h, unseen ordinary week)
 
 | Model | corr | R^2 |
 |---|---|---|
-| MLP (2 hidden layers) | 0.782 | 0.611 |
-| single-layer perceptron | 0.646 | 0.403 |
-| MLP, Saturday | 0.769 | 0.590 |
-| MLP trained without exploration | 0.794 | 0.630 |
+| MLP (2 hidden layers) | 0.797 | 0.437 |
+| single-layer perceptron | 0.615 | 0.146 |
+| MLP, Saturday | 0.747 | 0.214 |
+| MLP trained without exploration | 0.748 | 0.173 |
 
 ## Van routing with hard constraints (same decoder, 3 seeds)
 
 | Operation | Tasks | Method | Fitness | km | Unserved scooters | sec |
 |---|---|---|---|---|---|---|
-| morning | 82 | greedy | 480.2 | 30.2 | 90.0 | 0.00 |
-| morning | 82 | GA+PMX | 388.1 | 29.8 | 71.7 | 0.40 |
-| morning | 82 | Ant System | 384.2 | 27.5 | 71.3 | 0.69 |
-| morning | 82 | Sim. Annealing | 430.1 | 45.1 | 77.0 | 0.30 |
-| morning | 82 | Tabu | 392.9 | 36.3 | 71.3 | 0.28 |
-| day | 41 | greedy | 247.3 | 22.3 | 45.0 | 0.00 |
-| day | 41 | GA+PMX | 184.8 | 24.8 | 32.0 | 0.24 |
-| day | 41 | Ant System | 176.3 | 23.0 | 30.7 | 0.33 |
-| day | 41 | Sim. Annealing | 202.8 | 29.5 | 34.7 | 0.19 |
-| day | 41 | Tabu | 188.4 | 26.7 | 32.3 | 0.19 |
-| deploy | 80 | greedy | 209.0 | 124.0 | 17.0 | 0.00 |
-| deploy | 80 | GA+PMX | 172.1 | 117.1 | 11.0 | 0.51 |
-| deploy | 80 | Ant System | 147.5 | 112.5 | 7.0 | 0.71 |
-| deploy | 80 | Sim. Annealing | 199.6 | 122.9 | 15.3 | 0.45 |
-| deploy | 80 | Tabu | 196.4 | 126.4 | 14.0 | 0.45 |
-| night | 37 | greedy | 204.9 | 9.9 | 39.0 | 0.00 |
-| night | 37 | GA+PMX | 160.3 | 10.3 | 30.0 | 0.15 |
-| night | 37 | Ant System | 164.2 | 10.9 | 30.7 | 0.28 |
-| night | 37 | Sim. Annealing | 165.9 | 10.9 | 31.0 | 0.12 |
-| night | 37 | Tabu | 177.8 | 11.1 | 33.3 | 0.09 |
+| day | 26 | greedy | 119.2 | 49.2 | 14.0 | 0.00 |
+| day | 26 | GA+PMX | 72.7 | 49.4 | 4.7 | 0.64 |
+| day | 26 | Ant System | 62.1 | 48.8 | 2.7 | 0.46 |
+| day | 26 | Sim. Annealing | 49.2 | 49.2 | 0.0 | 0.67 |
+| day | 26 | Tabu | 52.4 | 49.1 | 0.7 | 0.58 |
+| deploy | 46 | greedy | 182.8 | 52.8 | 26.0 | 0.00 |
+| deploy | 46 | GA+PMX | 169.7 | 46.4 | 24.7 | 0.51 |
+| deploy | 46 | Ant System | 173.3 | 46.7 | 25.3 | 0.59 |
+| deploy | 46 | Sim. Annealing | 170.4 | 50.4 | 24.0 | 0.47 |
+| deploy | 46 | Tabu | 171.7 | 48.4 | 24.7 | 0.46 |
+| night | 16 | greedy | 39.6 | 29.6 | 2.0 | 0.00 |
+| night | 16 | GA+PMX | 29.3 | 29.3 | 0.0 | 0.51 |
+| night | 16 | Ant System | 30.9 | 30.9 | 0.0 | 0.30 |
+| night | 16 | Sim. Annealing | 29.2 | 29.2 | 0.0 | 0.48 |
+| night | 16 | Tabu | 29.2 | 29.2 | 0.0 | 0.41 |
 
-Exploration reheats (days): []
+Exploration reheats (days): [20, 27]
 
-Shortage alerts raised: 169
+Shortage alerts raised: 2
 
 City events: Ремонт северного моста (days 3-8); Реконструкция квартала у центра (days 10-16); Перекрытие южного моста (days 18-20); Концерт на набережной (days 19-19)

@@ -90,8 +90,8 @@ def pack_policy(city, sc, per_day, log, pol, cache):
 
 
 def ga_demo(city, problems, cache):
-    """Re-run the GA on the biggest morning rebalancing task and keep every improvement."""
-    prob = problems["morning"]
+    """Re-run the GA on the biggest rebalancing task (pick-up & delivery) and keep every improvement."""
+    prob = problems.get("morning") or problems["day"]
     trace = []
     genetic(prob, np.random.default_rng(3), pop=40, gens=80, trace=trace)
     frames, last = [], None

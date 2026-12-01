@@ -11,10 +11,12 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scooter_ai"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bench                                          # noqa: E402  (road graph with traffic: Roads, Clock)
 from city import City, slot_of                       # noqa: E402
 from demand_nn import DemandModel                    # noqa: E402
 from planner import SmartPolicy                      # noqa: E402
-from routing import OPTIMIZERS, VanProblem           # noqa: E402
+from routing import OPTIMIZERS, ResumeProblem, VanProblem, replan_route   # noqa: E402
 
 CREW_HANDLING = {1: 1.0, 2: 0.6}
 CREW_STOP = {1: 1.0, 2: 0.75}
@@ -90,9 +92,13 @@ class SmartAgent:
                 self.pol.rules.pre_boost = v
             else:
                 setattr(self.pol, k, v)
+        n = scenario["fleet"]["n_scooters"]                # van budget (scooters moved per op) ~ fleet size
+        self.pol.budget = {h: max(4, int(round(b * n / 350))) for h, b in self.pol.budget.items()}
         self.rng = np.random.default_rng(0)
         self.base_D = self.D
-        self.problems, self.last_routes, self.explorers = {}, {}, {}
+        self.roads = bench.Roads(scenario)
+        self.blocked = []
+        self.problems, self.last_routes, self.explorers, self.replans = {}, {}, {}, []
 
     def _events(self, obs):
         """Announced city events -> closed zones and today's road network for the agent."""
@@ -100,9 +106,15 @@ class SmartAgent:
         if self.event_aware:
             self.pol.closed[np.asarray(obs["closed_zones"], int)] = True
             self.D = np.asarray(obs["road_km"])
+            self.blocked = [tuple(c) for c in obs.get("blocked_cells", [])]
         else:
             self.D = self.base_D
+            self.blocked = []
         self.pol.D = self.D
+
+    def _clock(self, op):
+        """Travel times by the time of day (traffic) on today's network, for a van leaving at op["hour"]."""
+        return bench.Clock(self.roads, op["hour"], self.blocked)
 
     def on_hour(self, obs):
         m = obs["scooter_zone"][(self.m.role == 1) & obs["available"]]
@@ -141,10 +153,17 @@ class SmartAgent:
     def _trim_quiet(self, obs, counts):
         """Never plan more drops into a quiet zone than its limit allows right now (all scooters
         standing there count, also discharged ones); the excess goes to the nearest allowed zone."""
+        counts = np.array(counts, int).copy()
+        if self.event_aware and len(obs["closed_zones"]):     # fenced blocks: nobody may park there
+            closed = set(int(z) for z in obs["closed_zones"])
+            open_z = [z for z in range(self.city.Z) if z not in closed]
+            for z in closed:
+                if counts[z] > 0:
+                    counts[min(open_z, key=lambda x: self.D[z, x])] += counts[z]
+                    counts[z] = 0
         caps = obs.get("quiet_now", {}) if self.pol.quiet_aware else {}
         if not caps:
             return counts
-        counts = np.array(counts, int).copy()
         parked = np.bincount(obs["scooter_zone"][~obs["charging"]], minlength=self.city.Z)
         closed = set(int(z) for z in obs["closed_zones"])
         ok = [z for z in range(self.city.Z) if z not in caps and z not in closed]
@@ -181,7 +200,8 @@ class SmartAgent:
                 while q > 0:
                     tasks.append((int(z), min(q, self.cap)))
                     q -= self.cap
-            prob = VanProblem(self.D, d, tasks, self.cap, nv, op["shift_min"], "depot", **self._timing(op))
+            prob = VanProblem(self.D, d, tasks, self.cap, nv, op["shift_min"], "depot", clock=self._clock(op),
+                              **self._timing(op))
             for route in self._solve(prob, op["name"]):
                 stops = [{"zone": int(z), "reload": True} if z == d and q == 0 else {"zone": int(z), "drop": int(q)}
                          for z, q in route[1:-1]]
@@ -198,7 +218,7 @@ class SmartAgent:
     def plan(self, obs, op):
         self.m.sync(obs)
         self._events(obs)
-        plan = self.pol.plan(self.m, obs["day"], op["hour"])
+        plan = self.pol.plan(self.m, obs["day"], op.get("for_hour", op["hour"]))   # prepare the next slot
         if plan is None:
             return []
         pick, drop = plan
@@ -217,9 +237,29 @@ class SmartAgent:
         room = {int(z): max(0, c - parked[z]) for z, c in caps.items()}       # shared by all vans
         out = []
         for d, nv in vans.items():
-            prob = VanProblem(self.D, d, groups[d], self.cap, nv, op["shift_min"], "pd", **self._timing(op))
+            prob = VanProblem(self.D, d, groups[d], self.cap, nv, op["shift_min"], "pd", clock=self._clock(op),
+                              **self._timing(op))
             for stops in self._pd_stops(prob, op, queues, room):
                 out.append(self._wrap(d, stops))
+        return out
+
+    def replan(self, obs, vans, op):
+        """An accident blocked roads while the vans are driving. For every van: A*/UCS distances on the
+        new road graph, then re-sequence its remaining stops from where it is now (exact search for short
+        remainders, GA otherwise); unreachable stops and stops that no longer fit the shift are dropped."""
+        clock = bench.Clock(self.roads, op["hour"], [tuple(c) for c in obs["blocked_cells"]])
+        t = self._timing(op)
+        out = []
+        for v in vans:
+            if not v["remaining"]:
+                out.append([])
+                continue
+            prob = ResumeProblem(clock, v["depot"], v["zone"], v["minute"], v["onboard"], self.cap, op["shift_min"],
+                                 v["remaining"], op["name"] == "deploy", **t)
+            new = replan_route(prob, self.rng)
+            out.append(new)
+            self.replans.append(dict(day=obs["day"], hour=op["hour"], minute=v["minute"], van=v["van"],
+                                     before=v["remaining"], after=new))
         return out
 
     def _pd_stops(self, prob, op, queues, room=None):
@@ -229,6 +269,8 @@ class SmartAgent:
             stops = []
             for z, q in route[1:-1]:
                 z, q = int(z), int(q)
+                if q < 0 and self.pol.closed[z]:            # no parking at a fenced block (pick-ups are fine);
+                    continue                                 # what stays on board returns to the depot
                 if q < 0 and z in room:                      # quiet zone: never above its limit
                     k = min(-q, room[z])
                     room[z] -= k
@@ -273,3 +315,11 @@ class SmartAgentNoEvents(SmartAgent):
     """Same agent, but it ignores the city's event announcements (ablation): plans on the
     usual road network, may send scooters into fenced zones and learns from disturbed days."""
     event_aware = False
+
+
+class SmartAgentNoReplan(SmartAgent):
+    """Same agent, but after an unannounced road incident the vans keep their original stop order
+    (the evaluator still routes them around the blocked road) - shows what re-planning is worth."""
+
+    def replan(self, obs, vans, op):
+        return None

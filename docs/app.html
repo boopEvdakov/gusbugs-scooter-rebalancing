@@ -66,6 +66,8 @@
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .seg button { border: 0; background: #fff; padding: 6px 10px; cursor: pointer; }
   .seg button.on { background: var(--ink); color: #fff; }
+  .seg button { white-space: nowrap; }
+  #hourInfo { flex: 1.2; min-width: 0; font-size: 12px; }
   #zoom { position: fixed; right: 12px; bottom: 84px; display: flex; flex-direction: column; gap: 6px; z-index: 12; }
   #zoom button { width: 36px; height: 36px; border-radius: 8px; border: 0; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.15); cursor: pointer; font-size: 18px; }
   #tip { position: fixed; pointer-events: none; background: #fff; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.18); padding: 8px 10px; font-size: 12.5px; display: none; z-index: 30; max-width: 260px; }
@@ -105,6 +107,8 @@
     <div class="row"><label>Режим</label><div class="seg" id="modeSeg"><button data-m="view" class="on">Смотреть</button><button data-m="paint">Рисовать</button><button data-m="complain">Жалоба</button></div></div>
     <div class="brushes" id="brushes"></div>
     <div class="row" id="evDays"><label>Дни события</label>с <input type="number" id="evStart" value="1" min="0" style="width:56px"> по <input type="number" id="evEnd" value="3" min="0" style="width:56px"></div>
+    <div class="row"><label>ДТП: в рейс</label><select id="incHour"><option value="5">05:00</option><option value="8" selected>08:00</option><option value="15">15:00</option><option value="20">20:00</option></select>через <input type="number" id="incMin" value="20" min="0" max="110" style="width:52px"> мин</div>
+    <div class="hint">ДТП заранее неизвестно: фургоны узнают о нём в пути (день — из поля «с»), агент перепланирует остаток маршрута.</div>
     <div class="hint">Зажмите и ведите мышью, чтобы рисовать. Колесо — масштаб, перетаскивание (в режиме «Смотреть» или правой кнопкой) — сдвиг.</div>
     <div class="row" style="margin-top:8px"><b>Тихие зоны и события</b></div>
     <div class="list" id="objList"></div>
@@ -113,7 +117,7 @@
   <details open><summary>🤖 Фичи агента</summary><div class="sec" id="featBox"></div></details>
 
   <details><summary>🚐 Парк фургонов</summary><div class="sec">
-    <div class="row"><label>Вместимость фургона</label><input type="range" id="capacity" min="10" max="50" step="5" value="30"><output id="capacityO">30</output></div>
+    <div class="row"><label>Вместимость фургона</label><input type="range" id="capacity" min="5" max="30" step="1" value="10"><output id="capacityO">10</output></div>
     <div class="row"><label>Людей в фургоне</label><div class="seg" id="crewSeg"><button data-v="1" class="on">1</button><button data-v="2">2 (грузят на 40% быстрее, +1000 ₽ за смену)</button></div></div>
     <div class="hint">Базы ставятся кистью 🏭 в редакторе. Ниже — число фургонов и длина смены в каждом окне.</div>
     <div id="opsBox"></div>
@@ -124,12 +128,13 @@
   </div></details>
 
   <details><summary>🏙 Город и спрос</summary><div class="sec">
-    <div class="row"><label>Самокатов</label><input type="range" id="scooters" min="50" max="1000" step="10" value="300"><output id="scootersO">300</output></div>
-    <div class="row"><label>Уровень спроса</label><input type="range" id="demand" min="0.2" max="1.5" step="0.05" value="0.6"><output id="demandO">0.6</output></div>
+    <div class="row"><label>Самокатов</label><input type="range" id="scooters" min="50" max="400" step="10" value="180"><output id="scootersO">180</output></div>
+    <div class="row"><label>Уровень спроса</label><input type="range" id="demand" min="0.03" max="0.4" step="0.01" value="0.12"><output id="demandO">0.12</output></div>
     <div class="row"><label>Дней симуляции</label><input type="range" id="days" min="1" max="21" value="7"><output id="daysO">7</output></div>
     <div class="row"><label>Жалуются из потерянных</label><input type="range" id="complainRate" min="0" max="0.5" step="0.05" value="0.1"><output id="complainRateO">10%</output></div>
     <div class="row"><label>Сид спроса</label><input type="number" id="seed" value="1" style="width:80px"></div>
     <div class="tg"><div>Скрытые особенности зон<small>спрос, которого нет на карте (общежитие, кафе…)</small></div><label class="sw"><input type="checkbox" id="hidden" checked><span></span></label></div>
+    <div class="tg"><div>Пробки<small>время в пути зависит от часа: пики 07–10 и 17–20, офисы, метро и мосты стоят дольше</small></div><label class="sw"><input type="checkbox" id="traffic" checked><span></span></label></div>
     <div class="row"><label>Сравнить с</label><select id="baseline"><option value="none">без перебалансировки</option><option value="full">агентом со всеми фичами</option><option value="">не сравнивать</option></select></div>
     <div class="hint">«Со всеми фичами» показывает, сколько стоят выключенные фичи на этой карте.</div>
   </div></details>
@@ -179,18 +184,20 @@ const TYPES = { R: ["Жильё", "#fff4e6"], T: ["Метро / транспор
 const TYPE_ICON = { R: "🏠", T: "Ⓜ", B: "🏢", M: "🛍", P: "🌳", N: "🍸" };
 const QUIET = { school: ["🏫", "Школа", 7, 16, 0], hospital: ["🏥", "Больница", 0, 24, 2], tourist: ["📷", "Площадь", 10, 20, 3], culture: ["🎭", "Театр", 17, 23, 2] };
 const EVENTS = { construction: ["🚧", "Стройка"], road_closure: ["⛔", "Ремонт моста"], concert: ["🎵", "Концерт"] };
+const OP_HOURS = { 5: "05:00", 8: "08:00", 15: "15:00", 20: "20:00" };
 const BRUSHES = [
   ["R", "Жильё"], ["T", "Метро"], ["B", "Офисы"], ["M", "ТЦ"], ["P", "Парк"], ["N", "Бары"], ["W", "Вода"], ["=", "Мост"],
   ["depot", "🏭 База"], ["school", "🏫 Школа"], ["hospital", "🏥 Больница"], ["tourist", "📷 Площадь"], ["culture", "🎭 Театр"],
-  ["construction", "🚧 Стройка"], ["road_closure", "⛔ Ремонт моста"], ["concert", "🎵 Концерт"], ["erase", "🧽 Убрать объект"]];
+  ["construction", "🚧 Стройка"], ["road_closure", "⛔ Ремонт моста"], ["concert", "🎵 Концерт"], ["incident", "💥 ДТП в рейсе"], ["erase", "🧽 Убрать объект"]];
 const FEATS = [
   ["nn", "🧠 Нейросеть спроса", "прогноз поездок по зоне и часу (Week 13)"], ["aco", "🐜 Феромоны ACO", "куда уезжают, где кучнее (Week 11)"],
   ["explore", "🔭 Разведка UCB", "часть парка исследует (Week 7)"], ["ga", "🧬 Маршруты GA", "генетический алгоритм; выкл — жадный"],
   ["events", "🚧 События города", "объезды, запрет парковки у строек"], ["quiet", "🏫 Тихие зоны", "лимиты у школ, больниц, площадей"],
   ["bonus", "💰 Бонусы клиентам", "скидка за парковку в нужной зоне"], ["holiday", "🎄 Праздничные правила", "экспертная система (Week 4)"],
   ["feedback", "💬 Учёт жалоб", "«нет самоката» = скрытый спрос"]];
-const OPS = [["deploy", "Утренняя развозка", 6, 4, 240], ["morning", "Утренняя перебалансировка", 6, 2, 180],
-  ["day10", "Дневная (10:00)", 10, 2, 150], ["day17", "Вечерняя (17:00)", 17, 2, 150], ["night", "Ночь пт/сб (21:00)", 21, 1, 120]];
+// windows follow the brief's time slots: vans work BEFORE the next slot (name, label, start hour, vans, shift, slot)
+const OPS = [["deploy", "05:00 развозка заряженных → утро", 5, 4, 120, 7], ["day10", "08:00 перед дневным слотом", 8, 4, 120, 10],
+  ["day17", "15:00 перед вечерним слотом", 15, 4, 120, 17], ["night", "20:00 ночь пт/сб", 20, 4, 120, 21]];
 const VAN_COL = ["#e8590c", "#7048e8", "#0ca678", "#d6336c", "#f59f00", "#1971c2", "#5c940d"];
 const NS = "http://www.w3.org/2000/svg";
 const $ = (id) => document.getElementById(id);
@@ -304,6 +311,10 @@ function drawMap() {
     if (e.type === "road_closure") { el("rect", { x: c * S + 3, y: r * S + 6, width: S - 6, height: S - 12, fill: "rgba(224,49,49,.75)" }, gObj); }
     const t = el("text", { x: c * S + S / 2, y: r * S + S / 2 + 6, "text-anchor": "middle", "font-size": 16 }, gObj); t.textContent = EVENTS[e.type][0];
   }
+  for (const e of (M.incidents || [])) for (const [r, c] of e.cells) {
+    el("circle", { cx: c * S + S / 2, cy: r * S + S / 2, r: 13, fill: "rgba(255,212,59,.35)", stroke: "#f08c00", "stroke-width": 2, "stroke-dasharray": "4 3" }, gObj);
+    const t = el("text", { x: c * S + S / 2, y: r * S + S / 2 + 5, "text-anchor": "middle", "font-size": 14 }, gObj); t.textContent = "💥";
+  }
   for (const f of feedback) { const [r, c] = f.cell; const t = el("text", { x: c * S + S - 10, y: r * S + 14, "text-anchor": "middle", "font-size": 12 }, gObj); t.textContent = f.type === "parking_mess" ? "🧱" : f.type === "broken" ? "🔧" : "💬"; }
   if (TEL && !RES) {
     const mx = Math.max(1, ...Object.values(TEL));
@@ -353,8 +364,14 @@ function drawResults() {
     const car = el("g", {}, gTop); el("circle", { r: 7, fill: col, stroke: "#fff", "stroke-width": 2 }, car);
     el("animateMotion", { dur: Math.max(4, pts.length * 0.15) + "s", repeatCount: "indefinite", path: "M" + P.replace(/ /g, " L") }, car);
   }
+  for (const o of H.ops) if (o.incident) for (const [r, c] of o.incident.cells) {
+    el("circle", { cx: c * S + S / 2, cy: r * S + S / 2, r: 15, fill: "rgba(240,140,0,.25)", stroke: "#e8590c", "stroke-width": 3 }, gTop);
+    const t = el("text", { x: c * S + S / 2, y: r * S + S / 2 + 6, "text-anchor": "middle", "font-size": 17 }, gTop); t.textContent = "💥";
+  }
   const req = H.s.reduce((a, b) => a + b, 0), lost = H.l.reduce((a, b) => a + b, 0);
-  $("hourInfo").textContent = `свободных ${req} · потеряно за час ${lost}` + (H.ops.length ? ` · фургоны: ${H.ops.map(o => o.op).join(", ")}` : "") + (RES.calendar[d] ? ` · ${RES.calendar[d].date}` : "");
+  const opTxt = H.ops.map(o => `${o.op}: всё за ${Math.round(o.makespan_min || 0)} мин` + (o.incident ? ` · 💥 ${o.incident.name} на ${o.incident.minute}-й мин, ${o.incident.replanned ? "маршруты перепланированы" : "без перепланирования"}` +
+    (o.incident.without_replan ? ` (без перепланирования было бы ${Math.round(o.incident.without_replan.makespan_min)} мин, нарушений ${o.incident.without_replan.violations})` : "") : "")).join("; ");
+  $("hourInfo").textContent = `свободных ${req} · потеряно за час ${lost}` + (opTxt ? ` · ${opTxt}` : "") + (RES.calendar[d] ? ` · ${RES.calendar[d].date}` : "");
 }
 
 // ===================================================================== editing
@@ -385,7 +402,14 @@ function paint(rc) {
     let e = M.events.find(x => x.type === b && x.start === start && x.end === end);
     if (!e) { e = { type: b, name: `${EVENTS[b][1]} (дни ${start}–${end})`, cells: [], start, end, amp: 5, attract: 4 }; M.events.push(e); }
     if (!e.cells.some(x => x[0] === r && x[1] === c)) e.cells.push([r, c]);
+  } else if (b === "incident") {
+    M.incidents = M.incidents || [];
+    const day = +$("evStart").value, hour = +$("incHour").value, minute = +$("incMin").value;
+    let e = M.incidents.find(x => x.day === day && x.hour === hour);
+    if (!e) { e = { day, hour, minute, cells: [], name: `ДТП (день ${day}, ${OP_HOURS[hour]} +${minute} мин)` }; M.incidents.push(e); }
+    if (!e.cells.some(x => x[0] === r && x[1] === c)) e.cells.push([r, c]);
   } else if (b === "erase") {
+    M.incidents = (M.incidents || []).map(e => ({ ...e, cells: e.cells.filter(x => x[0] !== r || x[1] !== c) })).filter(e => e.cells.length);
     M.depots = M.depots.filter(d => d[0] !== r || d[1] !== c);
     M.sensitive = M.sensitive.filter(q => q.cell[0] !== r || q.cell[1] !== c);
     M.events.forEach(e => e.cells = e.cells.filter(x => x[0] !== r || x[1] !== c));
@@ -397,7 +421,8 @@ function renderObjList() {
   const box = $("objList"); box.innerHTML = "";
   const rows = [...M.depots.map((d, i) => [`🏭 База (${d[0]},${d[1]})`, () => { M.depots.splice(i, 1); drawMap(); }]),
     ...M.sensitive.map((q, i) => [`${QUIET[q.type][0]} ${q.name}: ${q.start_hour}–${q.end_hour} ч, ≤ ${q.cap}`, () => { M.sensitive.splice(i, 1); drawMap(); }]),
-    ...M.events.map((e, i) => [`${EVENTS[e.type][0]} ${e.name}: ${e.cells.length} кв.`, () => { M.events.splice(i, 1); drawMap(); }])];
+    ...M.events.map((e, i) => [`${EVENTS[e.type][0]} ${e.name}: ${e.cells.length} кв.`, () => { M.events.splice(i, 1); drawMap(); }]),
+    ...(M.incidents || []).map((e, i) => [`💥 ${e.name}: ${e.cells.map(x => "(" + x + ")").join(" ")}`, () => { M.incidents.splice(i, 1); drawMap(); }])];
   if (!rows.length) box.innerHTML = `<div class="hint">пока нет — используйте кисти 🏭 🏫 🏥 📷 🎭 🚧 ⛔ 🎵</div>`;
   for (const [t, del] of rows) { const d = document.createElement("div"); d.innerHTML = `<span>${t}</span>`; const b = document.createElement("a"); b.href = "#"; b.textContent = "✕"; b.onclick = (e) => { e.preventDefault(); del(); }; d.appendChild(b); box.appendChild(d); }
   $("mapInfo").textContent = `${M.size}×${M.size} кварталов по 500 м · ${M.cells.join("").replace(/[W=]/g, "").length} зон · баз ${M.depots.length}`;
@@ -469,9 +494,10 @@ function buildPanel() {
 }
 function setMode(m) { mode = m; document.querySelectorAll("#modeSeg button").forEach(x => x.classList.toggle("on", x.dataset.m === m)); svg.classList.toggle("paint", m !== "view"); }
 function settings() {
-  const ops = {}; for (const [k, , h] of OPS) ops[k] = { hour: h, vans: +$("v_" + k).value, shift_min: +$("s_" + k).value };
+  const ops = {}; for (const [k, , h, , , f] of OPS) ops[k] = { hour: h, vans: +$("v_" + k).value, shift_min: +$("s_" + k).value, for_hour: f };
   return { days: +$("days").value, scooters: +$("scooters").value, demand_scale: +$("demand").value, hidden_factor: $("hidden").checked,
-    complaint_rate: +$("complainRate").value, capacity: +$("capacity").value, crew: +document.querySelector("#crewSeg .on").dataset.v, ops };
+    complaint_rate: +$("complainRate").value, capacity: +$("capacity").value, crew: +document.querySelector("#crewSeg .on").dataset.v,
+    traffic: $("traffic").checked, ops };
 }
 const feat = (k) => $("f_" + k).checked ? 1 : 0;
 
@@ -493,7 +519,8 @@ async function openMap(id) {
   M = await api("GET", "/api/maps/" + id); mapId = id;
   M.depots = M.depots || []; M.sensitive = M.sensitive || []; M.events = M.events || [];
   $("mapName").textContent = M.name; $("mapTitle").value = M.name;
-  if (M.settings) { if (M.settings.scooters) { $("scooters").value = M.settings.scooters; $("scooters").oninput(); } if (M.settings.demand_scale) { $("demand").value = M.settings.demand_scale; $("demand").oninput(); } if (M.settings.days) { $("days").value = Math.min(21, M.settings.days); $("days").oninput(); } }
+  M.incidents = M.incidents || [];
+  if (M.settings) { if (M.settings.capacity) { $("capacity").value = M.settings.capacity; $("capacity").oninput(); } if (M.settings.scooters) { $("scooters").value = M.settings.scooters; $("scooters").oninput(); } if (M.settings.demand_scale) { $("demand").value = M.settings.demand_scale; $("demand").oninput(); } if (M.settings.days) { $("days").value = Math.min(21, M.settings.days); $("days").oninput(); } }
   RES = null; TEL = null; DEPOPT = null; $("depBox").innerHTML = ""; $("kpi").style.display = "none"; $("timeline").style.display = "none"; document.body.classList.remove("sim");
   await loadFeedback(); drawMap(); fit();
 }
@@ -569,7 +596,7 @@ function showDepots(R) {
 async function planNow() {
   if (!mapId || ["easy", "medium", "hard"].includes(mapId)) return toast("Сохраните карту в API и отправьте телеметрию");
   try {
-    const p = await api("POST", "/api/plan", { map_id: mapId, op: "day", hour: 10, vans: +$("v_day10").value || 2, shift_min: +$("s_day10").value, crew: +document.querySelector("#crewSeg .on").dataset.v });
+    const p = await api("POST", "/api/plan", { map_id: mapId, op: "day", hour: 8, for_hour: 10, vans: +$("v_day10").value || 4, shift_min: +$("s_day10").value, crew: +document.querySelector("#crewSeg .on").dataset.v });
     gTop.innerHTML = "";
     const st = streetsFor([]);
     p.routes.forEach((rt, k) => {
@@ -579,7 +606,7 @@ async function planNow() {
       el("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: col, "stroke-width": 3.5 }, gTop);
       rt.stops.forEach(s => { const [r, c] = s.cell; const t = el("text", { x: c * S + S / 2, y: r * S + S / 2 + 4, "text-anchor": "middle", "font-size": 11, "font-weight": 800, fill: col, stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, gTop); t.textContent = s.pick ? "+" + s.pick : s.drop ? "−" + s.drop : ""; });
     });
-    $("statsBox").insertAdjacentHTML("beforeend", `<br><b>План 10:00:</b> ${p.routes.length} фургон(а), ${p.km} км, перевезти ${p.moved} самокатов, нарушений ${p.violations.length}. ${p.note}`);
+    $("statsBox").insertAdjacentHTML("beforeend", `<br><b>План 08:00–10:00:</b> ${p.routes.length} фургон(а), ${p.km} км, перевезти ${p.moved} самокатов, нарушений ${p.violations.length}. ${p.note}`);
     toast(`План: ${p.routes.length} фургон(а), ${p.km} км`);
   } catch (e) { toast("Ошибка: " + e.message, 4000); }
 }
@@ -607,8 +634,8 @@ function showResults() {
   $("timeline").style.display = "flex"; $("kpi").style.display = "block"; document.body.classList.add("sim"); $("legend").classList.add("min");
   const a = RES.agent.summary, b = RES.baseline ? RES.baseline.summary : null;
   const BN = RES.baseline ? (RES.baseline.kind === "full" ? "Все фичи" : "Без перебал.") : "";
-  const row = (lab, f) => { const va = f(a), vb = b ? f(b) : null; const dv = b ? va.v - vb.v : 0;
-    const dt = b ? (Math.abs(dv) < 1e-9 ? "0" : (dv > 0 ? "+" : "−") + va.fmt(Math.abs(dv))) : "";
+  const row = (lab, f) => { const va = f(a), vb = b ? f(b) : null; const num = typeof va.v === "number", dv = b && num ? va.v - vb.v : 0;
+    const dt = b ? (!num ? "" : Math.abs(dv) < 1e-9 ? "0" : (dv > 0 ? "+" : "−") + va.fmt(Math.abs(dv))) : "";
     return `<tr><td>${lab}</td><td><b>${va.t}</b></td>${b ? `<td>${vb.t}</td><td style="color:${dv * va.good > 0 ? "#2b8a3e" : dv * va.good < 0 ? "#e03131" : "#5d6670"}">${dt}</td>` : ""}</tr>`; };
   const mk = (fmt, good) => (x) => ({ v: x, t: fmt(x), fmt, good });
   const pf = (x) => (100 * x).toFixed(1) + "%", nf = (x) => Math.round(x).toLocaleString("ru");
@@ -616,6 +643,7 @@ function showResults() {
   $("kpiBody").innerHTML = `<table><tr><th></th><th>Агент</th>${b ? `<th>${BN}</th><th>Δ</th>` : ""}</tr>` +
     row("Обслужено", s => P(s.served_rate)) + row("Прибыль/день, ₽", s => N(s.profit_per_day)) + row("Фургоны, км/день", s => Nlow(s.van_km_per_day)) +
     row("Тихие зоны (превыш.)", s => Nlow(s.quiet_excess_per_day)) + row("Бонусы, ₽/день", s => Nlow(s.incentives_per_day)) + row("Нарушения", s => Nlow(s.violations)) +
+    row("Время выполнения, мин (среднее)", s => Nlow(s.makespan_mean_min || 0)) + row("ДТП / перепланировано", s => mk(x => x, 1)(`${s.incidents || 0} / ${s.incidents_replanned || 0}`)) +
     row("Score бенчмарка", s => mk(x => x.toFixed(2), 1)(s.score)) + `</table><div class="hint" style="margin-top:6px">${RES.fleet} самокатов · ${RES.calendar.length} дн. · расчёт ${RES.seconds} с · жалоб ${RES.agent.per_day.reduce((s, d) => s + d.complaints, 0)}</div>` +
     `<svg class="spark" id="spark" viewBox="0 0 300 70"></svg>`;
   document.querySelector('#polSeg [data-p="baseline"]').textContent = b ? BN : "—";

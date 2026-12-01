@@ -5,7 +5,7 @@
        sum_z  w_z * min_d  road_km(d, z)
    solved with Simulated Annealing (Week 6) and checked against brute force (p = 1, 2, 3).
 3. Full simulation with 1 (current corner depot), best 1, best 2 and best 3 depots.
-4. Van size x crew grid: capacity 20 / 30 / 40, crew 1 / 2 (two people load faster, cost more).
+4. Van size x crew grid: capacity 10 / 15 / 20, crew 1 / 2 (two people load faster, cost more).
 
     python run_fleet.py          -> results/fleet.json, results/fleet.md
 """
@@ -110,7 +110,7 @@ def main():
             place[p] = dict(sa=s_sa, sa_cost=c_sa, brute=s_bf, brute_cost=c_bf)
         cfgs = [dict(depots=[cur], name="current corner depot")] + \
                [dict(depots=place[p]["sa"] if p > 1 else place[1]["sa"], name=f"best {p} depot(s)") for p in (1, 2, 3)] + \
-               [dict(capacity=c, crew=k, name=f"capacity {c}, crew {k}") for c in (20, 30, 40) for k in (1, 2)]
+               [dict(capacity=c, crew=k, name=f"capacity {c}, crew {k}") for c in (10, 15, 20) for k in (1, 2)]
         runs = list(ex.map(simulate, cfgs))
     cells = [(z["r"], z["c"]) for z in sc["city"]["zones"]]
     res = dict(level=LEVEL, seed=SEED, weights=w.tolist(), current=cur, placement=place,

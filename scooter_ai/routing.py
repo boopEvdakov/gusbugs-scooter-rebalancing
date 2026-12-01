@@ -39,8 +39,13 @@ class VanProblem:
          On-board load must stay in [0, cap]; a drop delivers min(qty, load)."""
 
     def __init__(self, D, depot, tasks, cap, n_vans, shift_min, kind, stop_min=STOP_MIN,
-                 per_scooter_min=PER_SCOOTER_MIN, reload_min=RELOAD_MIN):
+                 per_scooter_min=PER_SCOOTER_MIN, reload_min=RELOAD_MIN, clock=None):
+        """clock (optional): travel times that depend on the time of day (traffic) - an object with
+        minutes(a, b, t) and km(a, b, t), t = minutes since the van left. Without it: km / speed."""
         self.stop_min, self.per_min, self.reload_min = stop_min, per_scooter_min, reload_min
+        self.clock = clock
+        if clock is not None:
+            D = clock.tables(0)[1]
         self.D, self.depot, self.cap = D, depot, cap
         self.n_vans, self.shift = n_vans, shift_min
         self.kind = kind
@@ -51,6 +56,13 @@ class VanProblem:
         idx = np.append(self.zone, depot)                 # index n = depot
         self.edge = D[np.ix_(idx, idx)]
         self.total_drop = -self.qty[self.qty < 0].sum() if kind == "pd" else 0
+
+    def _leg(self, a, b, t):
+        """(minutes, km) of the leg a -> b for a van leaving at minute t of its shift."""
+        if self.clock is None:
+            km = self.D[a, b]
+            return drive_min(km), km
+        return self.clock.minutes(a, b, t), self.clock.km(a, b, t)
 
     # ----------------------------------------------------------- decoder
     def decode(self, perm):
@@ -76,8 +88,9 @@ class VanProblem:
                 frm = cur
                 if self.kind == "depot":
                     if q > load:                              # back to depot first
-                        add_km += D[cur, depot]
-                        add_t += drive_min(D[cur, depot]) + self.reload_min
+                        lm, lk = self._leg(cur, depot, t)
+                        add_km += lk
+                        add_t += lm + self.reload_min
                         frm, reload = depot, True
                     amt = q
                 else:
@@ -88,11 +101,15 @@ class VanProblem:
                     if (q > 0 and amt <= 0) or amt == 0:      # useless visit right now
                         k += 1
                         continue
-                add_km += D[frm, z]
-                add_t += drive_min(D[frm, z]) + self.stop_min + self.per_min * abs(amt)
+                lm, lk = self._leg(frm, z, t + add_t)
+                add_km += lk
+                add_t += lm + self.stop_min + self.per_min * abs(amt)
                 # pick-up & delivery: keep time to unload everything still on board
                 reserve = self.per_min * (load + amt) if self.kind == "pd" else 0.0
-                if t + add_t + reserve + drive_min(D[z, depot]) <= self.shift:   # HARD constraint
+                home = self._leg(z, depot, t + add_t)[0]
+                if reserve:                                   # traffic may change while unloading
+                    home = max(home, self._leg(z, depot, t + add_t + reserve)[0])
+                if t + add_t + reserve + home <= self.shift:   # HARD constraint
                     if reload:
                         route.append((depot, 0))
                         load = cap
@@ -113,7 +130,7 @@ class VanProblem:
             if self.kind == "pd" and load > 0:   # leftovers are dropped where the van is
                 route.append((cur, -load))
             if len(route) > 1:
-                km += D[cur, depot]
+                km += self._leg(cur, depot, t)[1]
                 route.append((depot, 0))
                 routes.append(route)
                 total_km += km
@@ -128,6 +145,82 @@ class VanProblem:
     def cost(self, perm):
         _, km, done = self.decode(perm)
         return km + PENALTY_KM * self.unserved(done)
+
+
+class ResumeProblem:
+    """Re-planning after a road incident (the van is already on its way).
+
+    The van stands at `zone`, minute t0 of its shift, with `load` scooters on board. Its remaining
+    stops are the tasks; a permutation is decoded from the van's CURRENT state with the NEW road
+    network (clock without the blocked cells): unreachable stops are dropped, quantities are cut to
+    what is on board / what fits, and a stop is skipped if the van could not be back at the depot
+    before the end of the shift any more. Same optimizers as for the full problem (GA, greedy...).
+
+        cost(perm) = km + PENALTY_KM * scooters that were meant to be delivered but will not be"""
+    kind = "resume"
+
+    def __init__(self, clock, depot, zone, t0, load, cap, shift_min, stops, deploy,
+                 stop_min=STOP_MIN, per_scooter_min=PER_SCOOTER_MIN, reload_min=RELOAD_MIN):
+        self.clock, self.depot, self.zone, self.t0, self.load0 = clock, depot, zone, t0, load
+        self.cap, self.shift, self.stops, self.deploy = cap, shift_min, stops, deploy
+        self.stop_min, self.per_min, self.reload_min = stop_min, per_scooter_min, reload_min
+        self.n = len(stops)
+        self.qty = np.array([len(s["pick"]) if "pick" in s else -int(s.get("drop", 0)) for s in stops], int)
+        self.want = int(sum(int(s.get("drop", 0)) for s in stops))
+        idx = [int(s["zone"]) for s in stops] + [zone]
+        K = clock.tables(t0)[1]
+        self.edge = K[np.ix_(idx, idx)]
+
+    def decode(self, perm):
+        c = self.clock
+        cur, t, km, load, out, delivered = self.zone, self.t0, 0.0, self.load0, [], 0
+        for i in perm:
+            st = self.stops[i]
+            z = int(st["zone"])
+            lm, lk = c.minutes(cur, z, t), c.km(cur, z, t)
+            if lm >= 1e4:                                   # cut off by the closure
+                continue
+            if st.get("reload"):
+                if not self.deploy or load >= self.cap:
+                    continue
+                dt, new, k = lm + self.reload_min, {"zone": z, "reload": True}, self.cap - load
+            elif "pick" in st:
+                k = min(len(st["pick"]), self.cap - load)
+                if k <= 0:
+                    continue
+                dt, new = lm + self.stop_min + self.per_min * k, {"zone": z, "pick": list(st["pick"][:k])}
+            else:
+                k = min(int(st.get("drop", 0)), load)
+                if k <= 0:
+                    continue
+                dt, new, k = lm + self.stop_min + self.per_min * k, {"zone": z, "drop": k}, -k
+            after = load + k
+            reserve = 0.0 if self.deploy else self.per_min * after
+            home = max(c.minutes(z, self.depot, t + dt), c.minutes(z, self.depot, t + dt + reserve))
+            if t + dt + reserve + home > self.shift:        # would not be back in time: skip this stop
+                continue
+            out.append(new)
+            t, km, cur, load = t + dt, km + lk, z, after
+            if k < 0:
+                delivered += -k
+        km += c.km(cur, self.depot, t)
+        return out, km, delivered
+
+    def cost(self, perm):
+        _, km, delivered = self.decode(perm)
+        return km + PENALTY_KM * max(0, self.want - delivered)
+
+
+def replan_route(prob, rng, exact_up_to=6):
+    """Exhaustive search for short remainders (optimal), GA + PMX otherwise."""
+    import itertools
+    if prob.n == 0:
+        return []
+    if prob.n <= exact_up_to:
+        best = min(itertools.permutations(range(prob.n)), key=prob.cost)
+    else:
+        best = genetic(prob, rng, pop=30, gens=40)[0]
+    return prob.decode(list(best))[0]
 
 
 # ======================================================================= optimizers

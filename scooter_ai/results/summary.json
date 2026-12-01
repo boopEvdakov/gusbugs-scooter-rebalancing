@@ -9,555 +9,510 @@
   {
    "policy": "no rebalancing",
    "seeds": 3,
-   "served_rate": 0.5684571504260795,
-   "served_rate_std": 0.0027382545893503045,
-   "served_per_day": 1373.5238095238094,
-   "served_per_day_std": 9.028635054360231,
-   "lost_per_day": 1042.6984126984128,
-   "lost_per_day_std": 6.882046195627468,
-   "van_km_per_day": 102.61587301587299,
-   "van_km_per_day_std": 1.3453221399976636,
-   "ride_min_per_scooter": 53.24859410430778,
-   "ride_min_per_scooter_std": 0.2507814559532724,
-   "profit_per_day": 208252.0476190476,
-   "profit_per_day_std": 1172.474889535415,
-   "violations": 1.0,
-   "violations_std": 0.816496580927726,
-   "quiet_excess": 52.65079365079365,
-   "quiet_excess_std": 1.4637640486855257,
+   "served_rate": 0.5588368728563423,
+   "served_rate_std": 0.011230677414840568,
+   "served_per_day": 187.68253968253967,
+   "served_per_day_std": 3.520876800484859,
+   "lost_per_day": 148.17460317460316,
+   "lost_per_day_std": 4.090867607588493,
+   "van_km_per_day": 49.35873015873016,
+   "van_km_per_day_std": 0.3329778906116425,
+   "ride_min_per_scooter": 13.654677248677226,
+   "ride_min_per_scooter_std": 0.2196082042831781,
+   "profit_per_day": 21654.8253968254,
+   "profit_per_day_std": 411.5431963587004,
+   "violations": 0.0,
+   "violations_std": 0.0,
+   "quiet_excess": 25.634920634920633,
+   "quiet_excess_std": 3.8836699674696544,
    "incentives": 0.0,
    "incentives_std": 0.0,
-   "hotspot_served_rate": 0.5278149179477128,
-   "hotspot_served_rate_std": 0.012309537303610812,
-   "holiday_served_rate": 0.5949503883653146,
-   "holiday_served_rate_std": 0.01747506674195272,
-   "holiday_van_km": 100.89444444444445,
-   "holiday_van_km_std": 4.886381932991087,
-   "events_served_rate": 0.554728825250422,
-   "events_served_rate_std": 0.006204720622927632
+   "hotspot_served_rate": 0.5062462812809893,
+   "hotspot_served_rate_std": 0.024876021426965482,
+   "holiday_served_rate": 0.5733761120305451,
+   "holiday_served_rate_std": 0.022696967212979376,
+   "holiday_van_km": 48.84444444444444,
+   "holiday_van_km_std": 1.4152825482418792,
+   "events_served_rate": 0.5561481550706731,
+   "events_served_rate_std": 0.018140860718614548
   },
   {
    "policy": "naive history (censored)",
    "seeds": 3,
-   "served_rate": 0.5692045432803297,
-   "served_rate_std": 0.002871908161934759,
-   "served_per_day": 1375.349206349206,
-   "served_per_day_std": 11.820356867825168,
-   "lost_per_day": 1040.873015873016,
-   "lost_per_day_std": 3.3031132005002064,
-   "van_km_per_day": 102.51428571428573,
-   "van_km_per_day_std": 1.8237204172355705,
-   "ride_min_per_scooter": 53.110394557822524,
-   "ride_min_per_scooter_std": 0.38965426417010407,
-   "profit_per_day": 207888.49206349207,
-   "profit_per_day_std": 1741.347412866043,
+   "served_rate": 0.5215618966318623,
+   "served_rate_std": 0.0038397010168757647,
+   "served_per_day": 175.17460317460316,
+   "served_per_day_std": 1.934034329609432,
+   "lost_per_day": 160.68253968253967,
+   "lost_per_day_std": 0.8696906369398579,
+   "van_km_per_day": 40.40952380952381,
+   "van_km_per_day_std": 2.7521200513462243,
+   "ride_min_per_scooter": 12.661026455026438,
+   "ride_min_per_scooter_std": 0.18231190082305018,
+   "profit_per_day": 20162.952380952378,
+   "profit_per_day_std": 194.9355650659705,
    "violations": 0.0,
    "violations_std": 0.0,
-   "quiet_excess": 59.25396825396825,
-   "quiet_excess_std": 2.9563039306216687,
+   "quiet_excess": 27.634920634920633,
+   "quiet_excess_std": 12.286842161427142,
    "incentives": 0.0,
    "incentives_std": 0.0,
-   "hotspot_served_rate": 0.5206093089561677,
-   "hotspot_served_rate_std": 0.01825638441076207,
-   "holiday_served_rate": 0.6025301267217124,
-   "holiday_served_rate_std": 0.00535186437959169,
-   "holiday_van_km": 101.84999999999998,
-   "holiday_van_km_std": 1.0711710448884524,
-   "events_served_rate": 0.5514495041301771,
-   "events_served_rate_std": 0.00490359232925482
+   "hotspot_served_rate": 0.470956853137335,
+   "hotspot_served_rate_std": 0.006583667579362816,
+   "holiday_served_rate": 0.5237396606516104,
+   "holiday_served_rate_std": 0.030542135076841,
+   "holiday_van_km": 40.33888888888888,
+   "holiday_van_km_std": 1.4114828906569408,
+   "events_served_rate": 0.524111025439557,
+   "events_served_rate_std": 0.014717580737409346
   },
   {
    "policy": "static map layout",
    "seeds": 3,
-   "served_rate": 0.5268171874562259,
-   "served_rate_std": 0.0027134874734844132,
-   "served_per_day": 1272.888888888889,
-   "served_per_day_std": 4.063802071507958,
-   "lost_per_day": 1143.3333333333333,
-   "lost_per_day_std": 10.083626145933074,
-   "van_km_per_day": 106.22857142857144,
-   "van_km_per_day_std": 1.42960808947542,
-   "ride_min_per_scooter": 49.37687528344614,
-   "ride_min_per_scooter_std": 0.247801145156951,
-   "profit_per_day": 192181.60317460317,
-   "profit_per_day_std": 910.7682281635023,
+   "served_rate": 0.5644098061338096,
+   "served_rate_std": 0.00476511102367759,
+   "served_per_day": 189.55555555555554,
+   "served_per_day_std": 1.0678659169240723,
+   "lost_per_day": 146.30158730158732,
+   "lost_per_day_std": 2.1375006538243553,
+   "van_km_per_day": 47.32698412698412,
+   "van_km_per_day_std": 0.5387667299650286,
+   "ride_min_per_scooter": 13.8246349206349,
+   "ride_min_per_scooter_std": 0.04525764731100797,
+   "profit_per_day": 22023.57142857143,
+   "profit_per_day_std": 128.22505371062695,
    "violations": 0.0,
    "violations_std": 0.0,
-   "quiet_excess": 43.507936507936506,
-   "quiet_excess_std": 1.1922737751246937,
+   "quiet_excess": 12.46031746031746,
+   "quiet_excess_std": 1.822565091353311,
    "incentives": 0.0,
    "incentives_std": 0.0,
-   "hotspot_served_rate": 0.4922973007121101,
-   "hotspot_served_rate_std": 0.004101774241320262,
-   "holiday_served_rate": 0.5321554509556957,
-   "holiday_served_rate_std": 0.010406591907727159,
-   "holiday_van_km": 106.04444444444447,
-   "holiday_van_km_std": 0.8228601129184133,
-   "events_served_rate": 0.5197037606710693,
-   "events_served_rate_std": 0.0022376438854452927
+   "hotspot_served_rate": 0.5075159929222812,
+   "hotspot_served_rate_std": 0.047387249515861055,
+   "holiday_served_rate": 0.5739256845877739,
+   "holiday_served_rate_std": 0.02691844378949499,
+   "holiday_van_km": 46.93333333333334,
+   "holiday_van_km_std": 2.5003333111140695,
+   "events_served_rate": 0.5635269334277909,
+   "events_served_rate_std": 0.019383796624667233
   },
   {
    "policy": "smart, greedy van routes",
    "seeds": 3,
-   "served_rate": 0.6822327685908016,
-   "served_rate_std": 0.0027410268221948393,
-   "served_per_day": 1648.4444444444446,
-   "served_per_day_std": 11.81888603123829,
-   "lost_per_day": 767.7777777777778,
-   "lost_per_day_std": 4.815622933519939,
-   "van_km_per_day": 176.06031746031746,
-   "van_km_per_day_std": 1.3259280372591713,
-   "ride_min_per_scooter": 64.25248072562289,
-   "ride_min_per_scooter_std": 0.40727129481423513,
-   "profit_per_day": 241062.06349206352,
-   "profit_per_day_std": 1759.8408298865183,
+   "served_rate": 0.6257858861519794,
+   "served_rate_std": 0.012075599971682885,
+   "served_per_day": 210.15873015873015,
+   "served_per_day_std": 3.2495905511794834,
+   "lost_per_day": 125.6984126984127,
+   "lost_per_day_std": 4.551765471665372,
+   "van_km_per_day": 70.29841269841269,
+   "van_km_per_day_std": 4.031332937217274,
+   "ride_min_per_scooter": 15.397682539682515,
+   "ride_min_per_scooter_std": 0.1978476186061486,
+   "profit_per_day": 22748.761904761905,
+   "profit_per_day_std": 438.6517996777681,
    "violations": 0.0,
    "violations_std": 0.0,
-   "quiet_excess": 47.492063492063494,
-   "quiet_excess_std": 5.963650707042286,
-   "incentives": 700.1587301587302,
-   "incentives_std": 4.556412728383276,
-   "hotspot_served_rate": 0.6570647154826311,
-   "hotspot_served_rate_std": 0.010836836668132803,
-   "holiday_served_rate": 0.7086284928967245,
-   "holiday_served_rate_std": 0.004322923013157449,
-   "holiday_van_km": 162.96666666666667,
-   "holiday_van_km_std": 2.201051937058658,
-   "events_served_rate": 0.668184228704856,
-   "events_served_rate_std": 0.0018580947629478319
+   "quiet_excess": 18.206349206349206,
+   "quiet_excess_std": 0.5836436924079453,
+   "incentives": 17.142857142857142,
+   "incentives_std": 1.6947743257192558,
+   "hotspot_served_rate": 0.5429302533589998,
+   "hotspot_served_rate_std": 0.036425260928597825,
+   "holiday_served_rate": 0.6253277698522038,
+   "holiday_served_rate_std": 0.020935747184756246,
+   "holiday_van_km": 68.31666666666666,
+   "holiday_van_km_std": 4.699014869176387,
+   "events_served_rate": 0.6287837806909405,
+   "events_served_rate_std": 0.015406995034566814
   },
   {
    "policy": "smart, no exploration",
    "seeds": 3,
-   "served_rate": 0.7176838196770797,
-   "served_rate_std": 0.00367627300103674,
-   "served_per_day": 1734.079365079365,
-   "served_per_day_std": 10.150517513649804,
-   "lost_per_day": 682.1428571428572,
-   "lost_per_day_std": 9.519125832436357,
-   "van_km_per_day": 191.17301587301588,
-   "van_km_per_day_std": 1.8291762117151613,
-   "ride_min_per_scooter": 67.59204081632582,
-   "ride_min_per_scooter_std": 0.27801794147443815,
-   "profit_per_day": 253672.66666666666,
-   "profit_per_day_std": 1396.110577739413,
+   "served_rate": 0.6193026014051735,
+   "served_rate_std": 0.0109075138980476,
+   "served_per_day": 207.984126984127,
+   "served_per_day_std": 2.9662585602588525,
+   "lost_per_day": 127.87301587301586,
+   "lost_per_day_std": 4.132048175111365,
+   "van_km_per_day": 59.41269841269841,
+   "van_km_per_day_std": 2.7017822099686906,
+   "ride_min_per_scooter": 15.16826455026453,
+   "ride_min_per_scooter_std": 0.13660364882135487,
+   "profit_per_day": 23163.666666666668,
+   "profit_per_day_std": 99.46647547293682,
    "violations": 0.0,
    "violations_std": 0.0,
-   "quiet_excess": 45.61904761904761,
-   "quiet_excess_std": 3.152222697797213,
-   "incentives": 740.7936507936507,
-   "incentives_std": 24.37218757799268,
-   "hotspot_served_rate": 0.691620324659076,
-   "hotspot_served_rate_std": 0.011330453452568973,
-   "holiday_served_rate": 0.7229458726440171,
-   "holiday_served_rate_std": 0.0045973765709030005,
-   "holiday_van_km": 179.23333333333335,
-   "holiday_van_km_std": 3.98729463653221,
-   "events_served_rate": 0.7133969376386533,
-   "events_served_rate_std": 0.005488903316904028
+   "quiet_excess": 24.968253968253965,
+   "quiet_excess_std": 5.04197548138129,
+   "incentives": 18.253968253968253,
+   "incentives_std": 4.15739709641549,
+   "hotspot_served_rate": 0.5470042194092827,
+   "hotspot_served_rate_std": 0.04943793826858255,
+   "holiday_served_rate": 0.6317560350607988,
+   "holiday_served_rate_std": 0.03199894571994941,
+   "holiday_van_km": 60.63333333333333,
+   "holiday_van_km_std": 1.9455076458343752,
+   "events_served_rate": 0.6213460177094637,
+   "events_served_rate_std": 0.014181159676822038
   },
   {
    "policy": "smart, constant eps=5%",
    "seeds": 3,
-   "served_rate": 0.7285536001521663,
-   "served_rate_std": 0.003120618296404776,
-   "served_per_day": 1760.349206349206,
-   "served_per_day_std": 10.159002972527333,
-   "lost_per_day": 655.8730158730159,
-   "lost_per_day_std": 7.751071740522875,
-   "van_km_per_day": 192.0079365079365,
-   "van_km_per_day_std": 3.2426586269642095,
-   "ride_min_per_scooter": 68.69877097505595,
-   "ride_min_per_scooter_std": 0.4018672391521097,
-   "profit_per_day": 258266.68253968257,
-   "profit_per_day_std": 1343.7348287506309,
+   "served_rate": 0.648131579936241,
+   "served_rate_std": 0.015488841923904649,
+   "served_per_day": 217.66666666666666,
+   "served_per_day_std": 4.73532263138219,
+   "lost_per_day": 118.19047619047619,
+   "lost_per_day_std": 5.5233989995234385,
+   "van_km_per_day": 67.73333333333333,
+   "van_km_per_day_std": 2.182064594756915,
+   "ride_min_per_scooter": 15.935682539682517,
+   "ride_min_per_scooter_std": 0.25709941235974615,
+   "profit_per_day": 23924.333333333332,
+   "profit_per_day_std": 385.0886421107365,
    "violations": 0.0,
    "violations_std": 0.0,
-   "quiet_excess": 39.01587301587302,
-   "quiet_excess_std": 4.1950432063507295,
-   "incentives": 744.1269841269841,
-   "incentives_std": 24.157249188071738,
-   "hotspot_served_rate": 0.704193865400474,
-   "hotspot_served_rate_std": 0.015006760848995495,
-   "holiday_served_rate": 0.7291901499804362,
-   "holiday_served_rate_std": 0.001597632012511031,
-   "holiday_van_km": 172.97777777777776,
-   "holiday_van_km_std": 5.8609557641340135,
-   "events_served_rate": 0.7251279012268816,
-   "events_served_rate_std": 0.005447580134325212
+   "quiet_excess": 17.80952380952381,
+   "quiet_excess_std": 3.074533929123292,
+   "incentives": 15.873015873015873,
+   "incentives_std": 3.3521765209433143,
+   "hotspot_served_rate": 0.5958334791654514,
+   "hotspot_served_rate_std": 0.01864658042057091,
+   "holiday_served_rate": 0.6634146499055963,
+   "holiday_served_rate_std": 0.015890269276299263,
+   "holiday_van_km": 70.77777777777777,
+   "holiday_van_km_std": 3.006669540936456,
+   "events_served_rate": 0.6476479213258283,
+   "events_served_rate_std": 0.021332645370031603
   },
   {
    "policy": "smart v2 (no adaptive ACO / idle explore / rules)",
    "seeds": 3,
-   "served_rate": 0.719805768608536,
-   "served_rate_std": 0.0031349106199811145,
-   "served_per_day": 1739.222222222222,
-   "served_per_day_std": 11.686270108340821,
-   "lost_per_day": 677.0,
-   "lost_per_day_std": 6.9178310906847305,
-   "van_km_per_day": 197.5063492063492,
-   "van_km_per_day_std": 2.4840544641780236,
-   "ride_min_per_scooter": 67.81311564625777,
-   "ride_min_per_scooter_std": 0.36865447335046003,
-   "profit_per_day": 253740.98412698414,
-   "profit_per_day_std": 1634.1670463878938,
+   "served_rate": 0.6278851810027658,
+   "served_rate_std": 0.010890748315473842,
+   "served_per_day": 210.87301587301587,
+   "served_per_day_std": 3.382703175866024,
+   "lost_per_day": 124.98412698412699,
+   "lost_per_day_std": 3.927023905561325,
+   "van_km_per_day": 56.55873015873016,
+   "van_km_per_day_std": 2.04358529714741,
+   "ride_min_per_scooter": 15.43150264550262,
+   "ride_min_per_scooter_std": 0.185780190600362,
+   "profit_per_day": 23908.396825396823,
+   "profit_per_day_std": 150.37339433007583,
    "violations": 0.0,
    "violations_std": 0.0,
-   "quiet_excess": 46.61904761904762,
-   "quiet_excess_std": 1.3839595063960195,
-   "incentives": 755.5555555555557,
-   "incentives_std": 6.333313442304782,
-   "hotspot_served_rate": 0.6884176167425372,
-   "hotspot_served_rate_std": 0.01292105103699165,
-   "holiday_served_rate": 0.732641518792078,
-   "holiday_served_rate_std": 0.007781670306000184,
-   "holiday_van_km": 192.4,
-   "holiday_van_km_std": 13.12017812661374,
-   "events_served_rate": 0.7107205163212008,
-   "events_served_rate_std": 0.006813035895010976
+   "quiet_excess": 20.428571428571427,
+   "quiet_excess_std": 5.460363602610501,
+   "incentives": 24.28571428571429,
+   "incentives_std": 1.5552315827194783,
+   "hotspot_served_rate": 0.5844865737229968,
+   "hotspot_served_rate_std": 0.025995684522466565,
+   "holiday_served_rate": 0.6373143963263318,
+   "holiday_served_rate_std": 0.024404844603794596,
+   "holiday_van_km": 63.416666666666664,
+   "holiday_van_km_std": 3.59206945408395,
+   "events_served_rate": 0.6308866676852104,
+   "events_served_rate_std": 0.020890059147858363
   },
   {
    "policy": "smart, no holiday rules",
    "seeds": 3,
-   "served_rate": 0.7219258081368481,
-   "served_rate_std": 0.001856864773706299,
-   "served_per_day": 1744.3492063492065,
-   "served_per_day_std": 10.715896410382811,
-   "lost_per_day": 671.8730158730159,
-   "lost_per_day_std": 2.085233449442699,
-   "van_km_per_day": 197.03809523809522,
-   "van_km_per_day_std": 1.6784121279807889,
-   "ride_min_per_scooter": 67.98643990929632,
-   "ride_min_per_scooter_std": 0.34120953041331337,
-   "profit_per_day": 254540.38095238095,
-   "profit_per_day_std": 1447.853947107309,
+   "served_rate": 0.6435520902851711,
+   "served_rate_std": 0.012133713131146577,
+   "served_per_day": 216.12698412698413,
+   "served_per_day_std": 3.3449532914595252,
+   "lost_per_day": 119.73015873015872,
+   "lost_per_day_std": 4.513745418965391,
+   "van_km_per_day": 61.49682539682539,
+   "van_km_per_day_std": 1.9621371927864026,
+   "ride_min_per_scooter": 15.825841269841247,
+   "ride_min_per_scooter_std": 0.16861848106264846,
+   "profit_per_day": 24224.74603174603,
+   "profit_per_day_std": 283.9717346535334,
    "violations": 0.0,
    "violations_std": 0.0,
-   "quiet_excess": 48.28571428571428,
-   "quiet_excess_std": 1.0352808799441486,
-   "incentives": 737.936507936508,
-   "incentives_std": 35.217354113252476,
-   "hotspot_served_rate": 0.6933511083499434,
-   "hotspot_served_rate_std": 0.034176989009994684,
-   "holiday_served_rate": 0.7251510375055087,
-   "holiday_served_rate_std": 0.011013587021057387,
-   "holiday_van_km": 191.9722222222222,
-   "holiday_van_km_std": 11.204631427766754,
-   "events_served_rate": 0.7172493534262637,
-   "events_served_rate_std": 0.004250228073270132
+   "quiet_excess": 22.063492063492063,
+   "quiet_excess_std": 3.541639433446495,
+   "incentives": 16.984126984126984,
+   "incentives_std": 4.335396915475449,
+   "hotspot_served_rate": 0.5890342024927571,
+   "hotspot_served_rate_std": 0.01714666425660146,
+   "holiday_served_rate": 0.6396046459292618,
+   "holiday_served_rate_std": 0.027054882625241517,
+   "holiday_van_km": 61.76666666666666,
+   "holiday_van_km_std": 7.084032645218296,
+   "events_served_rate": 0.6511440760023764,
+   "events_served_rate_std": 0.020224341483479298
   },
   {
    "policy": "smart, ignores city events",
    "seeds": 3,
-   "served_rate": 0.7049585631646518,
-   "served_rate_std": 0.006059155267709784,
-   "served_per_day": 1703.3333333333333,
-   "served_per_day_std": 15.533787814631443,
-   "lost_per_day": 712.8888888888888,
-   "lost_per_day_std": 15.021794865716087,
-   "van_km_per_day": 168.31904761904764,
-   "van_km_per_day_std": 2.3452014339250415,
-   "ride_min_per_scooter": 66.47053061224419,
-   "ride_min_per_scooter_std": 0.6790254040947824,
-   "profit_per_day": 251900.20634920636,
-   "profit_per_day_std": 2551.3728527227167,
-   "violations": 25.333333333333332,
-   "violations_std": 1.8856180831641267,
-   "quiet_excess": 43.20634920634921,
-   "quiet_excess_std": 1.1463790530328746,
-   "incentives": 730.7936507936507,
-   "incentives_std": 38.60244360210135,
-   "hotspot_served_rate": 0.6827182678357254,
-   "hotspot_served_rate_std": 0.01194999814037098,
-   "holiday_served_rate": 0.7287297699448332,
-   "holiday_served_rate_std": 0.00391425414192786,
-   "holiday_van_km": 172.01666666666665,
-   "holiday_van_km_std": 4.95722443248984,
-   "events_served_rate": 0.6849873058842993,
-   "events_served_rate_std": 0.010321525346874501
+   "served_rate": 0.6384075215276396,
+   "served_rate_std": 0.007943089141668965,
+   "served_per_day": 214.4126984126984,
+   "served_per_day_std": 2.7485537551635946,
+   "lost_per_day": 121.44444444444446,
+   "lost_per_day_std": 2.7715576616783664,
+   "van_km_per_day": 60.871428571428574,
+   "van_km_per_day_std": 3.2014098368235686,
+   "ride_min_per_scooter": 15.704063492063469,
+   "ride_min_per_scooter_std": 0.1867532247213274,
+   "profit_per_day": 24091.285714285714,
+   "profit_per_day_std": 180.69259965663477,
+   "violations": 2.6666666666666665,
+   "violations_std": 0.4714045207910317,
+   "quiet_excess": 18.0,
+   "quiet_excess_std": 3.9252270517012646,
+   "incentives": 16.666666666666668,
+   "incentives_std": 1.5552315827194783,
+   "hotspot_served_rate": 0.5893402554978708,
+   "hotspot_served_rate_std": 0.036362160781550225,
+   "holiday_served_rate": 0.6415591535448423,
+   "holiday_served_rate_std": 0.01927278191105869,
+   "holiday_van_km": 65.27777777777777,
+   "holiday_van_km_std": 1.5689305943465244,
+   "events_served_rate": 0.6464939732004923,
+   "events_served_rate_std": 0.018248108598554316
   },
   {
    "policy": "smart, ignores quiet zones",
    "seeds": 3,
-   "served_rate": 0.7076901775342636,
-   "served_rate_std": 0.0015397360424415402,
-   "served_per_day": 1709.936507936508,
-   "served_per_day_std": 7.09820256951107,
-   "lost_per_day": 706.2857142857142,
-   "lost_per_day_std": 4.540237506315813,
-   "van_km_per_day": 171.2634920634921,
-   "van_km_per_day_std": 7.821862429882562,
-   "ride_min_per_scooter": 66.63879818594033,
-   "ride_min_per_scooter_std": 0.13231917155666978,
-   "profit_per_day": 252412.14285714287,
-   "profit_per_day_std": 457.8670470827054,
-   "violations": 20.333333333333332,
-   "violations_std": 5.436502143433363,
-   "quiet_excess": 109.06349206349206,
-   "quiet_excess_std": 17.205368097138308,
-   "incentives": 702.8571428571428,
-   "incentives_std": 49.54364682062907,
-   "hotspot_served_rate": 0.6659207631177034,
-   "hotspot_served_rate_std": 0.006155793855940324,
-   "holiday_served_rate": 0.7122800219333031,
-   "holiday_served_rate_std": 0.00879040303456081,
-   "holiday_van_km": 155.7888888888889,
-   "holiday_van_km_std": 17.452434475906283,
-   "events_served_rate": 0.7008868563367253,
-   "events_served_rate_std": 0.003456302657578108
+   "served_rate": 0.644265340488929,
+   "served_rate_std": 0.014438644953771097,
+   "served_per_day": 216.38095238095238,
+   "served_per_day_std": 4.940920806155303,
+   "lost_per_day": 119.47619047619048,
+   "lost_per_day_std": 4.893576396367991,
+   "van_km_per_day": 61.14126984126983,
+   "van_km_per_day_std": 4.1917933235456335,
+   "ride_min_per_scooter": 15.846740740740719,
+   "ride_min_per_scooter_std": 0.30511028845621235,
+   "profit_per_day": 24379.238095238095,
+   "profit_per_day_std": 240.66097882111134,
+   "violations": 2.3333333333333335,
+   "violations_std": 1.699673171197595,
+   "quiet_excess": 21.793650793650794,
+   "quiet_excess_std": 4.17209774536453,
+   "incentives": 14.285714285714286,
+   "incentives_std": 2.0573779994945585,
+   "hotspot_served_rate": 0.5962441424099244,
+   "hotspot_served_rate_std": 0.018854683608537866,
+   "holiday_served_rate": 0.648937063093285,
+   "holiday_served_rate_std": 0.029681672175852224,
+   "holiday_van_km": 70.35555555555555,
+   "holiday_van_km_std": 5.9946323727106625,
+   "events_served_rate": 0.6474818549959621,
+   "events_served_rate_std": 0.022584864188824327
   },
   {
    "policy": "smart, no rider bonuses",
    "seeds": 3,
-   "served_rate": 0.7191962798703377,
-   "served_rate_std": 0.002207983592353241,
-   "served_per_day": 1737.7460317460318,
-   "served_per_day_std": 9.75205335924653,
-   "lost_per_day": 678.4761904761905,
-   "lost_per_day_std": 4.8576096881168,
-   "van_km_per_day": 189.01428571428573,
-   "van_km_per_day_std": 1.214133199261087,
-   "ride_min_per_scooter": 67.6982176870741,
-   "ride_min_per_scooter_std": 0.26640159624182974,
-   "profit_per_day": 255255.26984126982,
-   "profit_per_day_std": 1189.2184558151218,
+   "served_rate": 0.6556635734999122,
+   "served_rate_std": 0.004151258111539725,
+   "served_per_day": 220.2063492063492,
+   "served_per_day_std": 1.2443877538107777,
+   "lost_per_day": 115.65079365079366,
+   "lost_per_day_std": 1.6975965996571623,
+   "van_km_per_day": 64.91904761904762,
+   "van_km_per_day_std": 1.8031131221354186,
+   "ride_min_per_scooter": 16.14246560846559,
+   "ride_min_per_scooter_std": 0.08826901144424484,
+   "profit_per_day": 24655.11111111111,
+   "profit_per_day_std": 235.51865966979787,
    "violations": 0.0,
    "violations_std": 0.0,
-   "quiet_excess": 44.06349206349207,
-   "quiet_excess_std": 6.365336653154088,
+   "quiet_excess": 21.142857142857142,
+   "quiet_excess_std": 2.1990859091856403,
    "incentives": 0.0,
    "incentives_std": 0.0,
-   "hotspot_served_rate": 0.6907483134073179,
-   "hotspot_served_rate_std": 0.017723400441529598,
-   "holiday_served_rate": 0.7182314354043241,
-   "holiday_served_rate_std": 0.0025593099283750128,
-   "holiday_van_km": 168.57777777777775,
-   "holiday_van_km_std": 7.59434893868258,
-   "events_served_rate": 0.7163123437106348,
-   "events_served_rate_std": 0.0031858001126755936
+   "hotspot_served_rate": 0.6256960080888215,
+   "hotspot_served_rate_std": 0.022941438829520336,
+   "holiday_served_rate": 0.6727818438410614,
+   "holiday_served_rate_std": 0.020192187863420228,
+   "holiday_van_km": 73.05555555555556,
+   "holiday_van_km_std": 8.70182327992598,
+   "events_served_rate": 0.655617734607255,
+   "events_served_rate_std": 0.01386165019008115
   },
   {
    "policy": "smart (NN+ACO+UCB)",
    "seeds": 3,
-   "served_rate": 0.7199933338970862,
-   "served_rate_std": 0.0007892163567992397,
-   "served_per_day": 1739.6666666666667,
-   "served_per_day_std": 7.21309382998389,
-   "lost_per_day": 676.5555555555555,
-   "lost_per_day_std": 2.395616219746075,
-   "van_km_per_day": 190.17777777777778,
-   "van_km_per_day_std": 0.6885340319306745,
-   "ride_min_per_scooter": 67.8286938775503,
-   "ride_min_per_scooter_std": 0.17710326143812685,
-   "profit_per_day": 254965.49206349207,
-   "profit_per_day_std": 962.2327370558621,
+   "served_rate": 0.6480366217660236,
+   "served_rate_std": 0.011605598884550481,
+   "served_per_day": 217.63492063492063,
+   "served_per_day_std": 3.2451681235590497,
+   "lost_per_day": 118.22222222222223,
+   "lost_per_day_std": 4.302319389468861,
+   "van_km_per_day": 61.833333333333336,
+   "van_km_per_day_std": 3.002828095047249,
+   "ride_min_per_scooter": 15.965428571428546,
+   "ride_min_per_scooter_std": 0.17210388053675224,
+   "profit_per_day": 24519.079365079364,
+   "profit_per_day_std": 410.142305804132,
    "violations": 0.0,
    "violations_std": 0.0,
-   "quiet_excess": 44.22222222222223,
-   "quiet_excess_std": 1.7497795275581793,
-   "incentives": 734.2857142857143,
-   "incentives_std": 33.993463423951894,
-   "hotspot_served_rate": 0.7005050995314644,
-   "hotspot_served_rate_std": 0.02028138563859405,
-   "holiday_served_rate": 0.7182323238480673,
-   "holiday_served_rate_std": 0.006823850194166387,
-   "holiday_van_km": 167.9611111111111,
-   "holiday_van_km_std": 5.625838757767154,
-   "events_served_rate": 0.7172493534262637,
-   "events_served_rate_std": 0.004250228073270132
+   "quiet_excess": 22.222222222222225,
+   "quiet_excess_std": 4.902115688273218,
+   "incentives": 17.3015873015873,
+   "incentives_std": 4.265088521442667,
+   "hotspot_served_rate": 0.5995002819420949,
+   "hotspot_served_rate_std": 0.022234752291339786,
+   "holiday_served_rate": 0.6557146667898268,
+   "holiday_served_rate_std": 0.022093488492250766,
+   "holiday_van_km": 62.94444444444445,
+   "holiday_van_km_std": 1.1000280580035495,
+   "events_served_rate": 0.6511440760023764,
+   "events_served_rate_std": 0.020224341483479298
   }
  ],
  "routing": [
   {
-   "op": "morning",
-   "method": "greedy",
-   "n_tasks": 82,
-   "fitness": 480.2,
-   "km": 30.200000000000003,
-   "unserved": 90.0,
-   "seconds": 0.0
-  },
-  {
-   "op": "morning",
-   "method": "GA+PMX",
-   "n_tasks": 82,
-   "fitness": 388.1000000000001,
-   "km": 29.766666666666662,
-   "unserved": 71.66666666666667,
-   "seconds": 0.40022969245910645
-  },
-  {
-   "op": "morning",
-   "method": "Ant System",
-   "n_tasks": 82,
-   "fitness": 384.2,
-   "km": 27.53333333333333,
-   "unserved": 71.33333333333333,
-   "seconds": 0.6916773319244385
-  },
-  {
-   "op": "morning",
-   "method": "Sim. Annealing",
-   "n_tasks": 82,
-   "fitness": 430.06666666666666,
-   "km": 45.06666666666666,
-   "unserved": 77.0,
-   "seconds": 0.29503194491068524
-  },
-  {
-   "op": "morning",
-   "method": "Tabu",
-   "n_tasks": 82,
-   "fitness": 392.9333333333334,
-   "km": 36.26666666666666,
-   "unserved": 71.33333333333333,
-   "seconds": 0.2820701599121094
-  },
-  {
    "op": "day",
    "method": "greedy",
-   "n_tasks": 41,
-   "fitness": 247.30000000000004,
-   "km": 22.299999999999997,
-   "unserved": 45.0,
-   "seconds": 0.0
-  },
-  {
-   "op": "day",
-   "method": "GA+PMX",
-   "n_tasks": 41,
-   "fitness": 184.76666666666665,
-   "km": 24.76666666666667,
-   "unserved": 32.0,
-   "seconds": 0.23818659782409668
-  },
-  {
-   "op": "day",
-   "method": "Ant System",
-   "n_tasks": 41,
-   "fitness": 176.33333333333334,
-   "km": 23.0,
-   "unserved": 30.666666666666668,
-   "seconds": 0.32799426714579266
-  },
-  {
-   "op": "day",
-   "method": "Sim. Annealing",
-   "n_tasks": 41,
-   "fitness": 202.80000000000004,
-   "km": 29.466666666666665,
-   "unserved": 34.666666666666664,
-   "seconds": 0.19362243016560873
-  },
-  {
-   "op": "day",
-   "method": "Tabu",
-   "n_tasks": 41,
-   "fitness": 188.4,
-   "km": 26.733333333333334,
-   "unserved": 32.333333333333336,
-   "seconds": 0.18678037325541177
-  },
-  {
-   "op": "deploy",
-   "method": "greedy",
-   "n_tasks": 80,
-   "fitness": 209.0,
-   "km": 124.0,
-   "unserved": 17.0,
-   "seconds": 0.0
-  },
-  {
-   "op": "deploy",
-   "method": "GA+PMX",
-   "n_tasks": 80,
-   "fitness": 172.13333333333333,
-   "km": 117.13333333333333,
-   "unserved": 11.0,
-   "seconds": 0.5079143047332764
-  },
-  {
-   "op": "deploy",
-   "method": "Ant System",
-   "n_tasks": 80,
-   "fitness": 147.5,
-   "km": 112.5,
-   "unserved": 7.0,
-   "seconds": 0.7140922546386719
-  },
-  {
-   "op": "deploy",
-   "method": "Sim. Annealing",
-   "n_tasks": 80,
-   "fitness": 199.5666666666667,
-   "km": 122.89999999999999,
-   "unserved": 15.333333333333334,
-   "seconds": 0.4518128236134847
-  },
-  {
-   "op": "deploy",
-   "method": "Tabu",
-   "n_tasks": 80,
-   "fitness": 196.4333333333333,
-   "km": 126.43333333333332,
+   "n_tasks": 26,
+   "fitness": 119.2,
+   "km": 49.20000000000001,
    "unserved": 14.0,
-   "seconds": 0.4466920693715413
+   "seconds": 0.0
+  },
+  {
+   "op": "day",
+   "method": "GA+PMX",
+   "n_tasks": 26,
+   "fitness": 72.7,
+   "km": 49.36666666666667,
+   "unserved": 4.666666666666667,
+   "seconds": 0.6430251598358154
+  },
+  {
+   "op": "day",
+   "method": "Ant System",
+   "n_tasks": 26,
+   "fitness": 62.13333333333333,
+   "km": 48.800000000000004,
+   "unserved": 2.6666666666666665,
+   "seconds": 0.45899804433186847
+  },
+  {
+   "op": "day",
+   "method": "Sim. Annealing",
+   "n_tasks": 26,
+   "fitness": 49.23333333333333,
+   "km": 49.23333333333333,
+   "unserved": 0.0,
+   "seconds": 0.6722572644551595
+  },
+  {
+   "op": "day",
+   "method": "Tabu",
+   "n_tasks": 26,
+   "fitness": 52.400000000000006,
+   "km": 49.06666666666667,
+   "unserved": 0.6666666666666666,
+   "seconds": 0.5810223420461019
+  },
+  {
+   "op": "deploy",
+   "method": "greedy",
+   "n_tasks": 46,
+   "fitness": 182.80000000000004,
+   "km": 52.79999999999999,
+   "unserved": 26.0,
+   "seconds": 0.00010784467061360677
+  },
+  {
+   "op": "deploy",
+   "method": "GA+PMX",
+   "n_tasks": 46,
+   "fitness": 169.70000000000002,
+   "km": 46.36666666666667,
+   "unserved": 24.666666666666668,
+   "seconds": 0.5067415237426758
+  },
+  {
+   "op": "deploy",
+   "method": "Ant System",
+   "n_tasks": 46,
+   "fitness": 173.33333333333334,
+   "km": 46.666666666666664,
+   "unserved": 25.333333333333332,
+   "seconds": 0.5890390872955322
+  },
+  {
+   "op": "deploy",
+   "method": "Sim. Annealing",
+   "n_tasks": 46,
+   "fitness": 170.36666666666665,
+   "km": 50.36666666666667,
+   "unserved": 24.0,
+   "seconds": 0.4670127232869466
+  },
+  {
+   "op": "deploy",
+   "method": "Tabu",
+   "n_tasks": 46,
+   "fitness": 171.73333333333335,
+   "km": 48.4,
+   "unserved": 24.666666666666668,
+   "seconds": 0.4621709982554118
   },
   {
    "op": "night",
    "method": "greedy",
-   "n_tasks": 37,
-   "fitness": 204.9,
-   "km": 9.9,
-   "unserved": 39.0,
-   "seconds": 0.0006709098815917969
+   "n_tasks": 16,
+   "fitness": 39.6,
+   "km": 29.600000000000005,
+   "unserved": 2.0,
+   "seconds": 0.00034991900126139325
   },
   {
    "op": "night",
    "method": "GA+PMX",
-   "n_tasks": 37,
-   "fitness": 160.29999999999998,
-   "km": 10.299999999999999,
-   "unserved": 30.0,
-   "seconds": 0.14891648292541504
+   "n_tasks": 16,
+   "fitness": 29.3,
+   "km": 29.3,
+   "unserved": 0.0,
+   "seconds": 0.5085656642913818
   },
   {
    "op": "night",
    "method": "Ant System",
-   "n_tasks": 37,
-   "fitness": 164.20000000000002,
-   "km": 10.866666666666667,
-   "unserved": 30.666666666666668,
-   "seconds": 0.28026700019836426
+   "n_tasks": 16,
+   "fitness": 30.933333333333334,
+   "km": 30.933333333333334,
+   "unserved": 0.0,
+   "seconds": 0.3005961577097575
   },
   {
    "op": "night",
    "method": "Sim. Annealing",
-   "n_tasks": 37,
-   "fitness": 165.9,
-   "km": 10.9,
-   "unserved": 31.0,
-   "seconds": 0.11772704124450684
+   "n_tasks": 16,
+   "fitness": 29.23333333333333,
+   "km": 29.23333333333333,
+   "unserved": 0.0,
+   "seconds": 0.4767577648162842
   },
   {
    "op": "night",
    "method": "Tabu",
-   "n_tasks": 37,
-   "fitness": 177.80000000000004,
-   "km": 11.133333333333335,
-   "unserved": 33.333333333333336,
-   "seconds": 0.08709955215454102
+   "n_tasks": 16,
+   "fitness": 29.166666666666668,
+   "km": 29.166666666666668,
+   "unserved": 0.0,
+   "seconds": 0.40625301996866864
   }
  ],
  "nn": {
-  "mlp_corr": 0.7821777774786766,
-  "mlp_r2": 0.6105499138833581,
-  "perceptron_corr": 0.6463994619619289,
-  "perceptron_r2": 0.4027317843049847,
-  "mlp_saturday_corr": 0.768958955183003,
-  "mlp_saturday_r2": 0.590354736586604,
-  "mlp_trained_without_exploration_r2": 0.6295122236456496,
-  "mlp_trained_without_exploration_corr": 0.7942535051660612
+  "mlp_corr": 0.797336616810863,
+  "mlp_r2": 0.4369546239140245,
+  "perceptron_corr": 0.6147474478195666,
+  "perceptron_r2": 0.14585158896173078,
+  "mlp_saturday_corr": 0.7474514378597094,
+  "mlp_saturday_r2": 0.2135690363047349,
+  "mlp_trained_without_exploration_r2": 0.17272148369067541,
+  "mlp_trained_without_exploration_corr": 0.747885047688558
  },
  "exploration": {
   "eps": [
@@ -647,27 +602,27 @@
    ],
    [
     21,
-    0.04
+    0.15
    ],
    [
     22,
-    0.04
+    0.12
    ],
    [
     23,
-    0.04
+    0.096
    ],
    [
     24,
-    0.04
+    0.07680000000000001
    ],
    [
     25,
-    0.04
+    0.06144000000000001
    ],
    [
     26,
-    0.04
+    0.04915200000000001
    ],
    [
     27,
@@ -677,1408 +632,242 @@
   "nn_err": [
    [
     1,
-    0.9182258846632123
+    0.15665685932530332
    ],
    [
     2,
-    0.687353058505303
+    0.16771199639268064
    ],
    [
     3,
-    0.8613176283521847
+    0.20700926543172307
    ],
    [
     4,
-    0.6609181081604111
+    0.21578510544875967
    ],
    [
     5,
-    0.9249947452565667
+    0.22643089734186542
    ],
    [
     6,
-    0.7073478665057592
+    0.21818019353087406
    ],
    [
     7,
-    0.7000180882950426
+    0.21293329447415058
    ],
    [
     8,
-    0.6332242001999648
+    0.24628434402361785
    ],
    [
     9,
-    0.6840702351475368
+    0.2572401882783574
    ],
    [
     10,
-    0.6783401363899733
+    0.26540995704248277
    ],
    [
     11,
-    0.6698075419563873
+    0.24795247669807383
    ],
    [
     12,
-    0.6794623439334821
+    0.25424701590749244
    ],
    [
     13,
-    0.6468993384896342
+    0.24258873349554114
    ],
    [
     14,
-    0.6550071087111309
+    0.2285037293729426
    ],
    [
     15,
-    0.6408284090594683
+    0.24501999382917974
    ],
    [
     16,
-    0.6459501193613694
+    0.243105156177181
    ],
    [
     17,
-    0.6597812242999421
+    0.26516973841401076
    ],
    [
     18,
-    0.6583888756616133
+    0.24964637858629185
    ],
    [
     19,
-    0.6472154104185852
+    0.25671334260656536
    ],
    [
     20,
-    0.6796939405265151
+    0.2508294365229512
    ],
    [
     21,
-    0.6613946837715173
+    0.2208387314945981
    ],
    [
     22,
-    0.8219388131613317
+    0.37394317841467495
    ],
    [
     23,
-    0.672500576876962
+    0.28308316797137384
    ],
    [
     24,
-    0.6835819678111789
+    0.24306314969405127
    ],
    [
     25,
-    0.8091128352304873
+    0.1802640906938139
    ],
    [
     26,
-    0.635475230535709
+    0.21154955518680937
    ],
    [
     27,
-    0.6233722222178475
+    0.19100536199886597
    ]
   ],
   "surprise": [
    [
     1,
-    11.427089835283597
+    4.149803207271301
    ],
    [
     2,
-    11.213953857125173
+    7.250705509965386
    ],
    [
     3,
-    12.841573061059746
+    3.6768864873724736
    ],
    [
     4,
-    4.917651199183263
+    4.087278095054929
    ],
    [
     5,
-    7.9664683028088685
+    4.4947198504328965
    ],
    [
     6,
-    6.314696687967594
+    2.7467197323621924
    ],
    [
     7,
-    6.352903852479573
+    2.952270729549307
    ],
    [
     8,
-    6.682874810202466
+    2.454225708754954
    ],
    [
     9,
-    4.1407942616415285
+    2.216231163454091
    ],
    [
     10,
-    4.593832996325072
+    1.6887477799186683
    ],
    [
     11,
-    4.0868021580538025
+    1.8854732504845542
    ],
    [
     12,
-    3.7831405395984534
+    2.233477380379958
    ],
    [
     13,
-    3.834577043000292
+    1.8479002494572694
    ],
    [
     14,
-    5.9804592854203715
+    2.3027242592407227
    ],
    [
     15,
-    3.246535153281399
+    2.803222876623739
    ],
    [
     16,
-    4.99491798604167
+    1.902874179565541
    ],
    [
     17,
-    5.6818206298901055
+    2.776873944682318
    ],
    [
     18,
-    2.876272836418416
+    2.863375443765336
    ],
    [
     19,
-    4.225712411926545
+    3.3805515251200453
    ],
    [
     20,
-    2.873415541971571
+    4.871164442089511
    ],
    [
     21,
-    4.237783406793219
+    2.0166582488994838
    ],
    [
     22,
-    0.48544348759142847
+    0.797781471013452
    ],
    [
     23,
-    6.538590721479583
+    2.4377032512758383
    ],
    [
     24,
-    4.231643027834061
+    3.4073269245843725
    ],
    [
     25,
-    5.953787762353302
+    3.6107085377331347
    ],
    [
     26,
-    5.39596277642291
+    2.8512429057147948
    ],
    [
     27,
-    6.211768170361187
+    5.752563184256192
    ]
   ],
-  "reheats": []
+  "reheats": [
+   20,
+   27
+  ]
  },
  "alerts": [
   {
-   "day": 0,
-   "slot": 0,
-   "district": "district A1",
-   "stockout": 0.88,
-   "missing": 14
-  },
-  {
-   "day": 0,
-   "slot": 0,
-   "district": "district A2",
-   "stockout": 0.79,
-   "missing": 15
-  },
-  {
-   "day": 0,
-   "slot": 0,
-   "district": "district A4",
-   "stockout": 0.75,
-   "missing": 18
-  },
-  {
-   "day": 0,
-   "slot": 0,
-   "district": "district C4",
-   "stockout": 0.79,
-   "missing": 19
-  },
-  {
-   "day": 0,
-   "slot": 2,
-   "district": "district A1",
-   "stockout": 0.78,
-   "missing": 14
-  },
-  {
-   "day": 0,
-   "slot": 2,
-   "district": "district A4",
-   "stockout": 0.82,
-   "missing": 14
-  },
-  {
-   "day": 0,
-   "slot": 2,
-   "district": "district D2",
-   "stockout": 0.76,
-   "missing": 19
-  },
-  {
-   "day": 0,
-   "slot": 2,
-   "district": "district D4",
-   "stockout": 0.82,
-   "missing": 14
-  },
-  {
-   "day": 1,
-   "slot": 0,
-   "district": "district A1",
-   "stockout": 1.0,
-   "missing": 34
-  },
-  {
-   "day": 1,
-   "slot": 0,
-   "district": "district A2",
-   "stockout": 0.94,
-   "missing": 15
-  },
-  {
-   "day": 1,
-   "slot": 0,
-   "district": "district A4",
-   "stockout": 0.76,
-   "missing": 13
-  },
-  {
-   "day": 1,
-   "slot": 0,
-   "district": "district B1",
-   "stockout": 0.88,
-   "missing": 15
-  },
-  {
-   "day": 1,
-   "slot": 0,
-   "district": "district C4",
-   "stockout": 0.77,
-   "missing": 17
-  },
-  {
-   "day": 2,
-   "slot": 0,
-   "district": "district A3",
-   "stockout": 0.89,
-   "missing": 8
-  },
-  {
-   "day": 2,
-   "slot": 0,
-   "district": "district A4",
-   "stockout": 0.78,
-   "missing": 14
-  },
-  {
-   "day": 2,
-   "slot": 0,
-   "district": "district B1",
-   "stockout": 0.77,
-   "missing": 17
-  },
-  {
-   "day": 2,
-   "slot": 0,
-   "district": "district D2",
-   "stockout": 1.0,
-   "missing": 16
-  },
-  {
-   "day": 2,
-   "slot": 0,
-   "district": "district D3",
-   "stockout": 0.82,
-   "missing": 9
-  },
-  {
-   "day": 2,
-   "slot": 0,
-   "district": "district D4",
-   "stockout": 0.79,
-   "missing": 15
-  },
-  {
-   "day": 2,
-   "slot": 2,
-   "district": "district A4",
-   "stockout": 0.88,
-   "missing": 15
-  },
-  {
-   "day": 2,
-   "slot": 2,
-   "district": "district B4",
-   "stockout": 0.87,
-   "missing": 20
-  },
-  {
-   "day": 2,
-   "slot": 2,
-   "district": "district C4",
-   "stockout": 0.86,
-   "missing": 19
-  },
-  {
-   "day": 3,
-   "slot": 0,
-   "district": "district A1",
-   "stockout": 0.78,
-   "missing": 14
-  },
-  {
-   "day": 3,
-   "slot": 0,
-   "district": "district A4",
-   "stockout": 1.0,
-   "missing": 12
-  },
-  {
-   "day": 3,
-   "slot": 0,
-   "district": "district B4",
-   "stockout": 0.92,
-   "missing": 11
-  },
-  {
-   "day": 3,
-   "slot": 0,
-   "district": "district C4",
-   "stockout": 0.92,
-   "missing": 11
-  },
-  {
-   "day": 3,
-   "slot": 1,
-   "district": "district A4",
-   "stockout": 0.84,
-   "missing": 16
-  },
-  {
-   "day": 3,
-   "slot": 2,
-   "district": "district A4",
-   "stockout": 0.89,
-   "missing": 17
-  },
-  {
-   "day": 3,
-   "slot": 2,
-   "district": "district D4",
-   "stockout": 0.77,
-   "missing": 17
-  },
-  {
-   "day": 4,
-   "slot": 0,
-   "district": "district A2",
-   "stockout": 0.76,
-   "missing": 13
-  },
-  {
-   "day": 4,
-   "slot": 0,
-   "district": "district A3",
-   "stockout": 0.79,
-   "missing": 11
-  },
-  {
-   "day": 4,
-   "slot": 0,
-   "district": "district A4",
-   "stockout": 0.76,
-   "missing": 13
-  },
-  {
-   "day": 4,
-   "slot": 0,
-   "district": "district B1",
-   "stockout": 0.75,
-   "missing": 12
-  },
-  {
-   "day": 4,
-   "slot": 0,
-   "district": "district D4",
-   "stockout": 1.0,
-   "missing": 24
-  },
-  {
-   "day": 4,
-   "slot": 2,
-   "district": "district A2",
-   "stockout": 0.89,
-   "missing": 18
-  },
-  {
-   "day": 4,
-   "slot": 2,
-   "district": "district A4",
-   "stockout": 1.0,
-   "missing": 18
-  },
-  {
-   "day": 4,
-   "slot": 2,
-   "district": "district D4",
-   "stockout": 0.96,
-   "missing": 22
-  },
-  {
-   "day": 5,
-   "slot": 1,
-   "district": "district A2",
-   "stockout": 0.75,
-   "missing": 24
-  },
-  {
-   "day": 5,
-   "slot": 1,
-   "district": "district A3",
-   "stockout": 0.81,
-   "missing": 17
-  },
-  {
-   "day": 5,
-   "slot": 1,
-   "district": "district B4",
-   "stockout": 0.79,
-   "missing": 30
-  },
-  {
-   "day": 5,
-   "slot": 2,
-   "district": "district A2",
-   "stockout": 0.83,
-   "missing": 19
-  },
-  {
-   "day": 5,
-   "slot": 2,
-   "district": "district B4",
-   "stockout": 0.88,
-   "missing": 21
-  },
-  {
-   "day": 5,
-   "slot": 2,
-   "district": "district D4",
-   "stockout": 0.79,
-   "missing": 22
-  },
-  {
-   "day": 6,
-   "slot": 1,
-   "district": "district A3",
-   "stockout": 0.91,
-   "missing": 20
-  },
-  {
-   "day": 6,
-   "slot": 1,
-   "district": "district A4",
-   "stockout": 0.87,
-   "missing": 26
-  },
-  {
-   "day": 6,
-   "slot": 1,
-   "district": "district B4",
-   "stockout": 0.8,
-   "missing": 33
-  },
-  {
-   "day": 6,
-   "slot": 1,
-   "district": "district D2",
-   "stockout": 0.77,
-   "missing": 33
-  },
-  {
-   "day": 6,
-   "slot": 1,
-   "district": "district D3",
-   "stockout": 0.81,
-   "missing": 21
-  },
-  {
-   "day": 6,
-   "slot": 2,
-   "district": "district A4",
-   "stockout": 0.92,
-   "missing": 22
-  },
-  {
-   "day": 6,
-   "slot": 2,
-   "district": "district B4",
-   "stockout": 1.0,
-   "missing": 22
-  },
-  {
-   "day": 6,
-   "slot": 2,
-   "district": "district C4",
-   "stockout": 0.96,
-   "missing": 24
-  },
-  {
-   "day": 6,
-   "slot": 2,
-   "district": "district D4",
-   "stockout": 0.83,
-   "missing": 20
-  },
-  {
-   "day": 7,
-   "slot": 0,
-   "district": "district A4",
-   "stockout": 1.0,
-   "missing": 14
-  },
-  {
-   "day": 7,
-   "slot": 0,
-   "district": "district B1",
-   "stockout": 0.95,
-   "missing": 18
-  },
-  {
-   "day": 7,
-   "slot": 0,
-   "district": "district B4",
-   "stockout": 0.81,
-   "missing": 13
-  },
-  {
-   "day": 7,
-   "slot": 0,
-   "district": "district C1",
-   "stockout": 0.78,
-   "missing": 14
-  },
-  {
-   "day": 7,
-   "slot": 0,
-   "district": "district C4",
-   "stockout": 1.0,
-   "missing": 11
-  },
-  {
-   "day": 7,
-   "slot": 0,
-   "district": "district D2",
-   "stockout": 0.75,
-   "missing": 12
-  },
-  {
-   "day": 7,
-   "slot": 0,
-   "district": "district D4",
-   "stockout": 0.83,
-   "missing": 10
-  },
-  {
-   "day": 7,
-   "slot": 1,
-   "district": "district D1",
-   "stockout": 0.75,
-   "missing": 30
-  },
-  {
-   "day": 7,
-   "slot": 2,
-   "district": "district A4",
-   "stockout": 0.94,
-   "missing": 30
-  },
-  {
-   "day": 8,
-   "slot": 0,
-   "district": "district A3",
-   "stockout": 0.79,
-   "missing": 11
-  },
-  {
-   "day": 8,
-   "slot": 0,
-   "district": "district A4",
-   "stockout": 0.94,
-   "missing": 16
-  },
-  {
-   "day": 8,
-   "slot": 0,
-   "district": "district B1",
-   "stockout": 0.78,
-   "missing": 20
-  },
-  {
-   "day": 8,
-   "slot": 0,
-   "district": "district B4",
-   "stockout": 0.82,
-   "missing": 18
-  },
-  {
-   "day": 8,
-   "slot": 0,
-   "district": "district C1",
-   "stockout": 0.83,
-   "missing": 22
-  },
-  {
-   "day": 8,
-   "slot": 0,
-   "district": "district C4",
-   "stockout": 1.0,
-   "missing": 14
-  },
-  {
-   "day": 8,
-   "slot": 1,
-   "district": "district A4",
-   "stockout": 1.0,
-   "missing": 41
-  },
-  {
-   "day": 8,
-   "slot": 2,
-   "district": "district A4",
-   "stockout": 0.95,
-   "missing": 22
-  },
-  {
-   "day": 8,
-   "slot": 2,
-   "district": "district B4",
-   "stockout": 0.84,
-   "missing": 27
-  },
-  {
-   "day": 9,
-   "slot": 0,
-   "district": "district A1",
-   "stockout": 0.78,
-   "missing": 14
-  },
-  {
-   "day": 9,
-   "slot": 0,
-   "district": "district B1",
-   "stockout": 0.96,
-   "missing": 22
-  },
-  {
-   "day": 9,
-   "slot": 2,
-   "district": "district A1",
-   "stockout": 0.79,
-   "missing": 19
-  },
-  {
-   "day": 9,
-   "slot": 2,
-   "district": "district A4",
-   "stockout": 0.92,
-   "missing": 29
-  },
-  {
-   "day": 9,
-   "slot": 2,
-   "district": "district B1",
-   "stockout": 0.76,
-   "missing": 22
-  },
-  {
-   "day": 9,
-   "slot": 2,
-   "district": "district B4",
-   "stockout": 0.85,
-   "missing": 32
-  },
-  {
-   "day": 9,
-   "slot": 2,
-   "district": "district D2",
-   "stockout": 0.84,
-   "missing": 21
-  },
-  {
-   "day": 9,
-   "slot": 2,
-   "district": "district D4",
-   "stockout": 0.75,
-   "missing": 22
-  },
-  {
-   "day": 10,
-   "slot": 0,
-   "district": "district A4",
-   "stockout": 0.8,
-   "missing": 12
-  },
-  {
-   "day": 10,
-   "slot": 0,
-   "district": "district B1",
-   "stockout": 0.94,
-   "missing": 33
-  },
-  {
-   "day": 10,
-   "slot": 0,
-   "district": "district B4",
-   "stockout": 0.76,
-   "missing": 13
-  },
-  {
-   "day": 10,
-   "slot": 0,
-   "district": "district D4",
-   "stockout": 0.75,
-   "missing": 12
-  },
-  {
-   "day": 10,
-   "slot": 1,
-   "district": "district D4",
-   "stockout": 0.76,
-   "missing": 33
-  },
-  {
-   "day": 10,
-   "slot": 2,
-   "district": "district D4",
-   "stockout": 0.75,
-   "missing": 23
-  },
-  {
-   "day": 11,
-   "slot": 0,
-   "district": "district B1",
-   "stockout": 0.88,
-   "missing": 17
-  },
-  {
-   "day": 11,
-   "slot": 0,
-   "district": "district D4",
-   "stockout": 0.81,
-   "missing": 17
-  },
-  {
-   "day": 11,
-   "slot": 2,
-   "district": "district A4",
-   "stockout": 0.84,
-   "missing": 25
-  },
-  {
-   "day": 12,
-   "slot": 1,
-   "district": "district A2",
-   "stockout": 0.88,
-   "missing": 32
-  },
-  {
-   "day": 12,
-   "slot": 1,
-   "district": "district A4",
-   "stockout": 0.95,
-   "missing": 55
-  },
-  {
-   "day": 12,
-   "slot": 1,
-   "district": "district B1",
-   "stockout": 0.79,
-   "missing": 31
-  },
-  {
-   "day": 12,
-   "slot": 2,
-   "district": "district A2",
-   "stockout": 0.8,
-   "missing": 24
-  },
-  {
-   "day": 12,
-   "slot": 2,
-   "district": "district A3",
-   "stockout": 0.78,
-   "missing": 18
-  },
-  {
-   "day": 12,
-   "slot": 2,
-   "district": "district D2",
-   "stockout": 0.88,
-   "missing": 22
-  },
-  {
-   "day": 13,
-   "slot": 1,
-   "district": "district C1",
-   "stockout": 0.79,
-   "missing": 36
-  },
-  {
-   "day": 13,
-   "slot": 1,
-   "district": "district D1",
-   "stockout": 0.81,
-   "missing": 30
-  },
-  {
-   "day": 13,
-   "slot": 1,
-   "district": "district D2",
-   "stockout": 0.78,
-   "missing": 32
-  },
-  {
-   "day": 13,
-   "slot": 2,
-   "district": "district B4",
-   "stockout": 0.77,
-   "missing": 25
-  },
-  {
-   "day": 13,
-   "slot": 2,
-   "district": "district C4",
-   "stockout": 0.77,
-   "missing": 24
-  },
-  {
-   "day": 13,
-   "slot": 2,
-   "district": "district D1",
-   "stockout": 0.95,
-   "missing": 23
-  },
-  {
-   "day": 13,
-   "slot": 2,
-   "district": "district D2",
-   "stockout": 0.76,
-   "missing": 22
-  },
-  {
-   "day": 14,
-   "slot": 0,
-   "district": "district A3",
-   "stockout": 0.91,
-   "missing": 12
-  },
-  {
-   "day": 14,
-   "slot": 0,
-   "district": "district A4",
-   "stockout": 0.89,
-   "missing": 19
-  },
-  {
-   "day": 14,
-   "slot": 0,
-   "district": "district B1",
-   "stockout": 0.76,
-   "missing": 16
-  },
-  {
-   "day": 14,
-   "slot": 2,
-   "district": "district D4",
-   "stockout": 0.79,
-   "missing": 19
-  },
-  {
-   "day": 15,
-   "slot": 0,
-   "district": "district A4",
-   "stockout": 1.0,
-   "missing": 19
-  },
-  {
-   "day": 15,
-   "slot": 0,
-   "district": "district B4",
-   "stockout": 0.79,
-   "missing": 15
-  },
-  {
-   "day": 15,
-   "slot": 2,
-   "district": "district A4",
-   "stockout": 0.86,
-   "missing": 18
-  },
-  {
-   "day": 15,
-   "slot": 2,
-   "district": "district D4",
-   "stockout": 0.82,
-   "missing": 30
-  },
-  {
    "day": 16,
    "slot": 0,
-   "district": "district A4",
-   "stockout": 1.0,
-   "missing": 15
-  },
-  {
-   "day": 16,
-   "slot": 1,
    "district": "district A3",
-   "stockout": 0.85,
-   "missing": 23
-  },
-  {
-   "day": 16,
-   "slot": 2,
-   "district": "district A4",
-   "stockout": 0.9,
-   "missing": 25
-  },
-  {
-   "day": 16,
-   "slot": 2,
-   "district": "district D4",
-   "stockout": 0.92,
-   "missing": 23
-  },
-  {
-   "day": 17,
-   "slot": 0,
-   "district": "district A4",
-   "stockout": 0.77,
-   "missing": 17
-  },
-  {
-   "day": 17,
-   "slot": 1,
-   "district": "district A4",
-   "stockout": 0.83,
-   "missing": 20
-  },
-  {
-   "day": 17,
-   "slot": 1,
-   "district": "district D1",
-   "stockout": 0.76,
-   "missing": 16
-  },
-  {
-   "day": 17,
-   "slot": 2,
-   "district": "district A4",
-   "stockout": 0.89,
-   "missing": 22
-  },
-  {
-   "day": 17,
-   "slot": 2,
-   "district": "district C4",
    "stockout": 0.86,
-   "missing": 19
-  },
-  {
-   "day": 17,
-   "slot": 2,
-   "district": "district D1",
-   "stockout": 0.88,
-   "missing": 22
-  },
-  {
-   "day": 17,
-   "slot": 2,
-   "district": "district D4",
-   "stockout": 0.79,
-   "missing": 19
-  },
-  {
-   "day": 18,
-   "slot": 0,
-   "district": "district A2",
-   "stockout": 0.76,
-   "missing": 16
-  },
-  {
-   "day": 18,
-   "slot": 0,
-   "district": "district B1",
-   "stockout": 0.85,
-   "missing": 17
-  },
-  {
-   "day": 18,
-   "slot": 0,
-   "district": "district B4",
-   "stockout": 0.76,
-   "missing": 16
-  },
-  {
-   "day": 18,
-   "slot": 0,
-   "district": "district D1",
-   "stockout": 0.76,
-   "missing": 15
-  },
-  {
-   "day": 18,
-   "slot": 2,
-   "district": "district B4",
-   "stockout": 0.86,
-   "missing": 35
-  },
-  {
-   "day": 18,
-   "slot": 2,
-   "district": "district C4",
-   "stockout": 0.9,
-   "missing": 29
-  },
-  {
-   "day": 19,
-   "slot": 1,
-   "district": "district A1",
-   "stockout": 0.77,
-   "missing": 58
-  },
-  {
-   "day": 19,
-   "slot": 2,
-   "district": "district A1",
-   "stockout": 0.78,
-   "missing": 18
-  },
-  {
-   "day": 19,
-   "slot": 2,
-   "district": "district D1",
-   "stockout": 0.83,
-   "missing": 29
-  },
-  {
-   "day": 19,
-   "slot": 2,
-   "district": "district D4",
-   "stockout": 0.76,
-   "missing": 33
-  },
-  {
-   "day": 20,
-   "slot": 1,
-   "district": "district A2",
-   "stockout": 0.8,
-   "missing": 36
-  },
-  {
-   "day": 20,
-   "slot": 1,
-   "district": "district D2",
-   "stockout": 0.75,
-   "missing": 37
-  },
-  {
-   "day": 20,
-   "slot": 2,
-   "district": "district B4",
-   "stockout": 0.76,
-   "missing": 32
-  },
-  {
-   "day": 20,
-   "slot": 2,
-   "district": "district C4",
-   "stockout": 0.76,
-   "missing": 28
-  },
-  {
-   "day": 21,
-   "slot": 0,
-   "district": "district A4",
-   "stockout": 0.79,
-   "missing": 16
-  },
-  {
-   "day": 21,
-   "slot": 0,
-   "district": "district B1",
-   "stockout": 0.75,
-   "missing": 15
-  },
-  {
-   "day": 21,
-   "slot": 0,
-   "district": "district D2",
-   "stockout": 1.0,
-   "missing": 17
-  },
-  {
-   "day": 21,
-   "slot": 2,
-   "district": "district B4",
-   "stockout": 0.84,
-   "missing": 21
-  },
-  {
-   "day": 21,
-   "slot": 2,
-   "district": "district D4",
-   "stockout": 0.82,
-   "missing": 18
-  },
-  {
-   "day": 22,
-   "slot": 0,
-   "district": "district B1",
-   "stockout": 0.94,
-   "missing": 64
-  },
-  {
-   "day": 22,
-   "slot": 0,
-   "district": "district B4",
-   "stockout": 0.76,
-   "missing": 51
-  },
-  {
-   "day": 22,
-   "slot": 0,
-   "district": "district D4",
-   "stockout": 0.83,
-   "missing": 47
-  },
-  {
-   "day": 22,
-   "slot": 2,
-   "district": "district A4",
-   "stockout": 0.9,
-   "missing": 19
-  },
-  {
-   "day": 22,
-   "slot": 2,
-   "district": "district B4",
-   "stockout": 1.0,
-   "missing": 29
-  },
-  {
-   "day": 22,
-   "slot": 2,
-   "district": "district D4",
-   "stockout": 0.84,
-   "missing": 22
-  },
-  {
-   "day": 23,
-   "slot": 0,
-   "district": "district A1",
-   "stockout": 0.76,
-   "missing": 13
-  },
-  {
-   "day": 23,
-   "slot": 0,
-   "district": "district A3",
-   "stockout": 0.89,
-   "missing": 12
-  },
-  {
-   "day": 23,
-   "slot": 0,
-   "district": "district A4",
-   "stockout": 0.86,
-   "missing": 18
-  },
-  {
-   "day": 23,
-   "slot": 1,
-   "district": "district A1",
-   "stockout": 0.79,
-   "missing": 32
-  },
-  {
-   "day": 23,
-   "slot": 1,
-   "district": "district A2",
-   "stockout": 0.78,
-   "missing": 29
-  },
-  {
-   "day": 23,
-   "slot": 2,
-   "district": "district B4",
-   "stockout": 0.77,
-   "missing": 20
-  },
-  {
-   "day": 23,
-   "slot": 2,
-   "district": "district D4",
-   "stockout": 0.85,
-   "missing": 23
-  },
-  {
-   "day": 24,
-   "slot": 0,
-   "district": "district B1",
-   "stockout": 0.76,
-   "missing": 13
-  },
-  {
-   "day": 24,
-   "slot": 0,
-   "district": "district C1",
-   "stockout": 0.75,
-   "missing": 15
-  },
-  {
-   "day": 24,
-   "slot": 0,
-   "district": "district D1",
-   "stockout": 0.78,
-   "missing": 20
-  },
-  {
-   "day": 24,
-   "slot": 1,
-   "district": "district D4",
-   "stockout": 0.75,
-   "missing": 18
-  },
-  {
-   "day": 24,
-   "slot": 2,
-   "district": "district A1",
-   "stockout": 0.79,
-   "missing": 23
-  },
-  {
-   "day": 24,
-   "slot": 2,
-   "district": "district A4",
-   "stockout": 0.96,
-   "missing": 23
-  },
-  {
-   "day": 24,
-   "slot": 2,
-   "district": "district D1",
-   "stockout": 0.85,
-   "missing": 17
-  },
-  {
-   "day": 24,
-   "slot": 2,
-   "district": "district D3",
-   "stockout": 0.75,
-   "missing": 15
-  },
-  {
-   "day": 25,
-   "slot": 1,
-   "district": "district A3",
-   "stockout": 0.87,
-   "missing": 20
-  },
-  {
-   "day": 25,
-   "slot": 2,
-   "district": "district A4",
-   "stockout": 0.76,
-   "missing": 13
-  },
-  {
-   "day": 25,
-   "slot": 2,
-   "district": "district C3",
-   "stockout": 0.79,
-   "missing": 15
-  },
-  {
-   "day": 26,
-   "slot": 1,
-   "district": "district A3",
-   "stockout": 0.88,
-   "missing": 30
-  },
-  {
-   "day": 26,
-   "slot": 1,
-   "district": "district B3",
-   "stockout": 0.76,
-   "missing": 19
-  },
-  {
-   "day": 26,
-   "slot": 1,
-   "district": "district C3",
-   "stockout": 0.77,
-   "missing": 27
-  },
-  {
-   "day": 26,
-   "slot": 1,
-   "district": "district C4",
-   "stockout": 0.84,
-   "missing": 32
-  },
-  {
-   "day": 26,
-   "slot": 2,
-   "district": "district B3",
-   "stockout": 0.93,
-   "missing": 20
-  },
-  {
-   "day": 26,
-   "slot": 2,
-   "district": "district C4",
-   "stockout": 0.78,
-   "missing": 21
-  },
-  {
-   "day": 27,
-   "slot": 0,
-   "district": "district B1",
-   "stockout": 0.75,
    "missing": 6
+  },
+  {
+   "day": 18,
+   "slot": 0,
+   "district": "district B4",
+   "stockout": 0.83,
+   "missing": 8
   }
  ],
  "rules_fired": [
@@ -2089,11 +878,6 @@
   ],
   [
    22,
-   6,
-   "pre-holiday: x1.6 scooters at malls & entertainment"
-  ],
-  [
-   22,
    10,
    "pre-holiday: x1.6 scooters at malls & entertainment"
   ],
@@ -2109,22 +893,12 @@
   ],
   [
    23,
-   6,
-   "pre-holiday: x1.6 scooters at malls & entertainment"
-  ],
-  [
-   23,
    10,
    "pre-holiday: x1.6 scooters at malls & entertainment"
   ],
   [
    23,
    17,
-   "pre-holiday: x1.6 scooters at malls & entertainment"
-  ],
-  [
-   24,
-   6,
    "pre-holiday: x1.6 scooters at malls & entertainment"
   ],
   [
@@ -2164,11 +938,6 @@
   ],
   [
    25,
-   6,
-   "holiday at home: economy mode (minimum coverage, 35% van budget)"
-  ],
-  [
-   25,
    10,
    "holiday at home: economy mode (minimum coverage, 35% van budget)"
   ],
@@ -2189,11 +958,6 @@
   ],
   [
    26,
-   6,
-   "holiday at home: economy mode (minimum coverage, 35% van budget)"
-  ],
-  [
-   26,
    10,
    "holiday at home: economy mode (minimum coverage, 35% van budget)"
   ],
@@ -2205,11 +969,6 @@
   [
    26,
    21,
-   "holiday at home: economy mode (minimum coverage, 35% van budget)"
-  ],
-  [
-   27,
-   6,
    "holiday at home: economy mode (minimum coverage, 35% van budget)"
   ],
   [

@@ -1,0 +1,17 @@
+C:\Users\bogda\OneDrive\Desktop\хакатон ии\benchmark\..\scooter_ai\plots.py:275: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1))
+simulation done in 183s
+routing benchmark ...
+no rebalancing                                           55.9 +- 1.1  profit    21,655  viol 0.0
+naive history (censored)                                 52.2 +- 0.4  profit    20,163  viol 0.0
+static map layout                                        56.4 +- 0.5  profit    22,024  viol 0.0
+smart, greedy van routes                                 62.6 +- 1.2  profit    22,749  viol 0.0
+smart, no exploration                                    61.9 +- 1.1  profit    23,164  viol 0.0
+smart, constant eps=5%                                   64.8 +- 1.5  profit    23,924  viol 0.0
+smart v2 (no adaptive ACO / idle explore / rules)        62.8 +- 1.1  profit    23,908  viol 0.0
+smart, no holiday rules                                  64.4 +- 1.2  profit    24,225  viol 0.0
+smart, ignores city events                               63.8 +- 0.8  profit    24,091  viol 2.7
+smart, ignores quiet zones                               64.4 +- 1.4  profit    24,379  viol 2.3
+smart, no rider bonuses                                  65.6 +- 0.4  profit    24,655  viol 0.0
+smart (NN+ACO+UCB)                                       64.8 +- 1.2  profit    24,519  viol 0.0
+total 206s

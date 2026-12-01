@@ -19,15 +19,20 @@ python benchmark/run_all.py                       # all policies on easy / mediu
 python benchmark/bench.py benchmark/scenarios/hard.json --policy scooter_ai_policy:SmartAgent
 ```
 
-**Benchmark (served share of ride requests, no hard-constraint violations for any policy):**
+**Benchmark** (parameters of the brief: 150–200 scooters, 3–5 vans of 10, traffic, road closures and
+unannounced accidents during the routes; served share of ride requests; no hard-constraint violations
+for our agent):
 
-| Scenario | No rebalancing | Static map layout | Our agent, greedy routes | Our agent (GA routes) |
+| Scenario | No rebalancing | Static map layout | Our agent, greedy van routes | Our agent (GA routes + re-planning) |
 |---|---|---|---|---|
-| easy | 76.0% | 84.7% | 84.4% | **86.8%** |
-| medium | 61.4% | 66.5% | 74.0% | **76.3%** |
-| hard | 58.7% | 54.8% | 68.9% | **71.8%** |
+| easy | 77.8% | **81.5%** | 81.3% | 80.7% |
+| medium | 59.7% | 60.6% | 66.7% | **70.8%** |
+| hard | 56.5% | 58.5% | 64.8% | **66.5%** |
 
-On the hard scenario (mean over 3 demand seeds) the agent serves **+15 p.p.** of ride requests and
-earns **+47 thousand ₽ per day**. The tariffs behind the profit figure are illustrative.
+On the hard scenario (mean over 3 demand seeds) the agent serves **+8.9 p.p.** of ride requests and
+earns **+2.9 thousand ₽ per day (+13%)**. On easy the map explains demand fully and the static layout
+is slightly better. Allocation plans, route sheets and the total time of every operation are in
+[`benchmark/results/route_sheets.md`](benchmark/results/route_sheets.md). The tariffs behind the profit
+figure are illustrative.
 
 LLMs (Claude) were used as a coding tool, which the hackathon rules allow.

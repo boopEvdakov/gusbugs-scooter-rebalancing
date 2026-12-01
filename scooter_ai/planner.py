@@ -368,7 +368,7 @@ class SmartPolicy(Policy):
         if hour == 21 and effective_dow(day, 23) not in (4, 5) and not is_new_year_eve(day, 21):
             return None                                   # night moves only on Fri/Sat (and NYE)
         hours = SLOT_HOURS[slot_of(hour)] if hour != 21 else [22, 23, 0, 1]
-        budget = self.budget[hour]
+        budget = self.budget.get(hour, 60)
         avail = sim.available_mask()
         workers = avail & (sim.role == 0)
         cur = np.bincount(sim.pos[workers], minlength=Z)

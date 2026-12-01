@@ -11,8 +11,11 @@ only executes valid vans.
 See README.md for the scenario format and the policy API.
 """
 import argparse
+import copy
+import heapq
 import importlib
 import json
+import math
 import sys
 import time
 
@@ -20,6 +23,145 @@ import numpy as np
 
 CREW_HANDLING = {1: 1.0, 2: 0.6}      # loading time factor: two people load faster
 CREW_STOP = {1: 1.0, 2: 0.75}         # parking / walking to the scooters
+UNREACHABLE_MIN = 1.0e4               # travel time to a zone cut off by closures
+UNREACHABLE_KM = 500.0
+
+
+# ============================================================================ road graph with traffic
+_TABLES = {}                          # (city fingerprint, traffic level, blocked cells) -> (minutes, km)
+
+
+class Roads:
+    """The van road network: a weighted graph over the city grid (land blocks and bridges, 8 neighbours,
+    no corner cutting through water - the same graph as the A* of the course). The weight of an edge
+    is its TRAVEL TIME, which changes during the day:
+
+        minutes(a -> b) = km(a, b) / free_kmh * 60 * (1 + hour_factor[hour] * (cong[a] + cong[b]) / 2)
+
+    cong[cell] in [0, 1] is how jam-prone the block is (offices, metro and bridges jam the most) and
+    hour_factor[] is the city's traffic profile (morning and evening peaks). Blocked cells (a bridge
+    under repair, an accident) are removed from the graph.
+
+    tables(hour, blocked) -> (minutes[Z, Z], km[Z, Z]): all-pairs fastest paths (Uniform-Cost Search,
+    i.e. Dijkstra) and the length of each fastest path. path(a, b, hour, blocked) -> list of cells (A*)."""
+
+    def __init__(self, sc):
+        c = sc["city"]
+        self.R, self.C, self.cell_km = int(c["rows"]), int(c["cols"]), float(c["cell_km"])
+        self.passable = np.ones((self.R, self.C), bool)
+        for r, cc in c["water"]:
+            self.passable[r, cc] = False
+        for r, cc in c.get("bridges", []):
+            self.passable[r, cc] = True
+        self.cells = [(int(z["r"]), int(z["c"])) for z in c["zones"]]
+        self.Z = len(self.cells)
+        tr = sc.get("traffic") or {}
+        self.free_kmh = float(tr.get("free_kmh", sc["vans"].get("speed_kmh", 20.0)))
+        self.hour_factor = [float(x) for x in tr.get("hour_factor", [0.0] * 24)]
+        self.cong = np.zeros((self.R, self.C))
+        tc = tr.get("type_congestion")
+        if tc:
+            names = c.get("poi_names")
+            for z, (r, cc) in zip(c["zones"], self.cells):
+                self.cong[r, cc] = tc.get(names[int(np.argmax(z["poi"]))], 0.0)
+            for r, cc in c.get("bridges", []):
+                self.cong[r, cc] = float(tr.get("bridge_congestion", 1.0))
+        self.levels = sorted(set(self.hour_factor))
+        self._fast = {}
+        self.key = (self.R, self.C, self.cell_km, self.free_kmh, tuple(map(tuple, c["water"])),
+                    tuple(map(tuple, c.get("bridges", []))), tuple(self.cells), tuple(self.hour_factor),
+                    tuple(sorted((tc or {}).items())), float(tr.get("bridge_congestion", 1.0)))
+
+    def _steps(self, cell, open_):
+        r, c = cell
+        for dr in (-1, 0, 1):
+            for dc in (-1, 0, 1):
+                if not dr and not dc:
+                    continue
+                nr, nc = r + dr, c + dc
+                if not (0 <= nr < self.R and 0 <= nc < self.C) or not open_[nr, nc]:
+                    continue
+                if dr and dc and not (open_[r, nc] and open_[nr, c]):
+                    continue
+                yield (nr, nc), self.cell_km * (1.4 if dr and dc else 1.0)
+
+    def _open(self, blocked):
+        open_ = self.passable.copy()
+        for r, c in blocked:
+            open_[r, c] = False
+        return open_
+
+    def _edge_min(self, a, b, km, f):
+        return km / self.free_kmh * 60.0 * (1.0 + f * (self.cong[a] + self.cong[b]) / 2.0)
+
+    def tables(self, hour, blocked=()):
+        fast = (int(hour) % 24, blocked if isinstance(blocked, tuple) else tuple(map(tuple, blocked)))
+        hit = self._fast.get(fast)
+        if hit is not None:
+            return hit
+        out = self._tables(hour, blocked)
+        self._fast[fast] = out
+        return out
+
+    def _tables(self, hour, blocked=()):
+        f = self.hour_factor[int(hour) % 24]
+        blocked = tuple(sorted({(int(r), int(c)) for r, c in blocked}))
+        key = (self.key, f, blocked)
+        if key not in _TABLES:
+            open_ = self._open(blocked)
+            T = np.full((self.Z, self.Z), UNREACHABLE_MIN)
+            K = np.full((self.Z, self.Z), UNREACHABLE_KM)
+            index = {cell: i for i, cell in enumerate(self.cells)}
+            for i, src in enumerate(self.cells):
+                if not open_[src]:
+                    T[i, i], K[i, i] = 0.0, 0.0
+                    continue
+                best = {src: (0.0, 0.0)}
+                heap = [(0.0, 0.0, src)]
+                done = set()
+                while heap:                                   # Uniform-Cost Search on travel time
+                    t, km, cur = heapq.heappop(heap)
+                    if cur in done:
+                        continue
+                    done.add(cur)
+                    j = index.get(cur)
+                    if j is not None:
+                        T[i, j], K[i, j] = t, km
+                    for nxt, step in self._steps(cur, open_):
+                        nt = t + self._edge_min(cur, nxt, step, f)
+                        if nxt not in done and nt < best.get(nxt, (1e18,))[0] - 1e-12:
+                            best[nxt] = (nt, km + step)
+                            heapq.heappush(heap, (nt, km + step, nxt))
+            _TABLES[key] = (T, K)
+        return _TABLES[key]
+
+    def path(self, a, b, hour, blocked=()):
+        """A* (Week 6) between zones a and b on the travel-time graph of this hour: f = g + h with
+        h = straight-line distance at free-flow speed (admissible: jams only make roads slower)."""
+        f = self.hour_factor[int(hour) % 24]
+        open_ = self._open(blocked)
+        start, goal = self.cells[a], self.cells[b]
+        h = lambda x: math.hypot(x[0] - goal[0], x[1] - goal[1]) * self.cell_km / self.free_kmh * 60.0
+        g, parent, heap, done = {start: 0.0}, {start: None}, [(h(start), 0.0, start)], set()
+        while heap:
+            _, gc, cur = heapq.heappop(heap)
+            if cur in done:
+                continue
+            if cur == goal:
+                break
+            done.add(cur)
+            for nxt, step in self._steps(cur, open_):
+                ng = gc + self._edge_min(cur, nxt, step, f)
+                if ng < g.get(nxt, 1e18) - 1e-12:
+                    g[nxt], parent[nxt] = ng, cur
+                    heapq.heappush(heap, (ng + h(nxt), ng, nxt))
+        if goal not in parent:
+            return []
+        out, cur = [], goal
+        while cur is not None:
+            out.append([int(cur[0]), int(cur[1])])
+            cur = parent[cur]
+        return out[::-1]
 
 
 # ============================================================================ world
@@ -48,25 +190,32 @@ class World:
                      for z in range(self.Z)]
         self.events = sc.get("events", [])
         self.sensitive = sc.get("sensitive", [])
+        self.roads = Roads(sc)
         self.base_D = self.D
-        self._overrides = {}
         self.closed = np.zeros(self.Z, bool)
         self.active_events = []
+        self.blocked = ()                              # road cells closed today (announced)
+        self.day = 0
 
     def set_day(self, day):
         """Apply the city's announced events for this day: road closures change the van road
         network, construction sites close zones (no rides from them, no parking in them)."""
+        self.day = day
         self.active_events = [e for e in self.events if e["start_day"] <= day <= e["end_day"]]
         self.closed[:] = False
-        D = self.base_D
-        for i, e in enumerate(self.events):
-            if e in self.active_events and e["type"] == "road_closure":
-                if i not in self._overrides:
-                    self._overrides[i] = np.array(e["road_km"], float)
-                D = np.maximum(D, self._overrides[i])
-            if e in self.active_events and e["type"] == "construction":
+        blocked = []
+        for e in self.active_events:
+            if e["type"] == "road_closure":
+                blocked += [tuple(c) for c in e["cells"]]
+            if e["type"] == "construction":
                 self.closed[e["zones"]] = True
-        self.D = D
+        self.blocked = tuple(blocked)
+        free = int(np.argmin(self.roads.hour_factor))
+        self.D = self.roads.tables(free, self.blocked)[1]       # km of today's network at free flow
+
+    def tables(self, hour, extra=()):
+        """(minutes, km) between zones for a van leaving at this hour, today's closures + extra cells."""
+        return self.roads.tables(hour, tuple(self.blocked) + tuple(map(tuple, extra)))
 
     def quiet_caps(self, hour):
         """Quiet zones (schools, hospitals, tourist squares, theatres): max parked scooters now."""
@@ -90,18 +239,29 @@ class World:
         return np.bincount(self.pos[self.available()], minlength=self.Z)
 
     # ------------------------------------------------------------------ vans
-    def run_op(self, op, routes, hour):
-        """Validate and execute the routes of one operation. A van whose route breaks a
-        hard constraint is rejected as a whole (nothing it does happens)."""
+    def run_op(self, op, routes, hour, policy=None, incident=None, obs=None):
+        """Validate and execute the routes of one operation.
+
+        * Every van is first checked on the announced road network (today's closures, traffic of the
+          hour it drives in). A van whose route breaks a hard constraint is rejected as a whole.
+        * incident = {minute, cells, name}: an accident blocks road cells `minute` minutes after the
+          operation starts. Nobody knew it in advance. Every van learns about it when it leaves its next
+          stop, and the policy may re-plan the rest of each van's route: policy.replan(obs, vans, op).
+          From then on all legs use the new network: unreachable stops are skipped, and a van that
+          cannot be back at its depot before the end of its shift counts a violation."""
         V, E = self.vans, self.sc.get("economics", {})
-        cap, speed = V["capacity"], V["speed_kmh"]
+        cap = V["capacity"]
         crew = int(op.get("crew", V.get("crew", 1)))
         pools = {d: [int(i) for i in np.flatnonzero(self.charging & (self.pos == d))] for d in self.depots} \
             if op["name"] == "deploy" else {d: [] for d in self.depots}
-        res = dict(km=0.0, violations=[], moved=0, vans_used=0, routes=[], shift_min=op["shift_min"], shift_cost=0.0)
+        res = dict(km=0.0, violations=[], moved=0, vans_used=0, routes=[], shift_min=op["shift_min"], shift_cost=0.0,
+                   sheets=[], makespan_min=0.0, incident=None)
         taken = set()
         caps = self.quiet_caps(hour)
         parked = self.parked()
+        start = hour * 60
+        shared = {}                                       # net drops per zone of the vans accepted so far
+        accepted = []                                     # (van index, depot, run, remaining stops)
         for v, route in enumerate(routes or []):
             dep, stops = (int(route.get("depot", self.depot)), route.get("stops", [])) if isinstance(route, dict) \
                 else (self.depot, route)
@@ -111,91 +271,73 @@ class World:
             if dep not in self.depots:
                 res["violations"].append(f"van {v}: {dep} is not a depot")
                 continue
-            ok, why, plan = self._simulate_van(op, stops, pools[dep], taken, cap, speed, dep, crew, caps, parked)
+            dry = _VanRun(self, op, dep, list(pools[dep]), set(taken), cap, crew, caps, parked, start, dict(shared))
+            ok, why, _ = dry.run(stops)
+            if ok:
+                ok, why = dry.finish()
             if not ok:
                 res["violations"].append(f"van {v}: {why}")
                 continue
-            for i, z in plan["moves"]:                      # commit
+            moved = {i for i, _ in dry.moves}              # loaded but not delivered: back to the pool
+            pools[dep][:] = [i for i in pools[dep] if i not in moved]
+            taken |= dry.touched
+            shared.clear()
+            shared.update(dry.shared)
+            accepted.append((v, dep, dry, list(stops)))
+        if incident is not None and accepted:              # the day really goes differently: drive again
+            pools = {d: [int(i) for i in np.flatnonzero(self.charging & (self.pos == d))] for d in self.depots}                 if op["name"] == "deploy" else {d: [] for d in self.depots}
+            taken, shared, real = set(), {}, []
+            for v, dep, _, stops in accepted:              # until the news about the incident arrives
+                run = _VanRun(self, op, dep, pools[dep], taken, cap, crew, caps, parked, start, shared,
+                              incident=incident)
+                run.lenient = True
+                _, _, rest = run.run(stops, split_at=float(incident["minute"]))
+                taken |= run.touched
+                real.append((v, dep, run, rest))
+            accepted = real
+            cells = [tuple(c) for c in incident["cells"]]
+            info = [dict(van=v, depot=dep, zone=int(r.cur), minute=round(r.t, 1), onboard=len(r.onboard),
+                         remaining=rest) for v, dep, r, rest in accepted]
+            new, replanned = None, False
+            if hasattr(policy, "replan"):
+                T, K = self.tables(hour + int(incident["minute"]) // 60, cells)
+                o = dict(obs or {}, minute=start + int(incident["minute"]), incident=dict(incident),
+                         blocked_cells=[list(c) for c in self.blocked] + [list(c) for c in cells],
+                         travel_min=T, travel_km=K)
+                new = policy.replan(o, info, op)
+                replanned = isinstance(new, list) and len(new) == len(accepted)
+            for k, (v, dep, r, rest) in enumerate(accepted):
+                plan = new[k] if replanned and isinstance(new[k], list) else rest
+                r.run(plan)
+                r.finish()
+                taken |= r.touched
+                r.replanned = replanned
+                if r.overtime > 1e-6:
+                    res["violations"].append(f"van {v}: back {r.t:.0f} min > shift {op['shift_min']} min "
+                                             f"after the incident")
+            res["incident"] = dict(name=incident.get("name", "incident"), minute=int(incident["minute"]),
+                                   cells=[list(c) for c in cells], replanned=replanned,
+                                   vans_notified=sum(1 for *_, rest in accepted if rest),
+                                   skipped_stops=sum(r.skipped for _, _, r, _ in accepted),
+                                   overtime_min=round(sum(r.overtime for _, _, r, _ in accepted), 1))
+        for v, dep, run, _ in accepted:                    # commit
+            for i, z in run.moves:
                 parked[self.pos[i]] -= 0 if self.charging[i] else 1
                 self.pos[i] = z
                 parked[z] += 1
                 if op["name"] == "deploy":
                     self.charging[i] = False
-                if i in pools[dep]:
-                    pools[dep].remove(i)
-            taken |= plan["touched"]
-            res["km"] += plan["km"]
-            res["moved"] += len(plan["moves"])
+            res["km"] += run.km
+            res["moved"] += len(run.moves)
             res["vans_used"] += 1
             res["shift_cost"] += E.get("van_per_shift", 1500) + (crew - 1) * E.get("crew_extra_per_shift", 1000)
-            res["routes"].append(dict(depot=dep, events=plan["events"]) if len(self.depots) > 1 else plan["events"])
+            res["routes"].append(dict(depot=dep, events=run.events) if len(self.depots) > 1 else run.events)
+            res["sheets"].append(dict(van=v, depot=dep, start_min=start, finish_min=round(run.t, 1),
+                                      km=round(run.km, 2), replanned=run.replanned, legs=run.sheet))
+            res["makespan_min"] = max(res["makespan_min"], round(run.t, 1))
         if op["name"] == "deploy":                # charged scooters not delivered stay at their depot
-            for d, pool in pools.items():
-                for i in pool:
-                    self.charging[i] = False
+            self.charging[:] = False
         return res
-
-    def _simulate_van(self, op, stops, pool, taken, cap, speed, depot, crew, caps, parked):
-        V, D = self.vans, self.D
-        per = V["per_scooter_min"] * CREW_HANDLING.get(crew, 0.6)
-        stop_min = V["stop_min"] * CREW_STOP.get(crew, 0.75)
-        cur, t, km = depot, 0.0, 0.0
-        pool = list(pool)
-        onboard, moves, touched, events = [], [], set(), []
-        dropped = {}
-        if op["name"] == "deploy":
-            onboard = pool[:cap]
-            del pool[:cap]
-        for st in stops:
-            z = int(st["zone"])
-            if not 0 <= z < self.Z:
-                return False, f"unknown zone {z}", None
-            km += D[cur, z]
-            t += D[cur, z] / speed * 60 + (stop_min if ("pick" in st or "drop" in st) else 0.0)
-            if st.get("reload"):
-                if z != depot or op["name"] != "deploy":
-                    return False, "reload only at the van's own depot during deploy", None
-                k = min(cap - len(onboard), len(pool))
-                onboard += pool[:k]
-                del pool[:k]
-                t += V["reload_min"]
-                events.append([z, 0])
-            if "pick" in st:
-                if op["name"] == "deploy":
-                    return False, "no picks during deploy", None
-                ids = [int(i) for i in st["pick"]]
-                for i in ids:                          # picks ARE allowed in closed zones (rescue)
-                    if not 0 <= i < self.N or self.pos[i] != z or self.charging[i] or i in touched or i in onboard:
-                        return False, f"scooter {i} cannot be picked at zone {z}", None
-                if len(onboard) + len(ids) > cap:
-                    return False, f"capacity {cap} exceeded at zone {z}", None
-                onboard += ids
-                touched |= set(ids)
-                dropped[z] = dropped.get(z, 0) - len(ids)
-                t += per * len(ids)
-                events.append([z, len(ids)])
-            if "drop" in st:
-                k = int(st["drop"])
-                if k > 0 and self.closed[z] and z not in self.depots:
-                    return False, f"zone {z} is closed (construction): no parking", None
-                if k > 0 and z in caps and parked[z] + dropped.get(z, 0) + k > caps[z]:
-                    return False, f"zone {z} is a quiet zone now (limit {caps[z]} scooters)", None
-                if k < 0 or k > len(onboard):
-                    return False, f"drop {k} with only {len(onboard)} on board at zone {z}", None
-                for _ in range(k):
-                    moves.append((onboard.pop(0), z))
-                dropped[z] = dropped.get(z, 0) + k
-                t += per * k
-                events.append([z, -k])
-            cur = z
-        km += D[cur, depot]
-        t += D[cur, depot] / speed * 60
-        if t > op["shift_min"] + 1e-6:
-            return False, f"shift {t:.0f} min > {op['shift_min']} min", None
-        if op["name"] != "deploy":                          # leftovers go back to the depot
-            for i in onboard:                               # (deploy: they stay in the charged pool)
-                moves.append((i, depot))
-        return True, "", dict(km=km, moves=moves, touched=touched | {i for i, _ in moves}, events=events)
 
     # ------------------------------------------------------------------ riders
     def serve_hour(self, requests, hour, bonus=None, rng=None):
@@ -259,10 +401,158 @@ class World:
         return int(sum(max(0, parked[z] - c) for z, c in caps.items()))
 
 
+class _VanRun:
+    """One van driving its stops. Travel time of each leg depends on the clock (traffic) and on the
+    roads closed at that moment. strict mode (default) = the plan as submitted must be feasible;
+    lenient mode (after an unforeseen incident) = the van does what is still physically possible."""
+
+    def __init__(self, world, op, depot, pool, taken, cap, crew, caps, parked, start, shared, incident=None):
+        V = world.vans
+        self.w, self.op, self.depot, self.pool, self.taken = world, op, depot, pool, taken
+        self.cap, self.caps, self.parked, self.start = cap, caps, parked, start
+        self.per = V["per_scooter_min"] * CREW_HANDLING.get(crew, 0.6)
+        self.stop_min = V["stop_min"] * CREW_STOP.get(crew, 0.75)
+        self.reload_min = V["reload_min"]
+        self.incident = incident
+        self.cur, self.t, self.km = depot, 0.0, 0.0
+        self.onboard, self.moves, self.touched, self.events, self.sheet = [], [], set(), [], []
+        self.shared = shared                 # net drops per zone by all vans of this operation so far
+        self.lenient, self.replanned, self.skipped, self.overtime = False, False, 0, 0.0
+        if op["name"] == "deploy":
+            self.onboard = self.pool[:cap]
+            del self.pool[:cap]
+
+    def _leg(self, a, b):
+        extra = ()
+        if self.incident is not None and self.t >= float(self.incident["minute"]):
+            extra = self.incident["cells"]
+        T, K = self.w.tables((self.start + int(self.t)) // 60, extra)
+        return float(T[a, b]), float(K[a, b])
+
+    def _fail(self, why):
+        if self.lenient:
+            self.skipped += 1
+            return None
+        return why
+
+    def run(self, stops, split_at=None):
+        """Returns (ok, why, remaining stops). With split_at the van stops before the first leg that
+        starts at or after that minute (the moment it hears about the incident)."""
+        w, op = self.w, self.op
+        for idx, st in enumerate(stops):
+            if split_at is not None and self.t >= split_at:
+                return True, "", list(stops[idx:])
+            z = int(st.get("zone", -1))
+            if not 0 <= z < w.Z:
+                why = self._fail(f"unknown zone {z}")
+                if why:
+                    return False, why, []
+                continue
+            lt, lk = self._leg(self.cur, z)
+            if lt >= UNREACHABLE_MIN:
+                why = self._fail(f"zone {z} cannot be reached (roads closed)")
+                if why:
+                    return False, why, []
+                continue
+            depart = self.t
+            self.km += lk
+            self.t += lt
+            arrive = self.t
+            act, qty = "pass", 0
+            if "pick" in st or "drop" in st:
+                self.t += self.stop_min
+            if st.get("reload"):
+                if z != self.depot or op["name"] != "deploy":
+                    why = self._fail("reload only at the van's own depot during deploy")
+                    if why:
+                        return False, why, []
+                else:
+                    k = min(self.cap - len(self.onboard), len(self.pool))
+                    self.onboard += self.pool[:k]
+                    del self.pool[:k]
+                    self.t += self.reload_min
+                    self.events.append([z, 0])
+                    act, qty = "reload", k
+            if "pick" in st:
+                if op["name"] == "deploy":
+                    why = self._fail("no picks during deploy")
+                    if why:
+                        return False, why, []
+                else:
+                    ids = [int(i) for i in st["pick"]]
+                    bad = [i for i in ids if not 0 <= i < w.N or w.pos[i] != z or w.charging[i]
+                           or i in self.taken or i in self.touched or i in self.onboard]
+                    if bad and not self.lenient:
+                        return False, f"scooter {bad[0]} cannot be picked at zone {z}", []
+                    ids = [i for i in ids if i not in bad]
+                    if len(self.onboard) + len(ids) > self.cap:
+                        if not self.lenient:
+                            return False, f"capacity {self.cap} exceeded at zone {z}", []
+                        ids = ids[:self.cap - len(self.onboard)]
+                    self.onboard += ids
+                    self.touched |= set(ids)
+                    self.shared[z] = self.shared.get(z, 0) - len(ids)
+                    self.t += self.per * len(ids)
+                    self.events.append([z, len(ids)])
+                    act, qty = "pick", len(ids)
+            if "drop" in st:
+                k = int(st["drop"])
+                if k > 0 and w.closed[z] and z not in w.depots:
+                    why = self._fail(f"zone {z} is closed (construction): no parking")
+                    if why:
+                        return False, why, []
+                    k = 0
+                if k > 0 and z in self.caps and self.parked[z] + self.shared.get(z, 0) + k > self.caps[z]:
+                    if not self.lenient:
+                        return False, f"zone {z} is a quiet zone now (limit {self.caps[z]} scooters)", []
+                    k = max(0, self.caps[z] - self.parked[z] - self.shared.get(z, 0))
+                if k < 0 or k > len(self.onboard):
+                    if not self.lenient:
+                        return False, f"drop {k} with only {len(self.onboard)} on board at zone {z}", []
+                    k = max(0, min(k, len(self.onboard)))
+                for _ in range(k):
+                    self.moves.append((self.onboard.pop(0), z))
+                self.shared[z] = self.shared.get(z, 0) + k
+                self.t += self.per * k
+                self.events.append([z, -k])
+                act, qty = "drop", k
+            self.sheet.append(dict(zone=z, action=act, qty=qty, depart_min=round(depart, 1),
+                                   arrive_min=round(arrive, 1), leave_min=round(self.t, 1),
+                                   leg_min=round(lt, 1), leg_km=round(lk, 2), from_zone=int(self.cur)))
+            self.cur = z
+        return True, "", []
+
+    def finish(self):
+        """Drive back to the depot; check the shift."""
+        lt, lk = self._leg(self.cur, self.depot)
+        depart = self.t
+        self.km += min(lk, UNREACHABLE_KM)
+        self.t += lt
+        self.sheet.append(dict(zone=int(self.depot), action="return", qty=0, depart_min=round(depart, 1),
+                               arrive_min=round(self.t, 1), leave_min=round(self.t, 1), leg_min=round(lt, 1),
+                               leg_km=round(lk, 2), from_zone=int(self.cur)))
+        self.cur = self.depot
+        if self.t > self.op["shift_min"] + 1e-6:
+            if not self.lenient:
+                return False, f"shift {self.t:.0f} min > {self.op['shift_min']} min"
+            self.overtime = self.t - self.op["shift_min"]
+        if self.op["name"] != "deploy":                     # leftovers go back to the depot
+            for i in self.onboard:                          # (deploy: they stay in the charged pool)
+                self.moves.append((i, self.depot))
+            self.touched |= set(self.onboard)
+        else:
+            self.pool.extend(self.onboard)
+        self.onboard = []
+        self.touched |= {i for i, _ in self.moves}
+        return True, ""
+
+
 # ============================================================================ observation
 def observation(world, sc, day, hour, last_trips):
     cal = sc["calendar"][day]
+    T, K = world.tables(hour)
     return dict(day=day, hour=hour, date=cal["date"], dow=cal["dow"], day_kind=cal["kind"],
+                blocked_cells=[list(c) for c in world.blocked], travel_min=T, travel_km=K,
                 scooter_zone=world.pos.copy(), battery=world.battery.copy(),
                 charging=world.charging.copy(), available=world.available(),
                 collected_from=world.collected_from.copy(), counts=world.counts(),
@@ -311,6 +601,7 @@ def depot_routes(sc, counts, op, obs=None):
     V = sc["vans"]
     depots = list(obs["depots"]) if obs is not None else [sc["city"]["depot"]]
     D = np.asarray(obs["road_km"]) if obs is not None else np.array(sc["city"]["road_km"])
+    clock = Clock(Roads(sc), op["hour"], obs["blocked_cells"] if obs is not None else ())
     counts = np.array(counts, int).copy()
     if obs is not None and len(obs["closed_zones"]):
         closed = set(int(z) for z in obs["closed_zones"])
@@ -344,12 +635,12 @@ def depot_routes(sc, counts, op, obs=None):
             continue
         nv = max(1, round(op["vans"] * sum(todo.values()) / total))
         nv = min(nv, op["vans"] - len(routes))
-        for stops in _single_depot_routes(V, D, d, dict(todo), nv, op["shift_min"]):
+        for stops in _single_depot_routes(V, D, d, dict(todo), nv, op["shift_min"], clock):
             routes.append(stops if len(depots) == 1 else {"depot": d, "stops": stops})
     return routes
 
 
-def _single_depot_routes(V, D, depot, todo, n_vans, shift):
+def _single_depot_routes(V, D, depot, todo, n_vans, shift, clock):
     cap = V["capacity"]
     stock = sum(todo.values())
     out = []
@@ -364,8 +655,8 @@ def _single_depot_routes(V, D, depot, todo, n_vans, shift):
             if load == 0:
                 if stock == 0:
                     break
-                tt = D[cur, depot] / V["speed_kmh"] * 60 + V["reload_min"]
-                if t + tt + D[depot, z] / V["speed_kmh"] * 60 > shift:
+                tt = clock.minutes(cur, depot, t) + V["reload_min"]
+                if t + tt + clock.minutes(depot, z, t + tt) > shift:
                     break
                 stops.append({"zone": depot, "reload": True})
                 t += tt
@@ -373,8 +664,8 @@ def _single_depot_routes(V, D, depot, todo, n_vans, shift):
                 load = min(cap, stock)
                 stock -= load
             k = min(load, todo[z])
-            tt = D[cur, z] / V["speed_kmh"] * 60 + V["stop_min"] + V["per_scooter_min"] * k
-            if t + tt + D[z, depot] / V["speed_kmh"] * 60 > shift:
+            tt = clock.minutes(cur, z, t) + V["stop_min"] + V["per_scooter_min"] * k
+            if t + tt + clock.minutes(z, depot, t + tt) > shift:
                 break
             stops.append({"zone": z, "drop": k})
             t += tt
@@ -385,6 +676,23 @@ def _single_depot_routes(V, D, depot, todo, n_vans, shift):
         stock += load                               # whatever is left on board goes back
         out.append(stops)
     return out
+
+
+class Clock:
+    """Travel time between zones for a van that left at `hour`, as a function of the minutes driven
+    so far (the traffic changes while it drives). Policies may use it for their own planning."""
+
+    def __init__(self, roads, hour, blocked=()):
+        self.roads, self.start, self.blocked = roads, int(hour) * 60, tuple(map(tuple, blocked))
+
+    def tables(self, t):
+        return self.roads.tables((self.start + int(t)) // 60, self.blocked)
+
+    def minutes(self, a, b, t):
+        return float(self.tables(t)[0][a, b])
+
+    def km(self, a, b, t):
+        return float(self.tables(t)[1][a, b])
 
 
 BASELINES = {"NoRebalance": NoRebalance, "StaticMapLayout": StaticMapLayout}
@@ -399,7 +707,7 @@ def public_scenario(sc):
     """What a policy gets at reset: the scenario without the hidden 'truth' block. Of the complaints, only the
     undated ones (history the dispatcher already had before day 0) are included; a dated complaint is an
     observation and reaches the policy once, in the nightly report of its day."""
-    out = {k: v for k, v in sc.items() if k not in ("truth", "feedback")}
+    out = {k: v for k, v in sc.items() if k not in ("truth", "feedback", "incidents")}   # incidents are unannounced
     out["feedback_history"] = [f for f in sc.get("feedback", []) if f.get("day") is None]
     return out
 
@@ -411,6 +719,9 @@ def evaluate(sc, policy, log_days=(), verbose=True):
     for op in sc["vans"]["operations"]:
         ops_by_hour.setdefault(op["hour"], []).append(op)
     reqs = sc["truth"]["requests"]
+    incidents = {}                                   # (day, hour) -> unannounced road incident
+    for inc in sc.get("incidents", []):
+        incidents[(int(inc["day"]), int(inc["hour"]))] = inc
     E = sc.get("economics", dict(unlock=50, per_minute=8, van_per_km=35, van_per_shift=1500))
     per_day, log = [], {}
     t0 = time.time()
@@ -423,6 +734,7 @@ def evaluate(sc, policy, log_days=(), verbose=True):
                   events=[{k: v for k, v in e.items() if k != "road_km"} for e in world.active_events])
         km = shift_cost = paid = 0.0
         viol = vans_used = nudged = quiet = 0
+        spans, incs = [], []
         for h in range(24):
             world.busy[:] = False
             pre = world.counts()
@@ -437,13 +749,33 @@ def evaluate(sc, policy, log_days=(), verbose=True):
                     routes = policy.deploy(obs, ids, op)
                 else:
                     routes = policy.plan(obs, op)
-                r = world.run_op(op, routes, h)
+                inc = incidents.get((day, h))
+                shadow = None
+                if inc is not None and routes and hasattr(policy, "replan"):
+                    # paired comparison: the same routes from the same state, WITHOUT re-planning
+                    tw = copy.copy(world)
+                    tw.pos, tw.charging = world.pos.copy(), world.charging.copy()
+                    shadow = tw.run_op(op, routes, h, policy=None, incident=inc, obs=obs)
+                r = world.run_op(op, routes, h, policy=policy, incident=inc, obs=obs)
+                if r["incident"] is not None:
+                    r["incident"].update(makespan_min=r["makespan_min"], km=round(r["km"], 1), moved=r["moved"],
+                                         violations=len(r["violations"]), day=day, hour=h, op=op["name"])
+                    if shadow is not None and shadow["incident"] is not None:
+                        r["incident"]["without_replan"] = dict(
+                            makespan_min=shadow["makespan_min"], km=round(shadow["km"], 1), moved=shadow["moved"],
+                            violations=len(shadow["violations"]), overtime_min=shadow["incident"]["overtime_min"],
+                            skipped_stops=shadow["incident"]["skipped_stops"])
+                if r["vans_used"]:
+                    spans.append(dict(op=op["name"], hour=h, makespan_min=r["makespan_min"], vans=r["vans_used"]))
+                if r["incident"]:
+                    incs.append(r["incident"])
                 km += r["km"]
                 shift_cost += r["shift_cost"]
                 viol += len(r["violations"])
                 vans_used += r["vans_used"]
                 hour_ops.append(dict(op=op["name"], km=round(r["km"], 2), routes=r["routes"],
-                                     violations=r["violations"]))
+                                     violations=r["violations"], makespan_min=r["makespan_min"],
+                                     sheets=r["sheets"], incident=r["incident"]))
             supply = world.counts()
             quiet += world.quiet_excess(h)
             obs = observation(world, sc, day, h, last_trips)
@@ -496,6 +828,7 @@ def evaluate(sc, policy, log_days=(), verbose=True):
                             revenue=round(revenue), van_cost=round(van_cost), profit=round(revenue - van_cost),
                             vans_used=vans_used, incentives_paid=round(paid), nudged_rides=nudged,
                             quiet_excess=quiet, complaints=len(dl["complaints"]),
+                            makespan=spans, incidents=incs,
                             events=[e["name"] for e in world.active_events],
                             lost_hz=[[h, z] for h, _, z in dl["lost"]]))
         if day in log_days:
@@ -515,7 +848,14 @@ def summarize(sc, per_day, seconds):
     viol = sum(d["violations"] for d in per_day)
     quiet = sum(d["quiet_excess"] for d in per_day) / days
     rate = served / max(1, req)
+    spans = [m["makespan_min"] for d in per_day for m in d.get("makespan", [])]
+    incs = [i for d in per_day for i in d.get("incidents", [])]
     return dict(scenario=sc["name"], seed=sc.get("seed"), days=days, requests=req, served=served, served_rate=round(rate, 4),
+                makespan_mean_min=round(float(np.mean(spans)), 1) if spans else 0.0,
+                makespan_max_min=round(float(np.max(spans)), 1) if spans else 0.0,
+                incidents=len(incs), incidents_replanned=sum(bool(i["replanned"]) for i in incs),
+                incident_overtime_min=round(sum(i["overtime_min"] for i in incs), 1),
+                incident_skipped_stops=sum(i["skipped_stops"] for i in incs),
                 van_km_per_day=round(km, 1), violations=viol, quiet_excess_per_day=round(quiet, 1),
                 revenue_per_day=round(sum(d["revenue"] for d in per_day) / days),
                 profit_per_day=round(sum(d["profit"] for d in per_day) / days),

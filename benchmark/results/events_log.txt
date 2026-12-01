@@ -4,7 +4,7 @@ Served share of ride requests, mean ± std over 3 demand seeds. 'during' = days 
 
 | Scenario | Agent | Normal days | During events | After events (recovery) | Violations | Profit / day, ₽ |
 |---|---|---|---|---|---|---|
-| medium | ignores announcements | 76.4 ± 0.9 | 72.4 ± 2.7 | 77.8 ± 1.9 | 26.0 | 245,625 |
-| medium | uses announcements | 76.4 ± 0.9 | 77.8 ± 0.1 | 77.7 ± 2.7 | 0.0 | 253,392 |
-| hard | ignores announcements | 72.9 ± 0.3 | 68.1 ± 1.1 | 72.9 ± 1.0 | 28.7 | 251,184 |
-| hard | uses announcements | 72.0 ± 1.0 | 71.3 ± 0.3 | 72.4 ± 0.5 | 0.0 | 255,199 |
+| medium | ignores announcements | 75.2 ± 1.2 | 66.3 ± 1.6 | 67.0 ± 1.3 | 6.3 | 34,628 |
+| medium | uses announcements | 75.1 ± 1.3 | 68.4 ± 0.5 | 65.2 ± 2.0 | 0.0 | 34,845 |
+| hard | ignores announcements | 68.3 ± 0.5 | 65.9 ± 1.4 | 60.6 ± 1.5 | 4.7 | 24,713 |
+| hard | uses announcements | 69.1 ± 1.1 | 66.3 ± 1.3 | 62.6 ± 1.9 | 0.0 | 24,999 |

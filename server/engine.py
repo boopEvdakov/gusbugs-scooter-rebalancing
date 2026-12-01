@@ -179,7 +179,8 @@ def _replay(sc, per_day, log, max_arcs=30):
                 tr = [tr[i] for i in rng.choice(len(tr), max_arcs, replace=False)]
             hh = dl["hours"][h] if dl["hours"] else {}
             hours.append(dict(s=dl["supply"][h], l=lost[h].tolist(), t=tr, bonus=hh.get("bonus", []),
-                              ops=[dict(op=o["op"], km=o["km"], routes=o["routes"], violations=o["violations"])
+                              ops=[dict(op=o["op"], km=o["km"], routes=o["routes"], violations=o["violations"],
+                                        makespan_min=o.get("makespan_min", 0), incident=o.get("incident"))
                                    for o in dl["ops"] if o["hour"] == h]))
         days.append(dict(hours=hours, complaints=[[c["hour"], c["zone"], c["type"]] for c in dl["complaints"]],
                          closed=dl["closed"], events=[e["name"] for e in dl["events"]]))
@@ -239,8 +240,8 @@ def plan_now(payload):
     world.set_day(0)
     hour = int(payload.get("hour", 10))
     opname = payload.get("op", "day")
-    op = dict(name=opname, hour=hour, vans=int(payload.get("vans", 2)), shift_min=int(payload.get("shift_min", 150)),
-              crew=int(payload.get("crew", 1)))
+    op = dict(name=opname, hour=hour, vans=int(payload.get("vans", 4)), shift_min=int(payload.get("shift_min", 120)),
+              crew=int(payload.get("crew", 1)), for_hour=int(payload.get("for_hour", hour + 2)))
     agent = _agent(payload.get("features", {}), {}, {})
     agent.reset(bench.public_scenario(sc))
     obs = bench.observation(world, sc, 0, hour, [])
