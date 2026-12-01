@@ -396,8 +396,12 @@ POLICY_LOG_KEYS = ("day", "trips", "supply", "left", "depot", "closed", "events"
 
 
 def public_scenario(sc):
-    """The scenario without its hidden 'truth' block - this is all a policy gets."""
-    return {k: v for k, v in sc.items() if k != "truth"}
+    """What a policy gets at reset: the scenario without the hidden 'truth' block. Of the complaints, only the
+    undated ones (history the dispatcher already had before day 0) are included; a dated complaint is an
+    observation and reaches the policy once, in the nightly report of its day."""
+    out = {k: v for k, v in sc.items() if k not in ("truth", "feedback")}
+    out["feedback_history"] = [f for f in sc.get("feedback", []) if f.get("day") is None]
+    return out
 
 
 def evaluate(sc, policy, log_days=(), verbose=True):
@@ -478,7 +482,7 @@ def evaluate(sc, policy, log_days=(), verbose=True):
                 world.charging[ids] = True
                 world.pos[ids] = [world.nearest_depot(z) for z in world.pos[ids]]
         for f in sc.get("feedback", []):                   # complaints posted through the API
-            if f.get("day") in (None, day):
+            if f.get("day") == day:
                 dl["complaints"].append(dict(hour=int(f.get("hour", 12)), zone=int(f["zone"]),
                                              type=f.get("type", "no_scooter"), text=f.get("text", "")))
         policy.end_of_day({k: dl[k] for k in POLICY_LOG_KEYS})

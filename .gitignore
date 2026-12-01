@@ -7,3 +7,5 @@ __pycache__/
 __pycache__/
 conversation-*.txt
 server/data/
+# course materials (not ours to publish)
+*Lecture Slides*.pdf

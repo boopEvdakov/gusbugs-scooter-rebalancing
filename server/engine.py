@@ -243,7 +243,6 @@ def plan_now(payload):
               crew=int(payload.get("crew", 1)))
     agent = _agent(payload.get("features", {}), {}, {})
     agent.reset(bench.public_scenario(sc))
-    agent.pol.add_complaints([dict(zone=f["zone"], type=f["type"], hour=f.get("hour", 12)) for f in sc.get("feedback", [])])
     obs = bench.observation(world, sc, 0, hour, [])
     if opname == "deploy":
         ids = np.flatnonzero(world.charging)

@@ -80,6 +80,8 @@ class SmartAgent:
             self.method = "GA+PMX" if F["ga"] else "greedy"
         self.pol = SmartPolicy(self.city, DemandModel(self.city), event_aware=self.event_aware, **kw)
         self.pol.quiet = list(scenario.get("sensitive", []))
+        if self.pol.use_feedback:                        # complaints known before the start (no date)
+            self.pol.add_complaints([dict(f, hour=int(f.get("hour", 12))) for f in scenario.get("feedback_history", [])])
         self.depots = [int(d) for d in scenario["city"].get("depots", [scenario["city"]["depot"]])]
         V = scenario["vans"]
         self.V = V
