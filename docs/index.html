@@ -97,7 +97,7 @@
   .phasebadge.vans { background: #fff1e6; color: #9a4a12; }
   .stepcount { font-size: 13px; color: var(--text-2); margin-top: 6px; font-variant-numeric: tabular-nums; }
   .stepcount b { color: var(--text); }
-  canvas.steps { width: 100%; max-width: 560px; aspect-ratio: 1; border-radius: 12px; background: #f7f9fc; display: block; }
+  canvas.steps { width: 100%; max-width: 560px; aspect-ratio: 1; border-radius: 18px; background: #2f8a43; display: block; box-shadow: 0 6px 18px rgba(29, 94, 44, 0.25); }
   /* ---- section 2: kawaii pastel (Chiikawa-like mood, original drawings) ---- */
   #ga { background: #fffaf2 radial-gradient(#ffe1ea 1.2px, transparent 1.3px) 0 0 / 22px 22px; border: 3px solid #f1dccd;
         border-radius: 30px; font-family: "Nunito", "M PLUS Rounded 1c", "Comic Sans MS", "Segoe UI", sans-serif; color: #5c4033; }
@@ -200,7 +200,8 @@
   <h2>1б. Пошагово: люди, самокаты и фургоны</h2>
   <p class="lead">Одни и те же люди в один и тот же день (среда, 16 декабря, сценарий <i>medium</i> бенчмарка) — слева без
      перебалансировки, справа наш агент. Каждый значок — реальный запрос из бенчмарка: человек 🙋 открывает приложение;
-     если самоката в его клетке нет, он 🚶 идёт в соседнюю; 🛴 едет до места назначения и оставляет там самокат;
+     если самоката в его квартале нет, он 🚶 идёт в соседний; 🛴 едет <b>по улицам</b> (серые полосы между кварталами,
+     реку — только по мостам) до места назначения и оставляет там самокат;
      😞 — самоката рядом не нашлось, клиент потерян. В часы работы фургонов время ненадолго «замирает»
      и показывается, как 🚐 забирают и развозят самокаты.</p>
   <div class="stepbar">
@@ -219,7 +220,8 @@
       <canvas class="steps" id="stSmart" width="480" height="480"></canvas><div class="stepcount" id="stCountSmart"></div></div>
   </div>
   <div class="legend">
-    <span><span class="swatch" style="background:#0ca678;border-radius:3px"></span>свободный самокат (число — если больше 9)</span>
+    <span><span class="swatch" style="background:#ffd43b;border:1px solid #5c3d00;border-radius:3px"></span>свободный самокат (число — если больше 9)</span>
+    <span>🏠 жильё · <b style="color:#1c6fd1">М</b> метро · 🏢 офисы · ТЦ с полосатым козырьком · 🌳 парк · <span style="color:#e64980">★</span> бары</span>
     <span>🙋 открыл приложение</span><span>🚶 идёт в соседнюю клетку</span><span>🛴 едет</span>
     <span>😞 ушёл без самоката</span><span>🚐 фургон (+k забрал, −k привёз)</span><span>D — база и зарядка</span>
   </div>
@@ -372,16 +374,115 @@ function drawDepot(g, label) {
     b.textContent = label;
   }
 }
-function routePoints(rt, off) {
+// ------------------------------------------------------------------ streets
+// A cell is a city block with houses; streets run along block borders (grid lines).
+// Nodes are block corners. A street segment is closed if it would run inside the river
+// (water on both sides), so the river is crossed only next to a bridge block and the
+// banks are embankment roads. Shortest paths by BFS, preferring to keep going straight.
+let SN = 12, WATER = new Set(), BRIDGE = new Set();
+const bfsCache = new Map(), streetCache = new Map();
+function streetsInit(size, water, bridges) {
+  SN = size;
+  WATER = new Set(water.map(([r, c]) => r * 100 + c));
+  BRIDGE = new Set(bridges.map(([r, c]) => r * 100 + c));
+}
+const isW = (r, c) => WATER.has(r * 100 + c);
+function edgeOK(r1, c1, r2, c2) {
+  if (r1 === r2) { const c = Math.min(c1, c2); return !(isW(r1 - 1, c) && isW(r1, c)); }
+  const r = Math.min(r1, r2); return !(isW(r, c1 - 1) && isW(r, c1));
+}
+const DIRS = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+function bfsFrom(t) {
+  if (bfsCache.has(t)) return bfsCache.get(t);
+  const dist = new Map([[t, 0]]), q = [t];
+  for (let qi = 0; qi < q.length; qi++) {
+    const u = q[qi], r = Math.floor(u / 100), c = u % 100;
+    for (const [dr, dc] of DIRS) {
+      const nr = r + dr, nc = c + dc, v = nr * 100 + nc;
+      if (nr < 0 || nc < 0 || nr > SN || nc > SN || dist.has(v) || !edgeOK(r, c, nr, nc)) continue;
+      dist.set(v, dist.get(u) + 1); q.push(v);
+    }
+  }
+  bfsCache.set(t, dist);
+  return dist;
+}
+function latticePath(s, t) {
+  const dist = bfsFrom(t), out = [s];
+  let u = s, dir = null;
+  while (u !== t && dist.has(u)) {
+    const r = Math.floor(u / 100), c = u % 100;
+    const opts = dir ? [dir, ...DIRS.filter(d => d !== dir)] : DIRS;
+    let nxt = null;
+    for (const d of opts) {
+      const nr = r + d[0], nc = c + d[1], v = nr * 100 + nc;
+      if (nr < 0 || nc < 0 || nr > SN || nc > SN || !edgeOK(r, c, nr, nc)) continue;
+      if (dist.get(v) === dist.get(u) - 1) { nxt = [v, d]; break; }
+    }
+    if (!nxt) break;
+    [u, dir] = nxt; out.push(u);
+  }
+  return out;
+}
+// zone a -> zone b: leave the courtyard to the nearest street, ride the streets, enter the courtyard
+function streetPath(a, b) {
+  const key = a * 1000 + b;
+  if (streetCache.has(key)) return streetCache.get(key);
+  const [ra, ca] = D.city.cells[a], [rb, cb] = D.city.cells[b];
+  const ax = ca * S + S / 2, ay = ra * S + S / 2, bx = cb * S + S / 2, by = rb * S + S / 2;
+  let pts;
+  if (a === b) pts = [[ax, ay]];
+  else {
+    const corners = (r, c) => [[r, c], [r, c + 1], [r + 1, c], [r + 1, c + 1]];
+    const pick = (r, c, tx, ty, other) => {
+      let best = null, bd = 1e9;
+      for (const [cr, cc] of corners(r, c)) {
+        const d = Math.hypot(cc * S - tx, cr * S - ty) + (other ? (bfsFrom(other).get(cr * 100 + cc) ?? 99) * S * 0.01 : 0);
+        if (d < bd) { bd = d; best = cr * 100 + cc; }
+      }
+      return best;
+    };
+    const t = pick(rb, cb, ax, ay), s = pick(ra, ca, bx, by, t);
+    const nodes = latticePath(s, t).map(u => [(u % 100) * S, Math.floor(u / 100) * S]);
+    pts = [[ax, ay], [nodes[0][0], ay], ...nodes, [nodes[nodes.length - 1][0], by], [bx, by]];
+  }
+  streetCache.set(key, pts);
+  return pts;
+}
+function routeZones(rt) { return rt.stops.map(s => s[0]); }
+function routePoints(rt, off) {                              // van route along the streets
+  const zs = routeZones(rt), pts = [];
+  for (let i = 0; i + 1 < zs.length; i++) {
+    const p = streetPath(zs[i], zs[i + 1]).map(([x, y]) => [x + off, y + off]);
+    if (pts.length) p.shift();
+    pts.push(...p);
+  }
+  return pts;
+}
+function routePointsAstar(rt) {                              // the A* cell path used for the km figures
   const pts = [];
   for (const k of rt.paths) {
-    const p = (D.paths[k] || []).map(([r, c]) => [c * S + S / 2 + off, r * S + S / 2 + off]);
+    const p = (D.paths[k] || []).map(([r, c]) => [c * S + S / 2, r * S + S / 2]);
     if (pts.length) p.shift();
     pts.push(...p);
   }
   return pts;
 }
 const routeKm = (pts) => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0) / S * 0.5;
+function polyLen(pts) { const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return cum; }
+function polyAt(pts, cum, L) {
+  if (L <= 0) return pts[0];
+  const total = cum[cum.length - 1];
+  if (L >= total) return pts[pts.length - 1];
+  let i = 1; while (cum[i] < L) i++;
+  const f = (L - cum[i - 1]) / (cum[i] - cum[i - 1] || 1);
+  return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f];
+}
+function polySub(pts, cum, L0, L1) {
+  const out = [polyAt(pts, cum, L0)];
+  for (let i = 1; i < pts.length; i++) if (cum[i] > L0 && cum[i] < L1) out.push(pts[i]);
+  out.push(polyAt(pts, cum, L1));
+  return out;
+}
 const halo = (t) => { t.setAttribute("stroke", "#fff"); t.setAttribute("stroke-width", 3); t.setAttribute("paint-order", "stroke"); return t; };
 
 // Draws van routes: white casing under each line, one color per van, a dot that drives the
@@ -435,7 +536,7 @@ function renderChips(boxId, routes, mapKey, rerender) {
   add("все фургоны", null);
   routes.forEach((rt, k) => {
     const stops = rt.stops.filter(([z, q]) => q && z !== D.city.depot).length;
-    add(`фургон ${k + 1} · ${stops} точек · ${routeKm(routePoints(rt, 0)).toFixed(1)} км`, k, VAN_COL[k % VAN_COL.length]);
+    add(`фургон ${k + 1} · ${stops} точек · ${routeKm(routePointsAstar(rt)).toFixed(1)} км`, k, VAN_COL[k % VAN_COL.length]);
   });
 }
 function routeLegend() {
@@ -693,9 +794,7 @@ function setupSteps() {
   if (!SD) { document.getElementById("steps").style.display = "none"; return; }
   const P = ["none", "smart"], VANS = 24, WALK = 4, WAIT = 1.2;
   const EMO = "'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
-  const pos = (z) => [SD.city.cells[z][1] * S + S / 2, SD.city.cells[z][0] * S + S / 2];
-  const hash = (i) => { let x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
-  // timeline: each hour = optional van phase (time frozen) + 60 minutes of riders
+  const hash = (i) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
   const sched = [];
   let v = 0;
   for (let hr = 0; hr < 24; hr++) {
@@ -704,15 +803,63 @@ function setupSteps() {
     v += (ops ? VANS : 0) + 60;
   }
   const TOTAL = v;
+  const route = (a, b, lane) => {                            // street path with a small lane offset
+    const pts = streetPath(a, b).map(([x, y]) => [x + lane, y + lane]);
+    return { pts, cum: polyLen(pts) };
+  };
   for (const p of P) SD.policies[p].hours.forEach(H => {
     H.ev = H.req.map(([m, z, o, d, dur], i) => {
       const served = o >= 0, walk = served && o !== z, tPick = m + (walk ? WALK : WAIT);
-      return { m, z, o, d, served, walk, tPick, tArr: tPick + dur, jx: (hash(i) - 0.5) * 18, jy: (hash(i + 7) - 0.5) * 18, bend: hash(i + 3) > 0.5 ? 0.18 : -0.18 };
+      const lane = (hash(i) - 0.5) * 6;
+      return { m, z, o, d, served, walk, tPick, tArr: tPick + dur, lane, jx: (hash(i + 5) - 0.5) * 16, jy: (hash(i + 7) - 0.5) * 16,
+               ride: served ? route(o, d, lane) : null, walkR: walk ? route(z, o, lane) : null };
     });
     H.served = H.ev.filter(e => e.served).length;
     H.lost = H.ev.length - H.served;
+    for (const op of H.ops) for (const van of op.vans) {      // van path along the streets through its stops
+      const zs = [SD.city.depot, ...van.stops.map(s => s[0]), SD.city.depot], pts = [], stopL = [];
+      for (let i = 0; i + 1 < zs.length; i++) {
+        const seg = streetPath(zs[i], zs[i + 1]);
+        pts.push(...(pts.length ? seg.slice(1) : seg));
+        if (i < van.stops.length) stopL.push(pts.length - 1);
+      }
+      const cum = polyLen(pts);
+      van.sp = { pts, cum, total: cum[cum.length - 1], stopAt: stopL.map(k => cum[k]) };
+    }
   });
   const ctx = {}, bg = {};
+  // ---- kids' play-rug city: grass, grey roads with dashed lines, blue river, little buildings
+  const RUG = { grass: "#2f8a43", grass2: "#3a9a4f", frame: "#1d5e2c", road: "#c7cdd4", water: "#3d8fe0", ink: "#24323f" };
+  const houseCols = [["#fff4d6", "#f07c3e"], ["#ffe1e9", "#e8590c"], ["#dbeafe", "#1c6fd1"], ["#fff3bf", "#f59f00"], ["#ffffff", "#e64980"]];
+  function tree(g, x, y, s = 1) {
+    g.fillStyle = "#7a4b25"; g.fillRect(x - 1 * s, y + 2 * s, 2 * s, 4 * s);
+    g.fillStyle = "#1e6b32"; g.beginPath(); g.arc(x, y, 4.5 * s, 0, 7); g.fill();
+    g.fillStyle = "#4fb862"; g.beginPath(); g.arc(x - 1.2 * s, y - 1.2 * s, 2.2 * s, 0, 7); g.fill();
+  }
+  function house(g, x, y, body, roof) {                       // x,y = bottom-left
+    g.fillStyle = body; g.fillRect(x, y - 9, 12, 9);
+    g.strokeStyle = RUG.ink; g.lineWidth = 0.8; g.strokeRect(x, y - 9, 12, 9);
+    g.fillStyle = roof; g.beginPath(); g.moveTo(x - 2, y - 9); g.lineTo(x + 6, y - 16); g.lineTo(x + 14, y - 9); g.closePath(); g.fill();
+    g.fillStyle = "#3b82f6"; g.fillRect(x + 2, y - 7, 3, 3); g.fillStyle = "#8a4b1f"; g.fillRect(x + 7, y - 6, 3, 6);
+  }
+  function building(g, type, z, x, y) {                        // x,y = bottom-right corner of the block
+    const hh = hash(z * 3 + 1);
+    if (type === 0) { const [b, r] = houseCols[Math.floor(hh * houseCols.length)]; house(g, x - 15, y - 2, b, r); if (hh > 0.5) tree(g, x - 21, y - 9, 0.8); }
+    else if (type === 1) {                                     // metro / transit
+      g.fillStyle = "#1c6fd1"; g.fillRect(x - 15, y - 15, 13, 13); g.strokeStyle = RUG.ink; g.lineWidth = 0.8; g.strokeRect(x - 15, y - 15, 13, 13);
+      g.fillStyle = "#fff"; g.font = "bold 10px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("М", x - 8.5, y - 8);
+    } else if (type === 2) {                                   // office tower
+      g.fillStyle = "#f7d774"; g.fillRect(x - 12, y - 24, 10, 22); g.strokeStyle = RUG.ink; g.lineWidth = 0.8; g.strokeRect(x - 12, y - 24, 10, 22);
+      g.fillStyle = "#3b82f6"; for (let i = 0; i < 4; i++) { g.fillRect(x - 10.5, y - 21 + i * 5, 2.5, 2.5); g.fillRect(x - 6, y - 21 + i * 5, 2.5, 2.5); }
+    } else if (type === 3) {                                   // mall with a striped awning
+      g.fillStyle = "#ffd8a8"; g.fillRect(x - 18, y - 11, 16, 9); g.strokeStyle = RUG.ink; g.lineWidth = 0.8; g.strokeRect(x - 18, y - 11, 16, 9);
+      for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? "#fff" : "#e8590c"; g.fillRect(x - 18 + i * 4, y - 14, 4, 3); }
+    } else if (type === 4) { tree(g, x - 7, y - 9, 1); tree(g, x - 17, y - 6, 0.8); }   // park
+    else {                                                     // nightlife
+      g.fillStyle = "#f783ac"; g.fillRect(x - 15, y - 13, 13, 11); g.strokeStyle = RUG.ink; g.lineWidth = 0.8; g.strokeRect(x - 15, y - 13, 13, 11);
+      g.fillStyle = "#ffe066"; g.font = "9px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("★", x - 8.5, y - 7);
+    }
+  }
   for (const p of P) {
     const cv = document.getElementById(p === "none" ? "stNone" : "stSmart");
     const dpr = window.devicePixelRatio || 1;
@@ -720,68 +867,91 @@ function setupSteps() {
     ctx[p] = cv.getContext("2d"); ctx[p].scale(dpr, dpr);
     const off = document.createElement("canvas"); off.width = 480 * dpr; off.height = 480 * dpr;
     const g = off.getContext("2d"); g.scale(dpr, dpr);
-    g.fillStyle = "#f7f9fc"; g.fillRect(0, 0, 480, 480);
-    for (const [r, c] of SD.city.water) { g.fillStyle = "#dbe7f3"; g.fillRect(c * S, r * S, S, S); }
-    for (const [r, c] of SD.city.bridges) { g.fillStyle = "#eef3f8"; g.fillRect(c * S, r * S, S, S); g.fillStyle = "#9aa5b1"; g.fillRect(c * S + 6, r * S + S / 2 - 2, S - 12, 4); }
-    SD.city.cells.forEach(([r, c], z) => {
-      g.fillStyle = ["#ffffff", "#eef5ff", "#f1edff", "#fff6e0", "#eaf7ee", "#fff0f6"][SD.city.type[z]];
-      roundRect(g, c * S + 1.5, r * S + 1.5, S - 3, S - 3, 5); g.fill();
+    g.fillStyle = RUG.grass; g.fillRect(0, 0, 480, 480);
+    for (let i = 0; i < 260; i++) { g.fillStyle = "rgba(255,255,255,0.05)"; g.fillRect(hash(i) * 480, hash(i + 99) * 480, 2, 2); }   // rug fibres
+    for (const [r, c] of SD.city.water) {                      // river with little waves
+      g.fillStyle = RUG.water; g.fillRect(c * S + 2, r * S - 2, S - 4, S + 4);
+      g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = 1.2;
+      for (const dy of [12, 26]) { g.beginPath(); g.moveTo(c * S + 10, r * S + dy); g.quadraticCurveTo(c * S + 15, r * S + dy - 3, c * S + 20, r * S + dy); g.quadraticCurveTo(c * S + 25, r * S + dy + 3, c * S + 30, r * S + dy); g.stroke(); }
+    }
+    for (const [r, c] of SD.city.bridges) { g.fillStyle = RUG.water; g.fillRect(c * S + 2, r * S + 2, S - 4, S - 4); }
+    // roads on every open street segment
+    const seg = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+    g.strokeStyle = RUG.road; g.lineWidth = 11; g.lineCap = "round";
+    for (let r = 0; r <= SN; r++) for (let c = 0; c <= SN; c++) {
+      if (c < SN && edgeOK(r, c, r, c + 1)) seg(c * S, r * S, (c + 1) * S, r * S);
+      if (r < SN && edgeOK(r, c, r + 1, c)) seg(c * S, r * S, c * S, (r + 1) * S);
+    }
+    for (const [r, c] of SD.city.bridges) {                    // bridge railings
+      g.fillStyle = "#8d6e63"; for (const y of [r * S - 7, r * S + 6, (r + 1) * S - 7, (r + 1) * S + 6]) g.fillRect(c * S + 1, y, S - 2, 1.6);
+    }
+    g.strokeStyle = "rgba(255,255,255,0.95)"; g.lineWidth = 1.4; g.setLineDash([5, 5]); g.lineCap = "butt";
+    for (let r = 0; r <= SN; r++) for (let c = 0; c <= SN; c++) {
+      if (c < SN && edgeOK(r, c, r, c + 1)) seg(c * S + 6, r * S, (c + 1) * S - 6, r * S);
+      if (r < SN && edgeOK(r, c, r + 1, c)) seg(c * S, r * S + 6, c * S, (r + 1) * S - 6);
+    }
+    g.setLineDash([]);
+    SD.city.cells.forEach(([r, c], z) => {                    // grass blocks with a building
+      g.fillStyle = RUG.grass2; roundRect(g, c * S + 6, r * S + 6, S - 12, S - 12, 7); g.fill();
+      if (z !== SD.city.depot) building(g, SD.city.type[z], z, c * S + S - 5, r * S + S - 5);
     });
+    g.strokeStyle = RUG.frame; g.lineWidth = 8; roundRect(g, 4, 4, 472, 472, 14); g.stroke();
     bg[p] = off;
   }
   function roundRect(g, x, y, w, hh, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + hh, r); g.arcTo(x + w, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function emoji(g, ch, x, y, size, alpha = 1) { g.globalAlpha = alpha; g.font = `${size}px ${EMO}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ch, x, y); g.globalAlpha = 1; }
+  function stroke(g, pts, col, w, alpha = 1) {
+    if (pts.length < 2) return;
+    g.strokeStyle = col; g.globalAlpha = alpha; g.lineWidth = w; g.lineJoin = "round"; g.lineCap = "round"; g.beginPath();
+    pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.globalAlpha = 1;
+  }
   function scooters(g, counts) {
     counts.forEach((n, z) => {
       if (!n) return;
       const [r, c] = SD.city.cells[z];
       const k = Math.min(n, 9);
-      for (let i = 0; i < k; i++) { g.fillStyle = "#0ca678"; roundRect(g, c * S + 6 + (i % 3) * 10, r * S + 6 + Math.floor(i / 3) * 10, 7, 7, 2); g.fill(); }
+      for (let i = 0; i < k; i++) { g.fillStyle = "#ffd43b"; g.strokeStyle = "#5c3d00"; g.lineWidth = 0.9; roundRect(g, c * S + 8 + (i % 3) * 7.5, r * S + 8 + Math.floor(i / 3) * 7.5, 6, 6, 1.6); g.fill(); g.stroke(); }
       if (n > 9) {
-        g.fillStyle = "rgba(255,255,255,0.85)"; roundRect(g, c * S + 15, r * S + 13, 22, 15, 5); g.fill();
-        g.fillStyle = "#087f5b"; g.font = "bold 11px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n, c * S + 26, r * S + 21);
+        g.fillStyle = "rgba(255,255,255,0.95)"; roundRect(g, c * S + 6, r * S + 6, 22, 15, 5); g.fill();
+        g.fillStyle = "#1d5e2c"; g.font = "bold 11px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n, c * S + 17, r * S + 14);
       }
     });
   }
   function depot(g) {
-    const [x, y] = pos(SD.city.depot);
-    g.fillStyle = "#191919"; roundRect(g, x - 12, y - 12, 24, 24, 6); g.fill();
-    g.fillStyle = "#fff"; g.font = "bold 13px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("D", x, y + 1);
+    const [r, c] = SD.city.cells[SD.city.depot], x = c * S + S / 2, y = r * S + S / 2;
+    g.fillStyle = "#e9ecef"; g.fillRect(x - 13, y - 6, 26, 16); g.strokeStyle = "#24323f"; g.lineWidth = 1; g.strokeRect(x - 13, y - 6, 26, 16);
+    g.fillStyle = "#e03131"; g.beginPath(); g.moveTo(x - 16, y - 6); g.lineTo(x, y - 15); g.lineTo(x + 16, y - 6); g.closePath(); g.fill();
+    g.fillStyle = "#24323f"; g.font = "bold 10px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("⚡D", x, y + 2);
   }
   const VCOL = ["#e8590c", "#7048e8", "#0ca678", "#d6336c", "#f59f00", "#1971c2"];
-  function drawVans(g, H, prog) {
+  function vanCounts(H, prog) {
     const counts = H.pre.slice();
-    let k = 0;
     for (const op of H.ops) for (const van of op.vans) {
-      const col = VCOL[k++ % VCOL.length], L = van.path.length - 1, at = prog * L;
-      if (!g) { for (const [z, d, idx] of van.stops) if (idx <= at) { if (d > 0) counts[z] = Math.max(0, counts[z] - d); else if (d < 0) counts[z] -= d; } continue; }
-      const line = (from, to, alpha, w) => {                     // part of the route from..to (path indices)
-        g.strokeStyle = col; g.globalAlpha = alpha; g.lineWidth = w; g.lineJoin = "round"; g.beginPath();
-        for (let i = Math.floor(from); i <= Math.min(L, Math.ceil(to)); i++) {
-          const [r, c] = van.path[i];
-          i === Math.floor(from) ? g.moveTo(c * S + S / 2, r * S + S / 2) : g.lineTo(c * S + S / 2, r * S + S / 2);
-        }
-        g.stroke(); g.globalAlpha = 1;
-      };
-      line(0, L, 0.13, 2.5);                                     // whole route, faint
-      line(0, at, 0.75, 3.5);                                    // already driven, bright
-      for (const [z, d, idx] of van.stops) {
-        if (idx <= at) {
-          if (d > 0) counts[z] = Math.max(0, counts[z] - d); else if (d < 0) counts[z] -= d;
-          if (d && at - idx < L * 0.12) {
-            const [x, y] = pos(z);
-            g.fillStyle = d > 0 ? "#e8590c" : "#1971c2"; g.font = "bold 13px system-ui"; g.textAlign = "center";
-            g.globalAlpha = 1 - (at - idx) / (L * 0.12); g.fillText((d > 0 ? "+" : "−") + Math.abs(d), x, y - 16 - 10 * (at - idx) / (L * 0.12)); g.globalAlpha = 1;
-          }
-        }
-      }
-      const i0 = Math.min(L, Math.floor(at)), i1 = Math.min(L, i0 + 1), f = at - i0;
-      const [r0, c0] = van.path[i0], [r1, c1] = van.path[i1];
-      const x = (c0 + (c1 - c0) * f) * S + S / 2, y = (r0 + (r1 - r0) * f) * S + S / 2;
-      g.fillStyle = col; g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill();
-      emoji(g, "🚐", x, y + 1, 16);
+      const at = prog * van.sp.total;
+      van.stops.forEach(([z, d], k) => { if (van.sp.stopAt[k] <= at) { if (d > 0) counts[z] = Math.max(0, counts[z] - d); else if (d < 0) counts[z] -= d; } });
     }
     return counts;
+  }
+  function drawVans(g, H, prog) {
+    let k = 0;
+    for (const op of H.ops) for (const van of op.vans) {
+      const col = VCOL[k % VCOL.length], lane = (k - 2) * 2.5, { pts, cum, total } = van.sp;
+      k++;
+      const shifted = pts.map(([x, y]) => [x + lane, y + lane]), at = prog * total;
+      stroke(g, shifted, col, 2.5, 0.18);                     // whole route, faint
+      stroke(g, polySub(shifted, cum, 0, at), col, 4, 0.85);  // already driven, bright
+      van.stops.forEach(([z, d], j) => {
+        const L = van.sp.stopAt[j];
+        if (d && L <= at && at - L < total * 0.12) {
+          const [r, c] = SD.city.cells[z], a = 1 - (at - L) / (total * 0.12);
+          g.fillStyle = d > 0 ? "#e8590c" : "#1971c2"; g.font = "bold 13px system-ui"; g.textAlign = "center"; g.globalAlpha = a;
+          g.fillText((d > 0 ? "+" : "−") + Math.abs(d), c * S + S / 2, r * S + 2 - 8 * (1 - a)); g.globalAlpha = 1;
+        }
+      });
+      const [x, y] = polyAt(shifted, cum, at);
+      g.fillStyle = col; g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill();
+      emoji(g, "🚐", x, y + 1, 15);
+    }
   }
   function drawRiders(g, H, m) {
     const counts = H.post.slice();
@@ -792,41 +962,40 @@ function setupSteps() {
     scooters(g, counts);
     for (const e of H.ev) {
       if (m < e.m) continue;
-      const [zx, zy] = pos(e.z);
+      const [zr, zc] = SD.city.cells[e.z], zx = zc * S + S / 2 + e.jx, zy = zr * S + S / 2 + e.jy;
       if (!e.served) {
         if (m < e.m + 5) {
           const a = 1 - (m - e.m) / 5;
-          g.strokeStyle = `rgba(236,70,71,${a})`; g.lineWidth = 2; g.beginPath(); g.arc(zx + e.jx, zy + e.jy, 11, 0, 7); g.stroke();
-          emoji(g, "😞", zx + e.jx, zy + e.jy, 15, a);
+          g.strokeStyle = `rgba(236,70,71,${a})`; g.lineWidth = 2; g.beginPath(); g.arc(zx, zy, 11, 0, 7); g.stroke();
+          emoji(g, "😞", zx, zy, 15, a);
         }
         continue;
       }
-      const [ox, oy] = pos(e.o), [dx, dy] = pos(e.d);
       if (m < e.tPick) {
-        if (e.walk) { const f = (m - e.m) / WALK; emoji(g, "🚶", zx + e.jx + (ox - zx) * f, zy + e.jy + (oy - zy) * f, 15); }
-        else emoji(g, "🙋", zx + e.jx, zy + e.jy, 15);
+        if (e.walk) {
+          const W = e.walkR, [x, y] = polyAt(W.pts, W.cum, W.cum[W.cum.length - 1] * (m - e.m) / WALK);
+          g.fillStyle = "#fff3bf"; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); emoji(g, "🚶", x, y, 12);
+        }
+        else emoji(g, "🙋", zx, zy, 15);
       } else if (m < e.tArr) {
-        const f = (m - e.tPick) / (e.tArr - e.tPick);
-        const mx = (ox + dx) / 2 - (dy - oy) * e.bend, my = (oy + dy) / 2 + (dx - ox) * e.bend;
-        const qp = (t) => { const u = 1 - t; return [u * u * ox + 2 * u * t * mx + t * t * dx, u * u * oy + 2 * u * t * my + t * t * dy]; };
-        g.strokeStyle = "rgba(12,166,120,0.45)"; g.lineWidth = 2; g.lineCap = "round"; g.beginPath();
-        for (let i = 0; i <= 8; i++) { const [px, py] = qp(Math.max(0, f - 0.25) + (f - Math.max(0, f - 0.25)) * i / 8); i ? g.lineTo(px, py) : g.moveTo(px, py); }
-        g.stroke();                                              // short tail behind the rider
-        const [x, y] = qp(f);
-        emoji(g, "🛴", x, y, 16);
+        const R = e.ride, total = R.cum[R.cum.length - 1], L = total * (m - e.tPick) / (e.tArr - e.tPick);
+        stroke(g, polySub(R.pts, R.cum, Math.max(0, L - 60), L), "#ffd43b", 3, 0.85);   // short tail on the street
+        const [x, y] = polyAt(R.pts, R.cum, L);
+        g.fillStyle = "#fff"; g.strokeStyle = "#24323f"; g.lineWidth = 1; g.beginPath(); g.arc(x, y, 8.5, 0, 7); g.fill(); g.stroke();
+        emoji(g, "🛴", x, y + 0.5, 12);
       } else if (m < e.tArr + 1.5) {
-        g.strokeStyle = `rgba(12,166,120,${1 - (m - e.tArr) / 1.5})`; g.lineWidth = 2.5; g.beginPath(); g.arc(dx, dy, 8 + 8 * (m - e.tArr) / 1.5, 0, 7); g.stroke();
+        const [dr, dc] = SD.city.cells[e.d];
+        g.strokeStyle = `rgba(255,212,59,${1 - (m - e.tArr) / 1.5})`; g.lineWidth = 2.5; g.beginPath(); g.arc(dc * S + S / 2, dr * S + S / 2, 8 + 8 * (m - e.tArr) / 1.5, 0, 7); g.stroke();
       }
     }
   }
-  const state2 = { v: sched[6].v0, playing: false };
+  const st = { v: sched[6].v0, playing: false };
   const clockEl = document.getElementById("stClock"), phaseEl = document.getElementById("stPhase");
   function render() {
-    const vv = state2.v;
+    const vv = st.v;
     let s = sched[23];
     for (const x of sched) if (vv >= x.v0) s = x;
-    const inVans = vv < s.v0 + s.vans;
-    const m = inVans ? 0 : vv - s.v0 - s.vans;
+    const inVans = vv < s.v0 + s.vans, m = inVans ? 0 : vv - s.v0 - s.vans;
     clockEl.textContent = String(s.hr).padStart(2, "0") + ":" + String(Math.floor(m)).padStart(2, "0");
     phaseEl.textContent = inVans ? "🚐 работают фургоны (время на паузе)" : s.hr >= 7 && s.hr < 10 ? "утренний пик" : s.hr >= 17 && s.hr < 22 ? "вечерний пик" : s.hr >= 22 || s.hr < 7 ? "ночь" : "день";
     phaseEl.className = "phasebadge" + (inVans ? " vans" : "");
@@ -836,8 +1005,8 @@ function setupSteps() {
       g.drawImage(bg[p], 0, 0, 480, 480);
       if (inVans) {
         const prog = (vv - s.v0) / s.vans;
-        if (H.ops.length) { scooters(g, drawVans(null, H, prog)); drawVans(g, H, prog); }
-        else scooters(g, H.pre);
+        scooters(g, H.ops.length ? vanCounts(H, prog) : H.pre);
+        if (H.ops.length) drawVans(g, H, prog);
       } else drawRiders(g, H, m);
       depot(g);
       let srv = 0, lst = 0;
@@ -851,24 +1020,24 @@ function setupSteps() {
   }
   const hs = document.getElementById("stHour");
   for (let hr = 0; hr < 24; hr++) { const o = document.createElement("option"); o.value = hr; o.textContent = String(hr).padStart(2, "0") + ":00"; hs.appendChild(o); }
-  hs.onchange = () => { state2.v = sched[+hs.value].v0; render(); };
-  document.getElementById("stStep").onclick = () => { state2.v = Math.min(TOTAL - 0.01, state2.v + 5); render(); };
-  document.getElementById("stNextHour").onclick = () => { const s = sched.find(x => x.v0 > state2.v); state2.v = s ? s.v0 : 0; render(); };
+  hs.onchange = () => { st.v = sched[+hs.value].v0; render(); };
+  document.getElementById("stStep").onclick = () => { st.v = Math.min(TOTAL - 0.01, st.v + 5); render(); };
+  document.getElementById("stNextHour").onclick = () => { const s = sched.find(x => x.v0 > st.v); st.v = s ? s.v0 : 0; render(); };
   const btn = document.getElementById("stPlay");
   let last = null;
   const loop = (t) => {
-    if (!state2.playing) return;
-    if (last !== null) state2.v += (t - last) / 1000 * (+document.getElementById("stSpeed").value);
+    if (!st.playing) return;
+    if (last !== null) st.v += (t - last) / 1000 * (+document.getElementById("stSpeed").value);
     last = t;
-    if (state2.v >= TOTAL) state2.v = 0;
+    if (st.v >= TOTAL) st.v = 0;
     render();
     requestAnimationFrame(loop);
   };
   btn.onclick = () => {
-    state2.playing = !state2.playing;
-    btn.textContent = state2.playing ? "❚❚ Пауза" : "▶ Играть";
+    st.playing = !st.playing;
+    btn.textContent = st.playing ? "❚❚ Пауза" : "▶ Играть";
     last = null;
-    if (state2.playing) requestAnimationFrame(loop);
+    if (st.playing) requestAnimationFrame(loop);
   };
   render();
 }
@@ -1266,6 +1435,7 @@ function setupResults() {
 
 (window.DEMO_DATA ? Promise.resolve(window.DEMO_DATA) : fetch("data.json").then(r => r.json())).then(data => {
   D = data;
+  streetsInit(D.city.size, D.city.water, D.city.bridges);
   setupResults(); setupReplay(); renderReplay(); setupSteps(); setupGA(); setupNN(); setupACO(); setupExplore(); setupRules();
 }).catch(err => { document.querySelector("main .wrap").insertAdjacentHTML("afterbegin", `<section><b>Не удалось загрузить data.json:</b> ${err}. Откройте страницу через веб-сервер (GitHub Pages или <code>python -m http.server</code>).</section>`); });
 </script>
