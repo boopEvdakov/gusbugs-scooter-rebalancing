@@ -177,8 +177,28 @@ class City:
         self.road_km = self._all_pairs_road_km()
 
     # ------------------------------------------------------------ true demand
+    # Events (hidden truth effects):
+    #   hotspot       {zone, start, amp, attract}            - a new place, permanent from `start`
+    #   construction  {zones, start, end}                     - fenced blocks: almost no demand, temporary
+    #   concert       {zone, start, end, amp, attract}        - evening crowd in one zone, temporary
+    #   road_closure  {cells, start, end}                     - vans must detour (no demand effect)
     def _active_events(self, day):
-        return tuple(i for i, e in enumerate(self.events) if day >= e["start"])
+        out = []
+        for i, e in enumerate(self.events):
+            t = e.get("type", "hotspot")
+            if day >= e["start"] and (t == "hotspot" or day <= e["end"]):
+                out.append(i)
+        return tuple(out)
+
+    def road_km_blocked(self, cells):
+        """All-pairs road distances with some road cells (e.g. a bridge) closed."""
+        saved = self.passable.copy()
+        for rc in cells:
+            self.passable[tuple(rc)] = False
+        try:
+            return self._all_pairs_road_km()
+        finally:
+            self.passable = saved
 
     def origin_rates(self, day, hour):
         """Expected ride requests per zone in this hour (hidden from the operator)."""
@@ -198,10 +218,16 @@ class City:
             if kind in KIND_MULT:
                 prof = prof * KIND_MULT[kind]
             lam = self.demand_scale * self.zone_factor * (self.feat @ prof)
+            lam = lam.copy()
             for i in act:
                 e = self.events[i]
-                lam[e["zone"]] += self.demand_scale * e["amp"] * (
-                    bump(hour, 13, 3) + bump(hour, 19, 2))
+                t = e.get("type", "hotspot")
+                if t == "hotspot":
+                    lam[e["zone"]] += self.demand_scale * e["amp"] * (bump(hour, 13, 3) + bump(hour, 19, 2))
+                elif t == "construction":
+                    lam[e["zones"]] *= 0.1
+                elif t == "concert":
+                    lam[e["zone"]] += self.demand_scale * e["amp"] * bump(hour, 22, 1.2)   # crowd leaves after the show
             self._rate_cache[key] = lam
         return self._rate_cache[key]
 
@@ -224,7 +250,14 @@ class City:
                 a[2] *= 0.3
             A = self.feat @ a + 1e-3
             for i in act:
-                A[self.events[i]["zone"]] += self.events[i]["attract"]
+                e = self.events[i]
+                t = e.get("type", "hotspot")
+                if t == "hotspot":
+                    A[e["zone"]] += e["attract"]
+                elif t == "construction":
+                    A[e["zones"]] *= 0.1
+                elif t == "concert" and s == 2:
+                    A[e["zone"]] += e["attract"]
             P = self.gravity * A[None, :]
             self._dest_cache[key] = P / P.sum(1, keepdims=True)
         return self._dest_cache[key]

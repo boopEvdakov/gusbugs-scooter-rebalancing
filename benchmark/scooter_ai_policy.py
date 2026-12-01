@@ -53,6 +53,9 @@ class Mirror:
 
 class SmartAgent:
     method = "GA+PMX"
+    event_aware = True
+    params = {}                     # hyper-parameter overrides (PSO), e.g. {"k_cov": 1.6, "pre_boost": 1.3}
+    policy_kwargs = {}              # constructor switches, e.g. {"explore": False}
 
     def reset(self, scenario):
         self.sc = scenario
@@ -62,18 +65,44 @@ class SmartAgent:
         self.depot = scenario["city"]["depot"]
         self.cap = scenario["vans"]["capacity"]
         self.m = Mirror(self.city, scenario["fleet"]["n_scooters"], scenario["days"])
-        self.pol = SmartPolicy(self.city, DemandModel(self.city))
+        self.pol = SmartPolicy(self.city, DemandModel(self.city), event_aware=self.event_aware, **self.policy_kwargs)
+        for k, v in self.params.items():
+            if k == "pre_boost" and self.pol.rules:
+                self.pol.rules.pre_boost = v
+            else:
+                setattr(self.pol, k, v)
         self.rng = np.random.default_rng(0)
+        self.base_D = self.D
+        self.problems, self.last_routes, self.explorers = {}, {}, {}
+
+    def _events(self, obs):
+        """Announced city events -> closed zones and today's road network for the agent."""
+        self.pol.closed[:] = False
+        if self.event_aware:
+            self.pol.closed[np.asarray(obs["closed_zones"], int)] = True
+            self.D = np.asarray(obs["road_km"])
+        else:
+            self.D = self.base_D
+        self.pol.D = self.D
+
+    def on_hour(self, obs):
+        m = obs["scooter_zone"][(self.m.role == 1) & obs["available"]]
+        self.explorers[(obs["day"], obs["hour"])] = np.bincount(m, minlength=self.city.Z)
 
     # ------------------------------------------------------------ routing helpers
-    def _solve(self, prob):
+    def _solve(self, prob, op="op"):
         if prob.n == 0:
             return []
+        if op not in self.problems or prob.n > self.problems[op].n:
+            self.problems[op] = prob                     # keep the biggest instance for the routing benchmark
         perm = np.arange(prob.n) if prob.n <= 2 else OPTIMIZERS[self.method](prob, self.rng)[0]
-        return prob.decode(perm)[0]
+        routes = prob.decode(perm)[0]
+        self.last_routes[op] = routes
+        return routes
 
     def deploy(self, obs, charged_ids, op):
         self.m.sync(obs)
+        self._events(obs)
         targets = np.asarray(self.pol.deploy(self.m, obs["day"], charged_ids))
         counts = np.bincount(targets, minlength=self.city.Z)
         tasks = []
@@ -84,7 +113,7 @@ class SmartAgent:
                 q -= self.cap
         prob = VanProblem(self.D, self.depot, tasks, self.cap, op["vans"], op["shift_min"], "depot")
         out = []
-        for route in self._solve(prob):
+        for route in self._solve(prob, op["name"]):
             stops = []
             for z, q in route[1:-1]:
                 stops.append({"zone": int(z), "reload": True} if z == self.depot and q == 0
@@ -94,6 +123,7 @@ class SmartAgent:
 
     def plan(self, obs, op):
         self.m.sync(obs)
+        self._events(obs)
         plan = self.pol.plan(self.m, obs["day"], op["hour"])
         if plan is None:
             return []
@@ -106,7 +136,7 @@ class SmartAgent:
         prob = VanProblem(self.D, self.depot, tasks, self.cap, op["vans"], op["shift_min"], "pd")
         queues = {int(z): [int(i) for i in ids] for z, ids in pick.items()}
         out = []
-        for route in self._solve(prob):
+        for route in self._solve(prob, op["name"]):
             stops = []
             for z, q in route[1:-1]:
                 z, q = int(z), int(q)
@@ -130,9 +160,19 @@ class SmartAgent:
         for t in trips:
             ride[t["scooter"]] += t["minutes"]
         m.fitness = 0.7 * m.fitness + 0.3 * ride
+        self.pol.temp_zones[:] = False                   # zones hit by temporary events today
+        for e in day_log.get("events", []):
+            if e.get("temporary") and e["type"] in ("construction", "concert"):
+                self.pol.temp_zones[e["zones"]] = True
         self.pol.end_of_day(m, d)
 
 
 class SmartAgentGreedyRoutes(SmartAgent):
     """Same agent, but vans routed by the greedy nearest-neighbour heuristic (ablation)."""
     method = "greedy"
+
+
+class SmartAgentNoEvents(SmartAgent):
+    """Same agent, but it ignores the city's event announcements (ablation): plans on the
+    usual road network, may send scooters into fenced zones and learns from disturbed days."""
+    event_aware = False

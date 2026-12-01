@@ -42,9 +42,30 @@ class World:
         R = self.rules
         self.near = [np.flatnonzero((self.euclid[z] > 0) & (self.euclid[z] <= R["walk_radius_km"]))
                      for z in range(self.Z)]
+        self.events = sc.get("events", [])
+        self.base_D = self.D
+        self._overrides = {}
+        self.closed = np.zeros(self.Z, bool)
+        self.active_events = []
+
+    def set_day(self, day):
+        """Apply the city's announced events for this day: road closures change the van road
+        network, construction sites close zones (no rides from them, no parking in them)."""
+        self.active_events = [e for e in self.events if e["start_day"] <= day <= e["end_day"]]
+        self.closed[:] = False
+        D = self.base_D
+        for i, e in enumerate(self.events):
+            if e in self.active_events and e["type"] == "road_closure":
+                if i not in self._overrides:
+                    self._overrides[i] = np.array(e["road_km"], float)
+                D = np.maximum(D, self._overrides[i])
+            if e in self.active_events and e["type"] == "construction":
+                self.closed[e["zones"]] = True
+        self.D = D
 
     def available(self):
-        return (~self.charging) & (~self.busy) & (self.battery >= self.rules["min_battery"])
+        return ((~self.charging) & (~self.busy) & (self.battery >= self.rules["min_battery"])
+                & ~self.closed[self.pos])
 
     def counts(self):
         return np.bincount(self.pos[self.available()], minlength=self.Z)
@@ -56,7 +77,7 @@ class World:
         V, R = self.vans, self.rules
         cap, speed = V["capacity"], V["speed_kmh"]
         pool = [int(i) for i in np.flatnonzero(self.charging)] if op["name"] == "deploy" else []
-        res = dict(km=0.0, violations=[], moved=0, vans_used=0, routes=[])
+        res = dict(km=0.0, violations=[], moved=0, vans_used=0, routes=[], shift_min=op["shift_min"])
         taken = set()
         for v, stops in enumerate(routes or []):
             if v >= op["vans"]:
@@ -113,7 +134,7 @@ class World:
                 if op["name"] == "deploy":
                     return False, "no picks during deploy", None
                 ids = [int(i) for i in st["pick"]]
-                for i in ids:
+                for i in ids:                          # picks ARE allowed in closed zones (rescue)
                     if not 0 <= i < self.N or self.pos[i] != z or self.charging[i] or i in touched or i in onboard:
                         return False, f"scooter {i} cannot be picked at zone {z}", None
                 if len(onboard) + len(ids) > cap:
@@ -124,6 +145,8 @@ class World:
                 events.append([z, len(ids)])
             if "drop" in st:
                 k = int(st["drop"])
+                if k > 0 and self.closed[z] and z != depot:
+                    return False, f"zone {z} is closed (construction): no parking", None
                 if k < 0 or k > len(onboard):
                     return False, f"drop {k} with only {len(onboard)} on board at zone {z}", None
                 for _ in range(k):
@@ -153,6 +176,9 @@ class World:
         trips, lost, outcome = [], [], []
         for _, minute, z, d, walk in requests:
             o = z
+            if self.closed[d]:                                     # cannot park in a closed zone
+                open_z = np.flatnonzero(~self.closed)
+                d = int(open_z[np.argmin(self.euclid[d, open_z])])
             if not stock[z]:
                 cand = [n for n in self.near[z] if stock[n]] if walk else []
                 if not cand:
@@ -180,7 +206,8 @@ def observation(world, sc, day, hour, last_trips):
                 scooter_zone=world.pos.copy(), battery=world.battery.copy(),
                 charging=world.charging.copy(), available=world.available(),
                 collected_from=world.collected_from.copy(), counts=world.counts(),
-                last_hour_trips=last_trips)
+                last_hour_trips=last_trips, road_km=world.D, closed_zones=np.flatnonzero(world.closed),
+                events=[{k: v for k, v in e.items() if k != "road_km"} for e in world.active_events])
 
 
 # ============================================================================ baselines
@@ -193,7 +220,7 @@ class NoRebalance:
 
     def deploy(self, obs, charged_ids, op):
         counts = np.bincount(obs["collected_from"][charged_ids], minlength=len(self.sc["city"]["zones"]))
-        return depot_routes(self.sc, counts, op)
+        return depot_routes(self.sc, counts, op, obs)
 
     def plan(self, obs, op):
         return []
@@ -212,13 +239,24 @@ class StaticMapLayout(NoRebalance):
         w = np.maximum(ideal - field, 0)
         counts = np.floor(len(charged_ids) * w / w.sum()).astype(int)
         counts[np.argsort(-w)[: len(charged_ids) - counts.sum()]] += 1
-        return depot_routes(self.sc, counts, op)
+        return depot_routes(self.sc, counts, op, obs)
 
 
-def depot_routes(sc, counts, op):
+def depot_routes(sc, counts, op, obs=None):
     """Helper: nearest-neighbour delivery routes from the depot that respect capacity and
-    shift (other teams may reuse it). counts[z] = scooters to drop in zone z."""
-    V, D, depot = sc["vans"], np.array(sc["city"]["road_km"]), sc["city"]["depot"]
+    shift (other teams may reuse it). counts[z] = scooters to drop in zone z.
+    With obs it uses today's road network and moves drops out of closed zones."""
+    V, depot = sc["vans"], sc["city"]["depot"]
+    D = np.asarray(obs["road_km"]) if obs is not None else np.array(sc["city"]["road_km"])
+    counts = np.array(counts, int).copy()
+    if obs is not None and len(obs["closed_zones"]):
+        closed = set(int(z) for z in obs["closed_zones"])
+        open_z = [z for z in range(len(counts)) if z not in closed]
+        for z in closed:
+            if counts[z]:
+                nz = min(open_z, key=lambda x: D[z, x])
+                counts[nz] += counts[z]
+                counts[z] = 0
     cap = V["capacity"]
     todo = {int(z): int(q) for z, q in enumerate(counts) if q > 0}
     stock = sum(todo.values())                      # charged scooters still at the depot
@@ -273,9 +311,13 @@ def evaluate(sc, policy, log_days=(), verbose=True):
     last_trips = []
     for day in range(sc["days"]):
         day_req = np.array(reqs[day], int).reshape(-1, 5)
-        dl = dict(day=day, trips=[], supply=[], left=[], lost=[], ops=[], hours=[])
+        world.set_day(day)
+        dl = dict(day=day, trips=[], supply=[], left=[], lost=[], ops=[], hours=[], depot=[],
+                  closed=np.flatnonzero(world.closed).tolist(),
+                  events=[{k: v for k, v in e.items() if k != "road_km"} for e in world.active_events])
         km = 0.0
         viol = 0
+        vans_used = 0
         for h in range(24):
             world.busy[:] = False
             pre = world.counts()
@@ -293,9 +335,13 @@ def evaluate(sc, policy, log_days=(), verbose=True):
                 r = world.run_op(op, routes)
                 km += r["km"]
                 viol += len(r["violations"])
+                vans_used += r["vans_used"]
                 hour_ops.append(dict(op=op["name"], km=round(r["km"], 2), routes=r["routes"],
                                      violations=r["violations"]))
             supply = world.counts()
+            if hasattr(policy, "on_hour"):
+                policy.on_hour(observation(world, sc, day, h, last_trips))
+            dl["depot"].append(int(world.charging.sum()))
             rows = day_req[day_req[:, 0] == h]
             rows = rows[np.argsort(rows[:, 1], kind="stable")]
             trips, lost, left, outcome = world.serve_hour(rows)
@@ -319,9 +365,15 @@ def evaluate(sc, policy, log_days=(), verbose=True):
         policy.end_of_day(dl)
         n_req, n_lost = len(day_req), len(dl["lost"])
         ride_min = sum(t["minutes"] for t in dl["trips"])
+        E = sc.get("economics", dict(unlock=50, per_minute=8, van_per_km=35, van_per_shift=1500))
+        revenue = (n_req - n_lost) * E["unlock"] + ride_min * E["per_minute"]
+        van_cost = km * E["van_per_km"] + vans_used * E["van_per_shift"]
         per_day.append(dict(day=day, requests=n_req, served=n_req - n_lost, lost=n_lost,
                             served_rate=(n_req - n_lost) / max(1, n_req), van_km=round(km, 1),
-                            violations=viol, ride_min_per_scooter=ride_min / world.N))
+                            violations=viol, ride_min_per_scooter=ride_min / world.N,
+                            revenue=round(revenue), van_cost=round(van_cost), profit=round(revenue - van_cost),
+                            vans_used=vans_used, events=[e["name"] for e in world.active_events],
+                            lost_hz=[[h, z] for h, _, z in dl["lost"]]))
         if day in log_days:
             log[day] = dl
         if verbose:
@@ -338,8 +390,10 @@ def summarize(sc, per_day, seconds):
     km = sum(d["van_km"] for d in per_day) / days
     viol = sum(d["violations"] for d in per_day)
     rate = served / max(1, req)
-    return dict(scenario=sc["name"], days=days, requests=req, served=served, served_rate=round(rate, 4),
+    return dict(scenario=sc["name"], seed=sc.get("seed"), days=days, requests=req, served=served, served_rate=round(rate, 4),
                 van_km_per_day=round(km, 1), violations=viol,
+                revenue_per_day=round(sum(d["revenue"] for d in per_day) / days),
+                profit_per_day=round(sum(d["profit"] for d in per_day) / days),
                 ride_min_per_scooter_day=round(sum(d["ride_min_per_scooter"] for d in per_day) / days, 1),
                 score=round(100 * rate - 0.02 * km - 2.0 * viol / days, 2), seconds=round(seconds, 1))
 

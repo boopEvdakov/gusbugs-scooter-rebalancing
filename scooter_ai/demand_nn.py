@@ -97,9 +97,15 @@ class DemandModel:
         return np.vstack(rows)
 
     # -------------------------------------------------------------- data flow
-    def add_day(self, day, obs, supply, decay=0.75):
+    def add_day(self, day, obs, supply, decay=0.75, freeze=None):
         """obs, supply: (24, Z) for one finished day. Rows use lag features computed
-        from previous days only (no leakage), then the lag memory is updated."""
+        from previous days only (no leakage), then the lag memory is updated.
+        freeze: zones hit by a TEMPORARY event today - no rows, memory kept as before
+        the event, so the forecast snaps back when the event is over."""
+        if freeze is not None and len(freeze):
+            supply = supply.copy()
+            supply[:, freeze] = 0
+            keep_rate, keep_w = self.rec_rate[freeze].copy(), self.rec_w[freeze].copy()
         Xs, ys = [], []
         for h in range(24):
             z = np.flatnonzero(supply[h] > 0)
@@ -113,6 +119,8 @@ class DemandModel:
         w_new = self.rec_w * decay
         self.rec_rate = np.where(has, (self.rec_rate * w_new + obs.T) / (w_new + 1), self.rec_rate)
         self.rec_w = np.where(has, w_new + 1, w_new)
+        if freeze is not None and len(freeze):
+            self.rec_rate[freeze], self.rec_w[freeze] = keep_rate, keep_w
 
     def train(self, epochs=40, lr=0.003):
         X = np.vstack([d[1] for d in self.data])

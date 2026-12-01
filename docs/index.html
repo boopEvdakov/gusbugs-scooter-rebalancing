@@ -18,7 +18,7 @@
   header .wrap, main .wrap { max-width: 1180px; margin: 0 auto; }
   header h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: -0.01em; }
   header p { margin: 0; color: #c9d3e0; max-width: 820px; }
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 24px; }
   .kpi { background: rgba(255,255,255,0.07); border-radius: 10px; padding: 14px 16px; }
   .kpi b { display: block; font-size: 28px; line-height: 1.1; }
   .kpi span { color: #c9d3e0; font-size: 13px; }
@@ -223,7 +223,8 @@
 
 <section id="steps">
   <h2>1б. Пошагово: люди, самокаты и фургоны</h2>
-  <p class="lead">Одни и те же люди в один и тот же день (среда, 16 декабря, сценарий <i>medium</i> бенчмарка) — слева без
+  <p class="lead" id="stLead">Одни и те же люди в один и тот же день (вторник, 15 декабря, сценарий <i>medium</i> бенчмарка: <b>⛔ центральный мост на ремонте</b>,
+     <b>🚧 стройка у ТЦ</b> — фургоны едут в объезд, в огороженные кварталы самокаты не ставят) — слева без
      перебалансировки, справа наш агент. Каждый значок — реальный запрос из бенчмарка: человек 🙋 открывает приложение;
      если самоката в его квартале нет, он 🚶 идёт в соседний; 🛴 едет <b>по улицам</b> (серые полосы между кварталами,
      реку — только по мостам) до места назначения и оставляет там самокат;
@@ -333,7 +334,8 @@
 
 <section id="results">
   <h2>7. Итоги эксперимента (дни 8–28)</h2>
-  <p class="lead">Одинаковый случайный спрос для всех стратегий. Полный код и отчёт — в
+  <p class="lead">Сценарий <i>hard</i> бенчмарка: праздники, новые точки, ремонт мостов, стройка, концерт. Среднее ± разброс по 3 реализациям спроса,
+     одинаковым для всех стратегий; прибыль — по условным тарифам (50 ₽ старт + 8 ₽/мин, фургон 35 ₽/км + 1500 ₽ за смену). Полный код и отчёт — в
      <a href="https://github.com/boopEvdakov/scooter-rebalancing-ai">репозитории</a>.</p>
   <div style="overflow-x:auto"><table id="resTable"></table></div>
 </section>
@@ -405,12 +407,29 @@ function drawDepot(g, label) {
 // (water on both sides), so the river is crossed only next to a bridge block and the
 // banks are embankment roads. Shortest paths by BFS, preferring to keep going straight.
 let SN = 12, WATER = new Set(), BRIDGE = new Set();
-const bfsCache = new Map(), streetCache = new Map();
+let bfsCache = new Map(), streetCache = new Map(), BASE_WATER = new Set();
+const STREET_CTX = new Map();
 function streetsInit(size, water, bridges) {
   SN = size;
-  WATER = new Set(water.map(([r, c]) => r * 100 + c));
+  BASE_WATER = new Set(water.map(([r, c]) => r * 100 + c));
   BRIDGE = new Set(bridges.map(([r, c]) => r * 100 + c));
+  useStreets([]);
 }
+// switch the street network: closed road cells (e.g. a bridge under repair) act like water
+function useStreets(closedCells) {
+  const key = closedCells.map(([r, c]) => r * 100 + c).sort().join(",");
+  if (!STREET_CTX.has(key)) {
+    const w = new Set(BASE_WATER);
+    closedCells.forEach(([r, c]) => w.add(r * 100 + c));
+    STREET_CTX.set(key, { water: w, bfs: new Map(), street: new Map() });
+  }
+  const C = STREET_CTX.get(key);
+  WATER = C.water; bfsCache = C.bfs; streetCache = C.street;
+}
+const dayEvents = (day) => (D.events || []).filter(e => e.start_day <= day && day <= e.end_day);
+const closedCellsOn = (day) => dayEvents(day).filter(e => e.type === "road_closure").flatMap(e => e.cells);
+const evRange = (e) => `${fmtDate(D.calendar[e.start_day].date)}${e.end_day !== e.start_day ? "–" + fmtDate(D.calendar[Math.min(e.end_day, D.days - 1)].date) : ""}`;
+const EV_ICON = { road_closure: "⛔", construction: "🚧", concert: "🎵" };
 const isW = (r, c) => WATER.has(r * 100 + c);
 function edgeOK(r1, c1, r2, c2) {
   if (r1 === r2) { const c = Math.min(c1, c2); return !(isW(r1 - 1, c) && isW(r1, c)); }
@@ -655,7 +674,8 @@ function setupReplay() {
   D.calendar.forEach((c, d) => {
     const o = document.createElement("option");
     o.value = d;
-    o.textContent = `${DOW_RU[c.dow]}, ${fmtDate(c.date)}${c.kind !== "normal" ? " — " + kindRu(c.kind) : ""}${d === D.city.hotspotDay ? " — новые точки" : ""}`;
+    const evs = dayEvents(d).map(e => EV_ICON[e.type]).join("");
+    o.textContent = `${DOW_RU[c.dow]}, ${fmtDate(c.date)}${c.kind !== "normal" ? " — " + kindRu(c.kind) : ""}${d === D.city.hotspotDay ? " — новые точки" : ""}${evs ? " " + evs : ""}`;
     sel.appendChild(o);
   });
   sel.onchange = () => { state.day = +sel.value; renderReplay(); };
@@ -697,8 +717,31 @@ function setupReplay() {
   drawDayChart();
 }
 
+function drawEventsOnMap(m, day) {
+  const g = m.top, evs = dayEvents(day);
+  if (!m.svg.querySelector(`#haz-${m.svg.id}`)) {
+    m.svg.querySelector("defs").insertAdjacentHTML("beforeend",
+      `<pattern id="haz-${m.svg.id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="8" fill="#ffd43b"/><rect x="4" width="4" height="8" fill="#1a1a1a"/></pattern>`);
+  }
+  for (const e of evs) {
+    if (e.type === "construction") for (const z of e.zones) {
+      const [r, c] = D.city.cells[z];
+      el("rect", { x: c * S + 2, y: r * S + 2, width: S - 4, height: S - 4, fill: `url(#haz-${m.svg.id})`, opacity: 0.6, stroke: "#1a1a1a", "stroke-width": 1.5 }, g);
+      const t = el("text", { x: c * S + S / 2, y: r * S + S / 2 + 6, "text-anchor": "middle", "font-size": 17 }, g); t.textContent = "🚧";
+    }
+    if (e.type === "road_closure") for (const [r, c] of e.cells) {
+      el("rect", { x: c * S + 1, y: r * S + 1, width: S - 2, height: S - 2, fill: "rgba(224,49,49,0.85)", stroke: "#fff", "stroke-width": 2 }, g);
+      el("rect", { x: c * S + 5, y: r * S + S / 2 - 3, width: S - 10, height: 6, fill: "#fff" }, g);
+      const t = el("text", { x: c * S + S / 2, y: r * S + 13, "text-anchor": "middle", "font-size": 11 }, g); t.textContent = "⛔";
+    }
+    if (e.type === "concert") for (const z of e.zones) {
+      const t = el("text", { x: cx(z), y: cy(z) + 7, "text-anchor": "middle", "font-size": 20 }, g); t.textContent = "🎵";
+    }
+  }
+}
 function renderMap(key) {
   const m = maps[key], H = D[key].hours[state.day * 24 + state.hour];
+  useStreets(closedCellsOn(state.day));
   DC = DC || districtCenters();
   m.cells.forEach((rect, z) => rect.setAttribute("fill", tseq(H.s[z], 12)));
   m.labels.innerHTML = ""; m.layer.innerHTML = ""; m.top.innerHTML = "";
@@ -744,9 +787,8 @@ function renderMap(key) {
   const ops = D[key].ops.filter(o => o.d === state.day && o.h === state.hour);
   const oi = Math.min(state.opSel[key] ?? ops.length - 1, ops.length - 1);
   let routes = ops.length ? ops[oi].routes : [];
-  if (ops.length && ops[oi].op === "deploy")                // deployment stops DELIVER scooters
-    routes = routes.map(rt => ({ ...rt, stops: rt.stops.map(([z, q]) => [z, -q]) }));
   if (state.focus[key] !== null && state.focus[key] >= routes.length) state.focus[key] = 0;
+  drawEventsOnMap(m, state.day);
   if (state.layers.vans) drawRoutes(m.top, routes, key);
   const boxId = key === "none" ? "chipsNone" : "chipsSmart";
   renderChips(boxId, state.layers.vans ? routes : [], key, renderReplay);
@@ -814,6 +856,7 @@ function renderReplay() {
     `<h3>${DOW_RU[cal.dow]}, ${fmtDate(cal.date)} · ${String(state.hour).padStart(2, "0")}:00 — ${title}</h3>` +
     (cal.kind !== "normal" ? `<span class="chip hol">${kindRu(cal.kind)}</span>` : "") +
     (state.day === D.city.hotspotDay ? `<span class="chip warn">сегодня открылись 3 новые точки притяжения (пунктир)</span>` : "") +
+    dayEvents(state.day).map(e => `<span class="chip warn">${EV_ICON[e.type]} ${e.name} · ${evRange(e)}</span>`).join("") +
     `<p>${text}</p>`;
   const toasts = [];
   for (const [d, h, r] of D.rules) if (d === state.day && h === state.hour) toasts.push(`<div class="toast rule">Правило: ${ruleRu(r)}</div>`);
@@ -891,6 +934,8 @@ function setupSteps() {
     v += (ops ? VANS : 0) + 60;
   }
   const TOTAL = v;
+  useStreets(SD.closed_cells || []);                         // today's street network (closed bridge)
+  const fenced = new Set(SD.closed_zones || []);
   const route = (a, b, lane) => {                            // street path with a small lane offset
     const pts = streetPath(a, b).map(([x, y]) => [x + lane, y + lane]);
     return { pts, cum: polyLen(pts) };
@@ -982,7 +1027,18 @@ function setupSteps() {
     SD.city.cells.forEach(([r, c], z) => {                    // grass blocks with a building
       g.fillStyle = RUG.grass2; roundRect(g, c * S + 6, r * S + 6, S - 12, S - 12, 7); g.fill();
       if (z !== SD.city.depot) building(g, SD.city.type[z], z, c * S + S - 5, r * S + S - 5);
+      if (fenced.has(z)) {                                     // construction fence
+        g.save(); roundRect(g, c * S + 6, r * S + 6, S - 12, S - 12, 7); g.clip();
+        for (let k = -S; k < S; k += 8) { g.fillStyle = "rgba(255,212,59,0.85)"; g.beginPath(); g.moveTo(c * S + k, r * S + S); g.lineTo(c * S + k + 4, r * S + S); g.lineTo(c * S + k + 4 + S, r * S); g.lineTo(c * S + k + S, r * S); g.fill(); }
+        g.restore();
+        g.font = `16px ${EMO}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("🚧", c * S + S / 2, r * S + S / 2);
+      }
     });
+    for (const [r, c] of (SD.closed_cells || [])) {            // closed bridge: barrier
+      g.fillStyle = "rgba(224,49,49,0.9)"; g.fillRect(c * S + 2, r * S - 6, S - 4, 12); g.fillRect(c * S + 2, (r + 1) * S - 6, S - 4, 12);
+      g.fillStyle = "#fff"; for (let k = 0; k < 4; k++) { g.fillRect(c * S + 5 + k * 9, r * S - 3, 5, 6); g.fillRect(c * S + 5 + k * 9, (r + 1) * S - 3, 5, 6); }
+      g.font = `14px ${EMO}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("⛔", c * S + S / 2, r * S + S / 2);
+    }
     g.strokeStyle = RUG.frame; g.lineWidth = 8; roundRect(g, 4, 4, 472, 472, 14); g.stroke();
     bg[p] = off;
   }
@@ -1189,6 +1245,7 @@ function setupGA() {
   base.cells.forEach((r, z) => { r.setAttribute("rx", 10); r.setAttribute("stroke", "#f1dccd"); r.setAttribute("stroke-width", 1.5); });
   const render = () => {
     const f = G.frames[+sl.value];
+    useStreets([]);
     base.top.innerHTML = "";
     base.cells.forEach((r, z) => r.setAttribute("fill", want[z] > 0 ? "#ffe3d8" : want[z] < 0 ? "#dcefff" : "#fffdf7"));
     if (state.focus.ga !== null && state.focus.ga >= f.routes.length) state.focus.ga = 0;
@@ -1502,6 +1559,7 @@ const POL_RU = {
   "static map layout": "Статичная расстановка по карте", "smart, no exploration": "Агент без разведки",
   "smart, constant eps=5%": "Агент, разведка 5% постоянно", "smart v2 (no adaptive ACO / idle explore / rules)": "Агент v2 (без новых идей)",
   "smart, no holiday rules": "Агент без праздничных правил", "smart (NN+ACO+UCB)": "Наш агент (всё вместе)",
+  "smart, greedy van routes": "Агент, жадные маршруты", "smart, ignores city events": "Агент без учёта событий города",
 };
 function setupResults() {
   const S = D.summary;
@@ -1513,12 +1571,16 @@ function setupResults() {
     [`+${Math.round(avg(smart, "served") - avg(none, "served"))}`, "поездок в день с тем же парком"],
     [`${avg(none, "util_min").toFixed(0)} → ${avg(smart, "util_min").toFixed(0)} мин`, "езды на самокат в день"],
     [`+${Math.round(avg(smart, "van_km") - avg(none, "van_km"))} км`, "фургонов в день — цена"],
+    [`+${Math.round((avg(smart, "profit") - avg(none, "profit")) / 1000)} тыс. ₽`, "прибыли в день (условные тарифы)"],
   ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
   if (!S) return;
 
   document.getElementById("resTable").innerHTML =
-    `<tr><th>Стратегия</th><th>Обслужено, %</th><th>Поездок/день</th><th>Потеряно/день</th><th>Фургоны, км/день</th><th>Мин. езды на самокат</th><th>Новые точки, %</th><th>Праздники 29.12–3.01, %</th><th>Праздники, км/день</th></tr>` +
-    S.policies.map(p => `<tr class="${p.policy === "smart (NN+ACO+UCB)" ? "best" : ""}"><td>${POL_RU[p.policy] || p.policy}</td><td>${(100 * p.served_rate).toFixed(1)}</td><td>${p.served_per_day.toFixed(0)}</td><td>${p.lost_per_day.toFixed(0)}</td><td>${p.van_km_per_day.toFixed(0)}</td><td>${p.ride_min_per_scooter.toFixed(1)}</td><td>${(100 * p.hotspot_served_rate).toFixed(1)}</td><td>${p.holiday_served_rate !== undefined ? (100 * p.holiday_served_rate).toFixed(1) : "—"}</td><td>${p.holiday_van_km !== undefined ? p.holiday_van_km.toFixed(0) : "—"}</td></tr>`).join("");
+    `<tr><th>Стратегия</th><th>Обслужено, %</th><th>Поездок/день</th><th>Фургоны, км/день</th><th>Прибыль/день, тыс. ₽</th><th>Новые точки, %</th><th>Во время событий, %</th><th>Праздники, %</th><th>Нарушения</th></tr>` +
+    S.policies.map(p => {
+      const pm = (k, f = 100, d = 1) => p[k] === undefined ? "—" : `${(f * p[k]).toFixed(d)}${p[k + "_std"] !== undefined ? ` <span class="small">± ${(f * p[k + "_std"]).toFixed(d)}</span>` : ""}`;
+      return `<tr class="${p.policy === "smart (NN+ACO+UCB)" ? "best" : ""}"><td>${POL_RU[p.policy] || p.policy}</td><td>${pm("served_rate")}</td><td>${p.served_per_day.toFixed(0)}</td><td>${p.van_km_per_day.toFixed(0)}</td><td>${pm("profit_per_day", 0.001, 0)}</td><td>${pm("hotspot_served_rate")}</td><td>${pm("events_served_rate")}</td><td>${pm("holiday_served_rate")}</td><td>${p.violations !== undefined ? p.violations.toFixed(1) : "—"}</td></tr>`;
+    }).join("");
 }
 
 (window.DEMO_DATA ? Promise.resolve(window.DEMO_DATA) : fetch("data.json").then(r => r.json())).then(data => {

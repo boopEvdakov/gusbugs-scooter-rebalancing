@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "scooter_ai"))
 from city import City                                   # noqa: E402
 
-SCEN, DAY = "medium", 9
+SCEN, DAY = "medium", 8
 POLICIES = {"none": "NoRebalance", "smart": "SmartAgent"}
 
 
@@ -39,7 +39,11 @@ def main():
                 city=dict(cells=[[z["r"], z["c"]] for z in sc["city"]["zones"]], water=sc["city"]["water"],
                           bridges=sc["city"]["bridges"], depot=sc["city"]["depot"],
                           type=[int(max(range(6), key=lambda k: z["poi"][k])) for z in sc["city"]["zones"]]),
-                fleet=sc["fleet"]["n_scooters"], policies={})
+                fleet=sc["fleet"]["n_scooters"], policies={},
+                events=[{k: v for k, v in e.items() if k != "road_km"} for e in sc["events"]
+                        if e["start_day"] <= DAY <= e["end_day"]])
+    data["closed_cells"] = [c for e in data["events"] if e["type"] == "road_closure" for c in e["cells"]]
+    data["closed_zones"] = [z for e in data["events"] if e["type"] == "construction" for z in e["zones"]]
     for key, name in POLICIES.items():
         log = json.load(open(os.path.join(HERE, "results", f"log_{SCEN}_day{DAY}_{name}.json")))
         hours = []

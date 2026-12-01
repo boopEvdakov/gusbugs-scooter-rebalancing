@@ -99,14 +99,15 @@ class HolidayRules:
         self.leisure = (share[:, TYPES.index("mall")] + share[:, TYPES.index("nightlife")]) > 0.3
         self.nightlife = share[:, TYPES.index("nightlife")] > 0.3
         self.log = []                                   # (day, hour, rule) - fired rules
+        self.pre_boost = 1.6
 
     def apply(self, day, hour, need, budget):
         kind = day_kind(day, hour)
         fired = []
         need = need.copy()
         if kind == "pre":
-            need[self.leisure] *= 1.6
-            fired.append("pre-holiday: x1.6 scooters at malls & entertainment")
+            need[self.leisure] *= self.pre_boost
+            fired.append(f"pre-holiday: x{self.pre_boost:.1f} scooters at malls & entertainment")
         if is_new_year_eve(day, hour) and hour >= 17:
             need[self.nightlife] *= 2.0
             fired.append("New Year's Eve: x2 at nightlife")
@@ -238,7 +239,7 @@ class SmartPolicy(Policy):
     def __init__(self, city, model, explore=True, eps_start=0.30, eps_min=0.04,
                  cooling=0.80, warm_days=7, reheat=1.6, k_cov=1.4, ucb_c=1.0,
                  sigma_km=1.5, budget=None, name=None, seed=0, aco_w=0.3, holiday_rules=True,
-                 idle_explore=True):
+                 idle_explore=True, event_aware=True):
         self.city, self.model = city, model
         self.explore = explore
         self.eps_start, self.eps_min, self.cooling = eps_start, eps_min, cooling
@@ -251,6 +252,12 @@ class SmartPolicy(Policy):
         self.rng = np.random.default_rng(seed)
         self.name = name or ("smart (NN+ACO+UCB)" if explore else "smart, no exploration")
         self.aco_w = aco_w
+        # city events (announced by the city): closed zones today, today's road network,
+        # zones hit by a temporary event (not learned from, so the system returns afterwards)
+        self.event_aware = event_aware
+        self.closed = np.zeros(city.Z, bool)
+        self.temp_zones = np.zeros(city.Z, bool)
+        self.D = city.road_km
         self.rules = HolidayRules(city) if holiday_rules else None
         self.idle_explore = idle_explore
         self.monitor = ShortageMonitor(city)
@@ -276,6 +283,8 @@ class SmartPolicy(Policy):
             dep = (1 - self.aco_w) * dep + self.aco_w * aco
         arr = dep @ self.flow.dest_distribution(slot, weekend)          # ACO: where to
         need = self.k_cov * np.maximum(dep - 0.5 * arr, 0.25 * dep)
+        if self.event_aware:
+            need[self.closed] = 0.0                  # construction: nobody may park there
         if need.sum() > n_avail:
             need *= n_avail / need.sum()
         return need
@@ -283,6 +292,8 @@ class SmartPolicy(Policy):
     # ---------------------------------------------------------------- explorers
     def _explore_zones(self, slot, n):
         s = (sum(self.ucb.scores(k) for k in range(4)) / 4) if slot is None else self.ucb.scores(slot)
+        if self.event_aware:
+            s = np.where(self.closed, -np.inf, s)
         return np.argsort(s)[::-1][:n]
 
     def deploy(self, sim, day, ids):
@@ -316,7 +327,7 @@ class SmartPolicy(Policy):
                   (the less a scooter is ridden - low usage fitness - the earlier it goes)
         drop[z] = scooters wanted in deficit zone z, weighted to stay NEAR the surplus
                   (ES-style small Gaussian step: w ~ exp(-d^2 / 2 sigma^2))."""
-        Z, D = self.city.Z, self.city.road_km
+        Z, D = self.city.Z, (self.D if self.event_aware else self.city.road_km)
         if hour == 21 and effective_dow(day, 23) not in (4, 5) and not is_new_year_eve(day, 21):
             return None                                   # night moves only on Fri/Sat (and NYE)
         hours = SLOT_HOURS[slot_of(hour)] if hour != 21 else [22, 23, 0, 1]
@@ -364,18 +375,27 @@ class SmartPolicy(Policy):
     # ---------------------------------------------------------------- learning
     def end_of_day(self, sim, day):
         s, o, d = sim.slot_of_trips(day)
-        self.flow.update(day, s, o, d, sim.trips[day][:, 0], supply=sim.supply[day])
+        obs_d, sup_d = sim.obs[day], sim.supply[day]
+        temp = np.flatnonzero(self.temp_zones) if self.event_aware else np.array([], int)
+        hours = sim.trips[day][:, 0]
+        if len(temp):                                     # do not learn from a temporary disturbance
+            keep = ~(np.isin(o, temp) | np.isin(d, temp))
+            s, o, d, hours = s[keep], o[keep], d[keep], hours[keep]
+            obs_d, sup_d = obs_d.copy(), sup_d.copy()
+            obs_d[:, temp] = 0
+            sup_d[:, temp] = 0
+        self.flow.update(day, s, o, d, hours, supply=sup_d)
         self.monitor.check(sim, day, self.model)
-        self.ucb.update(sim.obs[day], sim.supply[day])
+        self.ucb.update(obs_d, sup_d)
         surprise = None
         if self.model.trained:                            # per-zone surprise BEFORE retrain
             P = self.model.predict(day, list(range(24)))  # (Z, 24)
-            has = (sim.supply[day] > 0).T
-            o = (sim.obs[day].T * has).sum(1)
+            has = (sup_d > 0).T
+            oo = (obs_d.T * has).sum(1)
             pz = (P * has).sum(1)
-            surprise = float(np.max((o - pz) / np.sqrt(pz + 1.0)))
+            surprise = float(np.max((oo - pz) / np.sqrt(pz + 1.0)))
             self.surprise_hist.append((day, surprise))
-        self.model.add_day(day, sim.obs[day], sim.supply[day])
+        self.model.add_day(day, sim.obs[day], sim.supply[day], freeze=temp)
         err = self.model.last_day_error()                 # error on today BEFORE retrain
         self.model.train(epochs=60 if not self.model.trained else 12)
         if err is not None:

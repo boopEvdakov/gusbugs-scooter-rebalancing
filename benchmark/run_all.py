@@ -15,7 +15,7 @@ import bench                                                    # noqa: E402
 POLICIES = ["NoRebalance", "StaticMapLayout", "scooter_ai_policy:SmartAgentGreedyRoutes",
             "scooter_ai_policy:SmartAgent"]
 SCENARIOS = ["easy", "medium", "hard"]
-LOG = ("medium", 9)
+LOG = ("medium", 8)
 
 
 def job(args):
