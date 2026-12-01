@@ -1,0 +1,106 @@
+simulation done in 110s
+routing benchmark ...
+[
+ {
+  "policy": "no rebalancing",
+  "served_rate": 0.5620421340176317,
+  "served_per_day": 1293.2857142857142,
+  "lost_per_day": 1007.7619047619048,
+  "van_km_per_day": 222.82857142857145,
+  "km_per_100_rides": 17.229647630619688,
+  "ride_min_per_scooter": 43.584145140886406,
+  "hotspot_served_rate": 0.47264150943396227,
+  "sim_seconds": 67.3704514503479
+ },
+ {
+  "policy": "naive history (censored)",
+  "served_rate": 0.40114233682380696,
+  "served_per_day": 923.047619047619,
+  "lost_per_day": 1378.0,
+  "van_km_per_day": 117.53333333333333,
+  "km_per_100_rides": 12.73318200577796,
+  "ride_min_per_scooter": 30.86807778308545,
+  "hotspot_served_rate": 0.28773584905660377,
+  "sim_seconds": 40.18289399147034
+ },
+ {
+  "policy": "static map layout",
+  "served_rate": 0.5732378626712471,
+  "served_per_day": 1319.047619047619,
+  "lost_per_day": 982.0,
+  "van_km_per_day": 108.9285714285714,
+  "km_per_100_rides": 8.258122743682309,
+  "ride_min_per_scooter": 44.648761367029884,
+  "hotspot_served_rate": 0.47735849056603774,
+  "sim_seconds": 39.2475802898407
+ },
+ {
+  "policy": "smart, no exploration",
+  "served_rate": 0.7679524854103721,
+  "served_per_day": 1767.095238095238,
+  "lost_per_day": 533.952380952381,
+  "van_km_per_day": 374.847619047619,
+  "km_per_100_rides": 21.212643833032416,
+  "ride_min_per_scooter": 60.26014185521521,
+  "hotspot_served_rate": 0.7320754716981132,
+  "sim_seconds": 108.8912501335144
+ },
+ {
+  "policy": "smart, constant eps=5%",
+  "served_rate": 0.7678283183643061,
+  "served_per_day": 1766.8095238095239,
+  "lost_per_day": 534.2380952380952,
+  "van_km_per_day": 375.1,
+  "km_per_100_rides": 21.230358731099912,
+  "ride_min_per_scooter": 60.29487873162436,
+  "hotspot_served_rate": 0.720754716981132,
+  "sim_seconds": 108.52139806747437
+ },
+ {
+  "policy": "smart (NN+ACO+UCB)",
+  "served_rate": 0.7709945780389884,
+  "served_per_day": 1774.095238095238,
+  "lost_per_day": 526.952380952381,
+  "van_km_per_day": 376.3714285714285,
+  "km_per_100_rides": 21.214837878462525,
+  "ride_min_per_scooter": 60.238162557439324,
+  "hotspot_served_rate": 0.7471698113207547,
+  "sim_seconds": 108.88693618774414
+ }
+]
+{
+ "mlp_corr": 0.7789918742612375,
+ "mlp_r2": 0.5992948153701534,
+ "perceptron_corr": 0.6308862580352875,
+ "perceptron_r2": 0.388041755373272,
+ "mlp_saturday_corr": 0.7831847000255484,
+ "mlp_saturday_r2": 0.6115712873799071,
+ "mlp_trained_without_exploration_r2": 0.639540086130089,
+ "mlp_trained_without_exploration_corr": 0.8006970796881363
+}
+{'op': 'morning', 'method': 'greedy', 'n_tasks': 84, 'fitness': 331.3, 'km': 56.29999999999999, 'unserved': 55.0, 'seconds': 0.0015375614166259766}
+{'op': 'morning', 'method': 'GA+PMX', 'n_tasks': 84, 'fitness': 301.26666666666665, 'km': 52.93333333333333, 'unserved': 49.666666666666664, 'seconds': 0.5401406288146973}
+{'op': 'morning', 'method': 'Ant System', 'n_tasks': 84, 'fitness': 301.76666666666665, 'km': 53.43333333333334, 'unserved': 49.666666666666664, 'seconds': 1.1994082927703857}
+{'op': 'morning', 'method': 'Sim. Annealing', 'n_tasks': 84, 'fitness': 324.26666666666665, 'km': 54.26666666666666, 'unserved': 54.0, 'seconds': 0.5333836873372396}
+{'op': 'morning', 'method': 'Tabu', 'n_tasks': 84, 'fitness': 294.1333333333333, 'km': 55.79999999999999, 'unserved': 47.666666666666664, 'seconds': 0.5630956490834554}
+{'op': 'day', 'method': 'greedy', 'n_tasks': 47, 'fitness': 241.69999999999996, 'km': 31.7, 'unserved': 42.0, 'seconds': 0.0003337860107421875}
+{'op': 'day', 'method': 'GA+PMX', 'n_tasks': 47, 'fitness': 180.4333333333333, 'km': 33.76666666666666, 'unserved': 29.333333333333332, 'seconds': 0.33561865488688153}
+{'op': 'day', 'method': 'Ant System', 'n_tasks': 47, 'fitness': 173.23333333333332, 'km': 29.900000000000002, 'unserved': 28.666666666666668, 'seconds': 0.6512698332468668}
+{'op': 'day', 'method': 'Sim. Annealing', 'n_tasks': 47, 'fitness': 180.6, 'km': 35.6, 'unserved': 29.0, 'seconds': 0.316969633102417}
+{'op': 'day', 'method': 'Tabu', 'n_tasks': 47, 'fitness': 168.26666666666668, 'km': 31.599999999999998, 'unserved': 27.333333333333332, 'seconds': 0.32035032908121747}
+{'op': 'collect', 'method': 'greedy', 'n_tasks': 116, 'fitness': 237.1, 'km': 147.1, 'unserved': 18.0, 'seconds': 0.001211245854695638}
+{'op': 'collect', 'method': 'GA+PMX', 'n_tasks': 116, 'fitness': 182.23333333333335, 'km': 155.56666666666666, 'unserved': 5.333333333333333, 'seconds': 0.8358065287272135}
+{'op': 'collect', 'method': 'Ant System', 'n_tasks': 116, 'fitness': 176.03333333333333, 'km': 156.03333333333333, 'unserved': 4.0, 'seconds': 1.934746265411377}
+{'op': 'collect', 'method': 'Sim. Annealing', 'n_tasks': 116, 'fitness': 224.86666666666665, 'km': 156.5333333333333, 'unserved': 13.666666666666666, 'seconds': 1.1107814311981201}
+{'op': 'collect', 'method': 'Tabu', 'n_tasks': 116, 'fitness': 210.5666666666667, 'km': 160.56666666666666, 'unserved': 10.0, 'seconds': 1.1045687993367512}
+{'op': 'deploy', 'method': 'greedy', 'n_tasks': 82, 'fitness': 132.3, 'km': 132.3, 'unserved': 0.0, 'seconds': 0.0006655057271321615}
+{'op': 'deploy', 'method': 'GA+PMX', 'n_tasks': 82, 'fitness': 125.0, 'km': 125.0, 'unserved': 0.0, 'seconds': 0.9837025006612142}
+{'op': 'deploy', 'method': 'Ant System', 'n_tasks': 82, 'fitness': 128.70000000000002, 'km': 128.70000000000002, 'unserved': 0.0, 'seconds': 1.339635690053304}
+{'op': 'deploy', 'method': 'Sim. Annealing', 'n_tasks': 82, 'fitness': 132.3, 'km': 132.3, 'unserved': 0.0, 'seconds': 1.0104723771413167}
+{'op': 'deploy', 'method': 'Tabu', 'n_tasks': 82, 'fitness': 130.16666666666666, 'km': 130.16666666666666, 'unserved': 0.0, 'seconds': 0.9095783233642578}
+{'op': 'night', 'method': 'greedy', 'n_tasks': 34, 'fitness': 129.0, 'km': 14.0, 'unserved': 23.0, 'seconds': 0.0003581047058105469}
+{'op': 'night', 'method': 'GA+PMX', 'n_tasks': 34, 'fitness': 79.26666666666667, 'km': 14.266666666666666, 'unserved': 13.0, 'seconds': 0.2539338270823161}
+{'op': 'night', 'method': 'Ant System', 'n_tasks': 34, 'fitness': 83.66666666666667, 'km': 12.0, 'unserved': 14.333333333333334, 'seconds': 0.5232765674591064}
+{'op': 'night', 'method': 'Sim. Annealing', 'n_tasks': 34, 'fitness': 69.2, 'km': 12.533333333333331, 'unserved': 11.333333333333334, 'seconds': 0.2182919979095459}
+{'op': 'night', 'method': 'Tabu', 'n_tasks': 34, 'fitness': 71.60000000000001, 'km': 13.266666666666666, 'unserved': 11.666666666666666, 'seconds': 0.2117929458618164}
+total 160s

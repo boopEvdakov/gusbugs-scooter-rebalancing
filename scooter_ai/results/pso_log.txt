@@ -1,0 +1,7 @@
+0 0.7568415767009792 {'k_cov': np.float64(1.692), 'sigma': np.float64(1.444), 'cooling': np.float64(0.518)}
+1 0.7568415767009792 {'k_cov': np.float64(1.692), 'sigma': np.float64(1.444), 'cooling': np.float64(0.518)}
+2 0.7568415767009792 {'k_cov': np.float64(1.692), 'sigma': np.float64(1.444), 'cooling': np.float64(0.518)}
+3 0.7568415767009792 {'k_cov': np.float64(1.692), 'sigma': np.float64(1.444), 'cooling': np.float64(0.518)}
+4 0.7568415767009792 {'k_cov': np.float64(1.692), 'sigma': np.float64(1.444), 'cooling': np.float64(0.518)}
+5 0.7568415767009792 {'k_cov': np.float64(1.692), 'sigma': np.float64(1.444), 'cooling': np.float64(0.518)}
+{'best': {'k_cov': 1.6917463622500362, 'sigma': 1.4442534981735462, 'cooling': 0.5184380857712876}, 'served_rate_history': [0.7568415767009792, 0.7568415767009792, 0.7568415767009792, 0.7568415767009792, 0.7568415767009792, 0.7568415767009792]}
