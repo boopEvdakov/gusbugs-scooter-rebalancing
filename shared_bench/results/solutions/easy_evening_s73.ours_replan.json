@@ -16,24 +16,37 @@
           ]
         },
         {
-          "station_id": "s003",
-          "drop": 6,
+          "station_id": "s005",
+          "drop": 8,
           "edge_ids": [
             "n001_n002",
-            "n002_n003"
+            "n002_n006"
           ]
         },
         {
-          "station_id": "s002",
-          "drop": 4,
+          "station_id": "s006",
+          "pickup": 3,
           "edge_ids": [
-            "n003_n002"
+            "n006_n007"
           ]
         },
+        {
+          "station_id": "s003",
+          "drop": 5,
+          "edge_ids": [
+            "n007_n003"
+          ]
+        }
+      ]
+    },
+    {
+      "truck_id": "v1",
+      "stops": [
         {
           "station_id": "s001",
           "pickup": 2,
           "edge_ids": [
+            "n003_n002",
             "n002_n001"
           ]
         },
@@ -46,25 +59,17 @@
         },
         {
           "station_id": "s002",
-          "drop": 4,
+          "drop": 8,
           "edge_ids": [
             "n000_n001",
             "n001_n002"
           ]
         },
         {
-          "station_id": "s006",
-          "pickup": 3,
+          "station_id": "s003",
+          "drop": 1,
           "edge_ids": [
-            "n002_n003",
-            "n003_n007"
-          ]
-        },
-        {
-          "station_id": "s005",
-          "drop": 8,
-          "edge_ids": [
-            "n007_n006"
+            "n002_n003"
           ]
         }
       ]

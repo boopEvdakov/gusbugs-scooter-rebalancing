@@ -26,13 +26,13 @@ explicit `edge_ids` on every leg; details in [`shared_bench/README.md`](shared_b
 
 | Group | Cases | Distance, km: greedy → ours | Time of the last van, min: greedy → ours |
 |---|---|---|---|
-| easy | 331 | 18.39 → **8.09** (−54.5%) | 25.0 → **14.3** |
-| medium | 330 | 71.80 → **26.06** (−63.1%) | 61.8 → **38.0** |
-| hard | 330 | 216.46 → **72.26** (−66.0%) | 112.1 → **62.3** |
+| easy | 331 | 18.39 → **8.12** (−54.4%) | 25.0 → **13.1** |
+| medium | 330 | 71.80 → **25.95** (−63.2%) | 61.8 → **29.0** |
+| hard | 330 | 216.46 → **71.88** (−66.3%) | 112.1 → **52.2** |
 
 When the closures are announced only when they happen, our solver re-plans and stays complete in all
-1000 cases. The same plan without re-planning is rejected by the evaluator in 188 / 189 / 255 cases
-(easy / medium / hard). Demo: `start.bat` → http://127.0.0.1:8000/bench_v2.html.
+1000 cases. The same plan with no reaction is rejected by the evaluator in 188 / 191 / 248 cases
+(easy / medium / hard). Re-planning the remaining stops saves 4–7% km over a pure detour. Demo: `start.bat` → http://127.0.0.1:8000/bench_v2.html.
 
 **Our day-long benchmark** (parameters of the brief: 150–200 scooters, 3–5 vans of 10, traffic, road closures and
 unannounced accidents during the routes; served share of ride requests; no hard-constraint violations

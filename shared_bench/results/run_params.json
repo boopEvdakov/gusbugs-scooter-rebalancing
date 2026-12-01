@@ -1,0 +1,13 @@
+{
+  "cases": 1000,
+  "subset": {
+    "only": null,
+    "limit": null
+  },
+  "w_time": 0.1,
+  "seed": "the case's own seed",
+  "iters": "3000 + 400 x stations with an imbalance, 2 restarts",
+  "evaluator_sha256": "20aafab6e95d3930856facebdc01c571ba0c60bfcc03573743e2cca2ec432e09",
+  "solver_sha256": "e67fb59678fe9dda06c33a124134be68cb117af42dfb538ca3c93230dfde5efb",
+  "finished": "2026-12-01 23:35:26"
+}

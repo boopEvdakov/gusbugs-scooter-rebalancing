@@ -4,6 +4,22 @@
       "truck_id": "v0",
       "stops": [
         {
+          "station_id": "s005",
+          "pickup": 6,
+          "edge_ids": [
+            "n003_n007",
+            "n007_n006"
+          ]
+        },
+        {
+          "station_id": "s003",
+          "drop": 6,
+          "edge_ids": [
+            "n006_n002",
+            "n002_n003"
+          ]
+        },
+        {
           "station_id": "s006",
           "pickup": 2,
           "edge_ids": [
@@ -11,18 +27,10 @@
           ]
         },
         {
-          "station_id": "s005",
-          "pickup": 6,
-          "edge_ids": [
-            "n007_n006"
-          ]
-        },
-        {
           "station_id": "s003",
-          "drop": 8,
+          "drop": 2,
           "edge_ids": [
-            "n006_n002",
-            "n002_n003"
+            "n007_n003"
           ]
         }
       ]

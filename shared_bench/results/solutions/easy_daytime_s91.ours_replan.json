@@ -9,24 +9,16 @@
           "edge_ids": []
         },
         {
-          "station_id": "s001",
-          "drop": 6,
-          "edge_ids": [
-            "n002_n001"
-          ]
-        },
-        {
           "station_id": "s006",
           "pickup": 4,
           "edge_ids": [
-            "n001_n002",
             "n002_n006",
             "n006_n007"
           ]
         },
         {
           "station_id": "s001",
-          "drop": 4,
+          "drop": 10,
           "edge_ids": [
             "n007_n006",
             "n006_n002",

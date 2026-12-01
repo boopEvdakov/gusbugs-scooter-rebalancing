@@ -40,19 +40,25 @@
           ]
         },
         {
-          "station_id": "s010",
-          "drop": 8,
+          "station_id": "s011",
+          "drop": 5,
           "edge_ids": [
-            "n016_n015",
+            "n016_n015"
+          ]
+        },
+        {
+          "station_id": "s016",
+          "drop": 3,
+          "edge_ids": [
             "n015_n014",
-            "n014_n013"
+            "n014_n020"
           ]
         },
         {
           "station_id": "s006",
           "pickup": 7,
           "edge_ids": [
-            "n013_n014",
+            "n020_n014",
             "n014_n008"
           ]
         },
@@ -80,29 +86,20 @@
       ]
     },
     {
-      "truck_id": "v2",
+      "truck_id": "v1",
       "stops": [
         {
-          "station_id": "s003",
-          "pickup": 7,
-          "edge_ids": [
-            "n011_n005"
-          ]
-        },
-        {
-          "station_id": "s009",
+          "station_id": "s017",
           "pickup": 2,
           "edge_ids": [
-            "n005_n011"
+            "n020_n021"
           ]
         },
         {
           "station_id": "s018",
-          "drop": 7,
+          "drop": 2,
           "edge_ids": [
-            "n011_n017",
-            "n017_n016",
-            "n016_n022"
+            "n021_n022"
           ]
         },
         {
@@ -120,31 +117,48 @@
           ]
         },
         {
-          "station_id": "s011",
-          "drop": 5,
+          "station_id": "s010",
+          "drop": 8,
           "edge_ids": [
             "n017_n016",
-            "n016_n015"
+            "n016_n015",
+            "n015_n014",
+            "n014_n013"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "truck_id": "v2",
+      "stops": [
         {
-          "station_id": "s017",
+          "station_id": "s009",
           "pickup": 2,
+          "edge_ids": []
+        },
+        {
+          "station_id": "s003",
+          "pickup": 7,
           "edge_ids": [
-            "n015_n021"
+            "n011_n005"
           ]
         },
         {
-          "station_id": "s016",
-          "drop": 3,
+          "station_id": "s018",
+          "drop": 5,
           "edge_ids": [
-            "n021_n020"
+            "n005_n011",
+            "n011_n017",
+            "n017_n016",
+            "n016_n022"
           ]
         },
         {
           "station_id": "s015",
           "pickup": 5,
           "edge_ids": [
+            "n022_n021",
+            "n021_n020",
             "n020_n019"
           ]
         },

@@ -89,8 +89,11 @@ def main(ids):
                 blind_txt = f"| ours, closures announced live, **no** re-planning | {br['complete']} | {br['makespan_minutes']:.1f} | {br['distance_km']:.2f} |"
             except ValueError as e:
                 blind_txt = f"| ours, closures announced live, **no** re-planning | rejected by the evaluator: {e} | — | — |"
+            rr = B.evaluate(case, S.solve_dynamic(case, seed=case.get("seed", 0), replan=False)[0])
             L += [f"| ours, closures announced live, re-planning ({len(info['replans'])} re-plans) | {dyn['complete']} | "
-                  f"{dyn['makespan_minutes']:.1f} | {dyn['distance_km']:.2f} |", blind_txt]
+                  f"{dyn['makespan_minutes']:.1f} | {dyn['distance_km']:.2f} |",
+                  f"| ours, closures announced live, re-route only (same order of stops) | {rr['complete']} | "
+                  f"{rr['makespan_minutes']:.1f} | {rr['distance_km']:.2f} |", blind_txt]
         L += sheet(case, r, "Our solution (closures known from the input)")
         if dyn is not None:
             L += sheet(case, dyn, "Our solution when the closures are announced only when they happen (re-planning)")

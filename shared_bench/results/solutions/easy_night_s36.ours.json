@@ -11,11 +11,31 @@
           ]
         },
         {
-          "station_id": "s002",
-          "drop": 8,
+          "station_id": "s001",
+          "pickup": 2,
           "edge_ids": [
-            "n000_n001",
+            "n000_n001"
+          ]
+        },
+        {
+          "station_id": "s002",
+          "drop": 10,
+          "edge_ids": [
             "n001_n002"
+          ]
+        },
+        {
+          "station_id": "s005",
+          "pickup": 5,
+          "edge_ids": [
+            "n002_n006"
+          ]
+        },
+        {
+          "station_id": "s006",
+          "drop": 5,
+          "edge_ids": [
+            "n006_n007"
           ]
         }
       ]
@@ -30,14 +50,14 @@
         },
         {
           "station_id": "s001",
-          "pickup": 5,
+          "pickup": 3,
           "edge_ids": [
             "n005_n001"
           ]
         },
         {
           "station_id": "s002",
-          "drop": 3,
+          "drop": 1,
           "edge_ids": [
             "n001_n002"
           ]
@@ -54,20 +74,6 @@
           "drop": 1,
           "edge_ids": [
             "n003_n007"
-          ]
-        },
-        {
-          "station_id": "s005",
-          "pickup": 5,
-          "edge_ids": [
-            "n007_n006"
-          ]
-        },
-        {
-          "station_id": "s006",
-          "drop": 5,
-          "edge_ids": [
-            "n006_n007"
           ]
         }
       ]

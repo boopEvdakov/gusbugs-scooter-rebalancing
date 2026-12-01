@@ -91,7 +91,7 @@ const $ = (id) => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
 const COLORS = ["#1c7ed6", "#e8590c", "#9c36b5", "#2b8a3e", "#c2255c"];
 const RUNS = [["greedy", "Greedy (база набора)"], ["ours", "Наше: SA, перекрытия известны"],
-  ["replan", "Наше: перекрытия в пути, перепланирование"], ["no_replan", "Наше: перекрытия в пути, без перепланирования"]];
+  ["replan", "Наше: перекрытия в пути, перепланирование"], ["reroute", "Наше: перекрытия в пути, только объезд (порядок прежний)"], ["no_replan", "Наше: перекрытия в пути, без реакции"]];
 let CASES = [], CASE = null, RES = null, RUN = "ours", T = 0, playing = false, GEO = null;
 
 function toast(t, ms = 2500) { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = "none", ms); }
@@ -196,7 +196,7 @@ function renderRuns() {
 const f1 = (x) => x === undefined ? "—" : (+x).toFixed(1), f2 = (x) => x === undefined ? "—" : (+x).toFixed(2);
 function renderMetrics() {
   const ks = RUNS.map(r => r[0]).filter(k => RES[k]);
-  const head = { greedy: "Greedy", ours: "Наше", replan: "Перепл.", no_replan: "Без перепл." };
+  const head = { greedy: "Greedy", ours: "Наше", replan: "Перепл.", reroute: "Объезд", no_replan: "Без реакции" };
   const g = RES.greedy;
   const row = (name, fn) => `<tr><td>${name}</td>${ks.map(k => `<td>${fn(RES[k])}</td>`).join("")}</tr>`;
   $("metrics").innerHTML = `<table><tr><th></th>${ks.map(k => `<th>${head[k]}</th>`).join("")}</tr>` +
@@ -207,7 +207,7 @@ function renderMetrics() {
     row("<b>Метрика 2</b>: пробег, км", r => r.ok ? `<b>${f2(r.distance_km)}</b>` : "—") +
     row("Пробег к greedy", r => r.ok && g.ok ? `${(100 * (r.distance_km / g.distance_km - 1)).toFixed(0)}%` : "—") +
     row("Сумма минут фургонов", r => r.ok ? f1(r.vehicle_minutes) : "—") + "</table>" +
-    (RES.no_replan && !RES.no_replan.ok ? `<div class="hint" style="margin-top:6px">Без перепланирования оценщик отклонил план: <b class="bad">${RES.no_replan.error}</b></div>` : "");
+    (RES.no_replan && !RES.no_replan.ok ? `<div class="hint" style="margin-top:6px">Без реакции на перекрытие оценщик отклонил план: <b class="bad">${RES.no_replan.error}</b></div>` : "");
 }
 function renderEvents() {
   if (!CASE.events.length) { $("events").innerHTML = '<div class="hint">В этом сценарии перекрытий нет.</div>'; return; }
@@ -328,6 +328,7 @@ function draw() {
     b.innerHTML = `⛔ <b>${last.at_minute}-я минута:</b> закрыта дорога. ` + ({ replan: "Решатель узнал об этом только сейчас и перепланировал остаток работы фургонов в пути.",
       ours: "В этом режиме перекрытие известно заранее (оно есть во входном файле), пути его обходят.",
       no_replan: "План не меняли — фургон въезжает на закрытую дорогу, оценщик отклоняет решение.",
+      reroute: "Порядок остановок прежний, пересчитаны только пути в объезд закрытой дороги.",
       greedy: "Greedy не задаёт пути: оценщик сам ищет объезд." })[RUN];
   } else b.style.display = "none";
 }

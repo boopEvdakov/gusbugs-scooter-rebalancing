@@ -28,31 +28,31 @@
           "edge_ids": []
         },
         {
-          "station_id": "s001",
-          "drop": 6,
+          "station_id": "s000",
+          "pickup": 4,
           "edge_ids": [
-            "n004_n005",
-            "n005_n001"
+            "n004_n000"
+          ]
+        },
+        {
+          "station_id": "s001",
+          "drop": 9,
+          "edge_ids": [
+            "n000_n001"
           ]
         },
         {
           "station_id": "s000",
-          "pickup": 7,
+          "pickup": 3,
           "edge_ids": [
             "n001_n000"
-          ]
-        },
-        {
-          "station_id": "s001",
-          "drop": 3,
-          "edge_ids": [
-            "n000_n001"
           ]
         },
         {
           "station_id": "s002",
           "pickup": 2,
           "edge_ids": [
+            "n000_n001",
             "n001_n002"
           ]
         },

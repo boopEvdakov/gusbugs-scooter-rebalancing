@@ -16,16 +16,10 @@
           ]
         },
         {
-          "station_id": "s001",
-          "drop": 5,
-          "edge_ids": [
-            "n005_n001"
-          ]
-        },
-        {
           "station_id": "s002",
-          "drop": 5,
+          "drop": 10,
           "edge_ids": [
+            "n005_n001",
             "n001_n002"
           ]
         },
@@ -38,10 +32,16 @@
           ]
         },
         {
-          "station_id": "s002",
-          "drop": 6,
+          "station_id": "s001",
+          "drop": 5,
           "edge_ids": [
-            "n000_n001",
+            "n000_n001"
+          ]
+        },
+        {
+          "station_id": "s002",
+          "drop": 1,
+          "edge_ids": [
             "n001_n002"
           ]
         },

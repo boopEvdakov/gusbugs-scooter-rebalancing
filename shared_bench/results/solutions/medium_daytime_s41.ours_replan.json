@@ -57,43 +57,25 @@
           ]
         },
         {
-          "station_id": "s013",
-          "drop": 8,
+          "station_id": "s012",
+          "drop": 4,
           "edge_ids": [
             "n002_n008",
-            "n008_n014",
-            "n014_n015"
+            "n008_n014"
           ]
         },
         {
-          "station_id": "s009",
-          "pickup": 6,
+          "station_id": "s014",
+          "pickup": 4,
           "edge_ids": [
-            "n015_n016",
-            "n016_n010",
-            "n010_n011"
-          ]
-        },
-        {
-          "station_id": "s003",
-          "drop": 3,
-          "edge_ids": [
-            "n011_n005"
-          ]
-        },
-        {
-          "station_id": "s008",
-          "pickup": 5,
-          "edge_ids": [
-            "n005_n011",
-            "n011_n010"
+            "n014_n015",
+            "n015_n016"
           ]
         },
         {
           "station_id": "s018",
           "drop": 4,
           "edge_ids": [
-            "n010_n016",
             "n016_n022"
           ]
         },
@@ -132,26 +114,40 @@
           ]
         },
         {
-          "station_id": "s012",
-          "drop": 4,
+          "station_id": "s013",
+          "drop": 8,
           "edge_ids": [
-            "n008_n014"
+            "n008_n014",
+            "n014_n015"
           ]
         },
         {
-          "station_id": "s014",
-          "pickup": 4,
+          "station_id": "s008",
+          "pickup": 5,
           "edge_ids": [
-            "n014_n015",
-            "n015_n016"
+            "n015_n016",
+            "n016_n010"
+          ]
+        },
+        {
+          "station_id": "s003",
+          "drop": 3,
+          "edge_ids": [
+            "n010_n011",
+            "n011_n005"
+          ]
+        },
+        {
+          "station_id": "s009",
+          "pickup": 6,
+          "edge_ids": [
+            "n005_n011"
           ]
         },
         {
           "station_id": "s015",
           "drop": 9,
           "edge_ids": [
-            "n016_n010",
-            "n010_n011",
             "n011_n017"
           ]
         }

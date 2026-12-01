@@ -46,11 +46,6 @@
       "truck_id": "v1",
       "stops": [
         {
-          "station_id": "s005",
-          "pickup": 5,
-          "edge_ids": []
-        },
-        {
           "station_id": "s004",
           "pickup": 5,
           "edge_ids": [
@@ -58,12 +53,18 @@
           ]
         },
         {
-          "station_id": "s006",
-          "drop": 10,
+          "station_id": "s005",
+          "pickup": 5,
           "edge_ids": [
             "n005_n001",
             "n001_n002",
-            "n002_n006",
+            "n002_n006"
+          ]
+        },
+        {
+          "station_id": "s006",
+          "drop": 10,
+          "edge_ids": [
             "n006_n007"
           ]
         }

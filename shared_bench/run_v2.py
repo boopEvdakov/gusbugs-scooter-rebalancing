@@ -23,8 +23,10 @@ Results:
 import argparse
 import csv
 import hashlib
+import inspect
 import json
 import os
+import shutil
 import sys
 import time
 from collections import defaultdict
@@ -109,6 +111,9 @@ def run_case(args):
         dyn, info = S.solve_dynamic(case, seed=seed)
         add("3_closures_unknown", "ours_replan", dyn, time.perf_counter() - t,
             {"replans": len(info["replans"])})
+        t = time.perf_counter()
+        reroute, _ = S.solve_dynamic(case, seed=seed, replan=False)
+        add("3_closures_unknown", "ours_reroute_only", reroute, time.perf_counter() - t)
         blind_case = {**case, "events": []}
         t = time.perf_counter()
         blind, _ = S.solve_static(blind_case, seed=seed)
@@ -190,11 +195,14 @@ def summarize(rows):
     L.append("The solver is not shown the closures. `ours_replan`: when a closure happens, the vans still "
              "on the road report where they are, and the rest of the work is planned again. `ours_no_replan`: "
              "the same blind plan with its own edge_ids is not changed after the closure, so the evaluator rejects it "
-             "when it enters a closed road. `greedy_auto_reroute`: greedy without edge_ids, rerouted by the evaluator.\n")
+             "when it enters a closed road. `ours_reroute_only`: the same blind plan keeps its order of stops; "
+             "after the closure only the road paths (and the quantities that still fit) are recomputed. "
+             "`greedy_auto_reroute`: greedy without edge_ids, rerouted by the evaluator. Our three rows start "
+             "from the same blind plan (same seed).\n")
     L.extend(["| Group | Method | Cases | Complete | Rejected | Distance, km | Makespan, min |",
               "|---|---|---|---|---|---|---|"])
     for g in groups:
-        for m in ["greedy_auto_reroute", "ours_no_replan", "ours_replan"]:
+        for m in ["greedy_auto_reroute", "ours_no_replan", "ours_reroute_only", "ours_replan"]:
             rs = [r for r in rows if r["table"] == "3_closures_unknown" and r["difficulty"] == g and r["method"] == m]
             if not rs:
                 continue
@@ -220,8 +228,12 @@ def main():
         paths = paths[:args.limit]
     checked, bad = verify_manifest(bench, paths)
     print(f"manifest: {checked}/{len(paths)} cases checked, {len(bad)} mismatches {bad[:5]}")
-    sol_dir = args.out / "solutions"
-    sol_dir.mkdir(parents=True, exist_ok=True)
+    if bad or checked != len(paths):
+        sys.exit("stopped: some cases are not in manifest.json or differ from it")
+    tmp = args.out.with_name(args.out.name + ".running")
+    shutil.rmtree(tmp, ignore_errors=True)
+    sol_dir = tmp / "solutions"
+    sol_dir.mkdir(parents=True)
     rows = []
     with ProcessPoolExecutor(args.workers) as pool:
         for i, rs in enumerate(pool.map(run_case, [(p, bench, sol_dir) for p in paths], chunksize=1)):
@@ -231,13 +243,26 @@ def main():
     fields = ["case_id", "difficulty", "period", "events", "table", "method", "status", "complete",
               "unmet_target", "distance_km", "makespan_minutes", "vehicle_minutes", "reroute_count",
               "replans", "runtime_s", "error"]
-    args.out.mkdir(parents=True, exist_ok=True)
-    with (args.out / "v2_results.csv").open("w", encoding="utf-8", newline="") as f:
+    with (tmp / "v2_results.csv").open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
     text = summarize(rows)
-    (args.out / "v2_summary.md").write_text(text, encoding="utf-8", newline="\n")
+    (tmp / "v2_summary.md").write_text(text, encoding="utf-8", newline="\n")
+    params = {"cases": len(paths), "subset": {"only": args.only, "limit": args.limit},
+              "w_time": inspect.signature(S.solve_static).parameters["w_time"].default,
+              "seed": "the case's own seed", "iters": "3000 + 400 x stations with an imbalance, 2 restarts",
+              "evaluator_sha256": hashlib.sha256((bench / "benchmark.py").read_bytes()).hexdigest(),
+              "solver_sha256": hashlib.sha256((HERE / "solver_v2.py").read_bytes()).hexdigest(),
+              "finished": time.strftime("%Y-%m-%d %H:%M:%S")}
+    (tmp / "run_params.json").write_text(json.dumps(params, indent=2), encoding="utf-8")
+    # publish only a finished run, so the table and the saved routes always come from the same run
+    old = args.out.with_name(args.out.name + ".previous")
+    shutil.rmtree(old, ignore_errors=True)
+    if args.out.exists():
+        args.out.rename(old)
+    tmp.rename(args.out)
+    shutil.rmtree(old, ignore_errors=True)
     print(text)
 
 

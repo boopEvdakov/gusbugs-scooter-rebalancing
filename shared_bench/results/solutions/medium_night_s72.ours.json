@@ -11,28 +11,20 @@
           ]
         },
         {
-          "station_id": "s005",
-          "drop": 4,
+          "station_id": "s011",
+          "pickup": 5,
           "edge_ids": [
+            "n008_n014",
+            "n014_n015"
+          ]
+        },
+        {
+          "station_id": "s005",
+          "drop": 5,
+          "edge_ids": [
+            "n015_n014",
+            "n014_n008",
             "n008_n007"
-          ]
-        },
-        {
-          "station_id": "s014",
-          "pickup": 4,
-          "edge_ids": [
-            "n007_n013",
-            "n013_n019",
-            "n019_n018"
-          ]
-        },
-        {
-          "station_id": "s005",
-          "drop": 1,
-          "edge_ids": [
-            "n018_n019",
-            "n019_n013",
-            "n013_n007"
           ]
         },
         {
@@ -45,31 +37,11 @@
           ]
         },
         {
-          "station_id": "s012",
-          "pickup": 5,
-          "edge_ids": [
-            "n010_n016"
-          ]
-        },
-        {
-          "station_id": "s013",
-          "pickup": 3,
-          "edge_ids": [
-            "n016_n017"
-          ]
-        },
-        {
-          "station_id": "s008",
-          "drop": 7,
-          "edge_ids": [
-            "n017_n011"
-          ]
-        },
-        {
           "station_id": "s003",
           "drop": 2,
           "edge_ids": [
-            "n011_n005"
+            "n010_n004",
+            "n004_n005"
           ]
         }
       ]
@@ -83,10 +55,32 @@
           "edge_ids": []
         },
         {
+          "station_id": "s012",
+          "pickup": 5,
+          "edge_ids": [
+            "n022_n016"
+          ]
+        },
+        {
+          "station_id": "s008",
+          "drop": 7,
+          "edge_ids": [
+            "n016_n017",
+            "n017_n011"
+          ]
+        },
+        {
+          "station_id": "s013",
+          "pickup": 3,
+          "edge_ids": [
+            "n011_n017"
+          ]
+        },
+        {
           "station_id": "s019",
           "drop": 3,
           "edge_ids": [
-            "n022_n023"
+            "n017_n023"
           ]
         },
         {
@@ -98,10 +92,18 @@
           ]
         },
         {
-          "station_id": "s016",
-          "pickup": 1,
+          "station_id": "s010",
+          "drop": 6,
           "edge_ids": [
-            "n021_n020"
+            "n021_n020",
+            "n020_n014"
+          ]
+        },
+        {
+          "station_id": "s016",
+          "pickup": 6,
+          "edge_ids": [
+            "n014_n020"
           ]
         },
         {
@@ -120,34 +122,18 @@
           ]
         },
         {
-          "station_id": "s016",
-          "pickup": 5,
+          "station_id": "s014",
+          "pickup": 4,
           "edge_ids": [
-            "n019_n020"
-          ]
-        },
-        {
-          "station_id": "s010",
-          "drop": 6,
-          "edge_ids": [
-            "n020_n014"
-          ]
-        },
-        {
-          "station_id": "s011",
-          "pickup": 5,
-          "edge_ids": [
-            "n014_n015"
+            "n019_n018"
           ]
         },
         {
           "station_id": "s004",
           "drop": 7,
           "edge_ids": [
-            "n015_n014",
-            "n014_n008",
-            "n008_n007",
-            "n007_n006"
+            "n018_n012",
+            "n012_n006"
           ]
         }
       ]
@@ -156,6 +142,11 @@
       "truck_id": "v2",
       "stops": [
         {
+          "station_id": "s001",
+          "pickup": 2,
+          "edge_ids": []
+        },
+        {
           "station_id": "s002",
           "pickup": 5,
           "edge_ids": [
@@ -163,16 +154,10 @@
           ]
         },
         {
-          "station_id": "s001",
-          "pickup": 2,
-          "edge_ids": [
-            "n003_n002"
-          ]
-        },
-        {
           "station_id": "s000",
           "drop": 7,
           "edge_ids": [
+            "n003_n002",
             "n002_n001"
           ]
         }

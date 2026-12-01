@@ -379,5 +379,7 @@ def v2_solve(payload):
         out["replan"]["replans"] = info["replans"]
         blind, _ = S.solve_static({**case, "events": []}, seed=seed)
         out["no_replan"] = _v2_eval(B, case, blind)
+        reroute, _ = S.solve_dynamic(case, seed=seed, replan=False)
+        out["reroute"] = _v2_eval(B, case, reroute)
     out["seconds"] = round(time.time() - t, 1)
     return out

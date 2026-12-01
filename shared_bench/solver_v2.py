@@ -116,7 +116,8 @@ class Network:
             km, mins, edges, first = p
             bad = None
             for k in range(state, len(self.events)):
-                if t + first[k] + EPS >= self.at[k]:
+                # only a closed road that is really on the path and entered after the closure counts
+                if first[k] != math.inf and t + first[k] + EPS >= self.at[k]:
                     bad = k
                     break
             if bad is None:
@@ -127,7 +128,7 @@ class Network:
 class Problem:
     """Stations with a surplus (>0) or a deficit (<0), vans with a start, a time and a load."""
 
-    def __init__(self, case, net, vans, balance, deadline, w_time=0.01):
+    def __init__(self, case, net, vans, balance, deadline, w_time=0.1):
         self.case, self.net = case, net
         self.node = {s["id"]: s["node_id"] for s in case["stations"]}
         self.vans = vans                      # [{"id", "node", "t", "load"}]
@@ -319,7 +320,7 @@ def to_solution(case, stops_per_van, prefix=None):
     return {"routes": routes}
 
 
-def solve_static(case, seed=0, w_time=0.01, iters=None):
+def solve_static(case, seed=0, w_time=0.1, iters=None):
     """Closures are known from the input file (the static table)."""
     net = Network(case, case["events"])
     vans = [{"id": t["id"], "node": t["start_node_id"], "t": 0.0, "load": t["initial_load"]}
@@ -329,7 +330,7 @@ def solve_static(case, seed=0, w_time=0.01, iters=None):
     return to_solution(case, prob.decode(plan, detail=True)[2]), {"plan": plan}
 
 
-def solve_dynamic(case, seed=0, w_time=0.01, iters=None, replan=True):
+def solve_dynamic(case, seed=0, w_time=0.1, iters=None, replan=True):
     """The solver is not shown future closures. Each closure is announced when it happens.
 
     The vans still driving report where they are, and the rest of the work is planned again
