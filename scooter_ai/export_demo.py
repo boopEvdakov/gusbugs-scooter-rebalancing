@@ -25,6 +25,11 @@ MAX_ARCS = 30          # trips drawn per hour
 SUMMARY = os.path.join(HERE, "results", "summary.json")
 
 
+def _load(name):
+    p = os.path.join(os.path.dirname(HERE), "benchmark", "results", name)
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else None
+
+
 def simulate(name):
     sc = make_scenarios.build(LEVEL, SEED)
     pol = make_policy(name)
@@ -162,6 +167,8 @@ def main():
         dows=[c["dow"] for c in sc["calendar"]],
         calendar=[dict(date=c["date"], dow=c["dow"], kind=c["kind"]) for c in sc["calendar"]],
         events=[{k: v for k, v in e.items() if k != "road_km"} for e in sc["events"]],
+        sensitive=sc.get("sensitive", []),
+        features=_load("features.json"), fleet_study=_load("fleet.json"),
         alerts=p.monitor.alerts,
         rules=[[d, h, r] for d, h, r in (p.rules.log if p.rules else [])],
         summary=json.load(open(SUMMARY, encoding="utf-8")) if os.path.exists(SUMMARY) else None,

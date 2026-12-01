@@ -1,7 +1,45 @@
-0 0.7568415767009792 {'k_cov': np.float64(1.692), 'sigma': np.float64(1.444), 'cooling': np.float64(0.518)}
-1 0.7568415767009792 {'k_cov': np.float64(1.692), 'sigma': np.float64(1.444), 'cooling': np.float64(0.518)}
-2 0.7568415767009792 {'k_cov': np.float64(1.692), 'sigma': np.float64(1.444), 'cooling': np.float64(0.518)}
-3 0.7568415767009792 {'k_cov': np.float64(1.692), 'sigma': np.float64(1.444), 'cooling': np.float64(0.518)}
-4 0.7568415767009792 {'k_cov': np.float64(1.692), 'sigma': np.float64(1.444), 'cooling': np.float64(0.518)}
-5 0.7568415767009792 {'k_cov': np.float64(1.692), 'sigma': np.float64(1.444), 'cooling': np.float64(0.518)}
-{'best': {'k_cov': 1.6917463622500362, 'sigma': 1.4442534981735462, 'cooling': 0.5184380857712876}, 'served_rate_history': [0.7568415767009792, 0.7568415767009792, 0.7568415767009792, 0.7568415767009792, 0.7568415767009792, 0.7568415767009792]}
+0 64.45 {'k_cov': np.float64(1.561), 'aco_w': np.float64(0.561), 'pre_boost': np.float64(1.979), 'eps_min': np.float64(0.0)}
+1 64.45 {'k_cov': np.float64(1.561), 'aco_w': np.float64(0.561), 'pre_boost': np.float64(1.979), 'eps_min': np.float64(0.0)}
+2 64.45 {'k_cov': np.float64(1.561), 'aco_w': np.float64(0.561), 'pre_boost': np.float64(1.979), 'eps_min': np.float64(0.0)}
+3 64.45 {'k_cov': np.float64(1.561), 'aco_w': np.float64(0.561), 'pre_boost': np.float64(1.979), 'eps_min': np.float64(0.0)}
+4 64.76 {'k_cov': np.float64(1.719), 'aco_w': np.float64(0.546), 'pre_boost': np.float64(1.536), 'eps_min': np.float64(0.005)}
+5 64.76 {'k_cov': np.float64(1.719), 'aco_w': np.float64(0.546), 'pre_boost': np.float64(1.536), 'eps_min': np.float64(0.005)}
+{
+ "default": {
+  "score": [
+   67.08,
+   0.10984838035522863
+  ],
+  "served_rate": [
+   0.7175666666666666,
+   0.0008730533902472614
+  ],
+  "van_km": [
+   187.86666666666667,
+   1.3816254517375188
+  ],
+  "profit": [
+   255199.33333333334,
+   800.6223967777958
+  ]
+ },
+ "tuned": {
+  "score": [
+   67.08333333333333,
+   0.31899146627387687
+  ],
+  "served_rate": [
+   0.7168666666666667,
+   0.0032785498149164854
+  ],
+  "van_km": [
+   186.20000000000002,
+   0.725718035235902
+  ],
+  "profit": [
+   254683.66666666666,
+   1042.241281512534
+  ]
+ }
+}
+{'k_cov': 1.7186632878035424, 'aco_w': 0.5464441637346141, 'pre_boost': 1.536221572320267, 'eps_min': 0.005194374862011038}

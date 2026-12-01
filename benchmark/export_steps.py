@@ -19,6 +19,8 @@ POLICIES = {"none": "NoRebalance", "smart": "SmartAgent"}
 def van_paths(city, routes, depot):
     out = []
     for ev in routes:
+        if isinstance(ev, dict):                     # several depots: {"depot": d, "events": [...]}
+            depot, ev = ev["depot"], ev["events"]
         zs = [depot] + [z for z, _ in ev] + [depot]
         cells, stops = [], []
         for k, (a, b) in enumerate(zip(zs[:-1], zs[1:])):
@@ -44,13 +46,14 @@ def main():
                         if e["start_day"] <= DAY <= e["end_day"]])
     data["closed_cells"] = [c for e in data["events"] if e["type"] == "road_closure" for c in e["cells"]]
     data["closed_zones"] = [z for e in data["events"] if e["type"] == "construction" for z in e["zones"]]
+    data["sensitive"] = sc.get("sensitive", [])
     for key, name in POLICIES.items():
         log = json.load(open(os.path.join(HERE, "results", f"log_{SCEN}_day{DAY}_{name}.json")))
         hours = []
         for h, H in enumerate(log["hours"]):
             ops = [dict(op=o["op"], km=o["km"], vans=van_paths(city, o["routes"], sc["city"]["depot"]))
                    for o in H["ops"] if o["routes"]]
-            hours.append(dict(pre=H["pre"], post=H["post"], ops=ops, req=H["req"]))
+            hours.append(dict(pre=H["pre"], post=H["post"], ops=ops, req=H["req"], bonus=H.get("bonus", [])))
         data["policies"][key] = dict(hours=hours)
     out = os.path.join(HERE, "..", "docs", "steps.js")
     with open(out, "w", encoding="utf-8") as f:

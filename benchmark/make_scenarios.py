@@ -49,7 +49,16 @@ RULES = dict(no_parking_in_closed_zones=True,
              ride_min_per_km=4.0, rented_scooter_available="next hour",
              walk_probability=0.5, overnight_charging="at 23:00 every scooter below collect_below "
              "goes to the depot (automatic); at the 'deploy' operation the policy routes them out")
-VANS = dict(capacity=30, speed_kmh=20.0, stop_min=4.0, per_scooter_min=1.5, reload_min=10.0)
+# Quiet zones: no / limited scooter parking while people crowd there (geofences)
+SENSITIVE = [
+    dict(type="school", name="Школа №1", cell=(2, 2), start_hour=7, end_hour=16, cap=0),
+    dict(type="school", name="Школа №2", cell=(9, 9), start_hour=7, end_hour=16, cap=0),
+    dict(type="school", name="Гимназия", cell=(10, 5), start_hour=7, end_hour=16, cap=0),
+    dict(type="hospital", name="Городская больница", cell=(5, 11), start_hour=0, end_hour=24, cap=2),
+    dict(type="tourist", name="Главная площадь", cell=(5, 4), start_hour=10, end_hour=20, cap=3),
+    dict(type="culture", name="Драмтеатр", cell=(3, 4), start_hour=17, end_hour=23, cap=2),
+]
+VANS = dict(crew=1, capacity=30, speed_kmh=20.0, stop_min=4.0, per_scooter_min=1.5, reload_min=10.0)
 
 
 def make_city(level):
@@ -105,7 +114,7 @@ def build(level, seed):
                   poi_names=TYPES,
                   zones=[dict(id=i, r=int(r), c=int(c), poi=[round(float(x), 3) for x in city.feat[i]])
                          for i, (r, c) in enumerate(city.cells)],
-                  depot=int(city.depot),
+                  depot=int(city.depot), depots=[int(city.depot)],
                   road_km=np.round(city.road_km, 2).tolist()),
         fleet=dict(n_scooters=p["scooters"],
                    initial_zone=rng.choice(city.Z, p["scooters"], p=init_p).tolist(),
@@ -113,7 +122,10 @@ def build(level, seed):
         rules=RULES,
         events=public,
         economics=dict(currency="RUB", unlock=50, per_minute=8, van_per_km=35, van_per_shift=1500,
-                       note="illustrative tariffs for the profit KPI"),
+                       crew_extra_per_shift=1000, note="illustrative tariffs for the profit KPI"),
+        sensitive=[dict(type=q["type"], name=q["name"], zone=int(city.cell_index[q["cell"]]),
+                        start_hour=q["start_hour"], end_hour=q["end_hour"], cap=q["cap"])
+                   for q in SENSITIVE] if level != "easy" else [],
         vans=dict(**VANS, operations=[dict(name=n, hour=h, vans=v, shift_min=s) for n, h, v, s in p["ops"]]),
         truth=dict(note="Replayed by the evaluator. Policies must NOT read this block.",
                    requests=requests,

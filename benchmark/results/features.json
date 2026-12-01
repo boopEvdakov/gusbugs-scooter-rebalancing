@@ -1,0 +1,2512 @@
+{
+ "level": "medium",
+ "seed": 201,
+ "features": [
+  "nn",
+  "aco",
+  "explore",
+  "ga",
+  "events",
+  "quiet",
+  "bonus"
+ ],
+ "rows": [
+  {
+   "mask": "0000000",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 0,
+    "ga": 0,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.679,
+   "profit_per_day": 220540,
+   "van_km_per_day": 185.5,
+   "violations": 15,
+   "quiet_excess_per_day": 83.0,
+   "incentives_per_day": 0,
+   "score": 60.39
+  },
+  {
+   "mask": "0000001",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 0,
+    "ga": 0,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.671,
+   "profit_per_day": 217822,
+   "van_km_per_day": 180.7,
+   "violations": 13,
+   "quiet_excess_per_day": 106.4,
+   "incentives_per_day": 679,
+   "score": 59.5
+  },
+  {
+   "mask": "0000010",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 0,
+    "ga": 0,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.6798,
+   "profit_per_day": 223007,
+   "van_km_per_day": 176.6,
+   "violations": 17,
+   "quiet_excess_per_day": 75.6,
+   "incentives_per_day": 0,
+   "score": 60.51
+  },
+  {
+   "mask": "0000011",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 0,
+    "ga": 0,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.6854,
+   "profit_per_day": 223819,
+   "van_km_per_day": 173.6,
+   "violations": 15,
+   "quiet_excess_per_day": 86.9,
+   "incentives_per_day": 734,
+   "score": 61.19
+  },
+  {
+   "mask": "0000100",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 0,
+    "ga": 0,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.6624,
+   "profit_per_day": 214506,
+   "van_km_per_day": 182.5,
+   "violations": 9,
+   "quiet_excess_per_day": 106.7,
+   "incentives_per_day": 0,
+   "score": 59.17
+  },
+  {
+   "mask": "0000101",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 0,
+    "ga": 0,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.6701,
+   "profit_per_day": 216555,
+   "van_km_per_day": 180.2,
+   "violations": 6,
+   "quiet_excess_per_day": 84.6,
+   "incentives_per_day": 702,
+   "score": 60.85
+  },
+  {
+   "mask": "0000110",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 0,
+    "ga": 0,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7139,
+   "profit_per_day": 231332,
+   "van_km_per_day": 203.4,
+   "violations": 0,
+   "quiet_excess_per_day": 102.0,
+   "incentives_per_day": 0,
+   "score": 65.29
+  },
+  {
+   "mask": "0000111",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 0,
+    "ga": 0,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.6943,
+   "profit_per_day": 224477,
+   "van_km_per_day": 196.2,
+   "violations": 1,
+   "quiet_excess_per_day": 81.0,
+   "incentives_per_day": 740,
+   "score": 63.74
+  },
+  {
+   "mask": "0001000",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 0,
+    "ga": 1,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.6822,
+   "profit_per_day": 225590,
+   "van_km_per_day": 160.1,
+   "violations": 32,
+   "quiet_excess_per_day": 82.3,
+   "incentives_per_day": 0,
+   "score": 58.8
+  },
+  {
+   "mask": "0001001",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 0,
+    "ga": 1,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.6915,
+   "profit_per_day": 227181,
+   "van_km_per_day": 163.4,
+   "violations": 29,
+   "quiet_excess_per_day": 93.3,
+   "incentives_per_day": 671,
+   "score": 59.87
+  },
+  {
+   "mask": "0001010",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 0,
+    "ga": 1,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7117,
+   "profit_per_day": 234732,
+   "van_km_per_day": 169.9,
+   "violations": 22,
+   "quiet_excess_per_day": 106.6,
+   "incentives_per_day": 0,
+   "score": 62.5
+  },
+  {
+   "mask": "0001011",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 0,
+    "ga": 1,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.734,
+   "profit_per_day": 240385,
+   "van_km_per_day": 192.1,
+   "violations": 20,
+   "quiet_excess_per_day": 128.4,
+   "incentives_per_day": 759,
+   "score": 64.13
+  },
+  {
+   "mask": "0001100",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 0,
+    "ga": 1,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7401,
+   "profit_per_day": 240940,
+   "van_km_per_day": 209.3,
+   "violations": 7,
+   "quiet_excess_per_day": 98.3,
+   "incentives_per_day": 0,
+   "score": 66.86
+  },
+  {
+   "mask": "0001101",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 0,
+    "ga": 1,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7396,
+   "profit_per_day": 240247,
+   "van_km_per_day": 207.2,
+   "violations": 5,
+   "quiet_excess_per_day": 94.4,
+   "incentives_per_day": 721,
+   "score": 67.22
+  },
+  {
+   "mask": "0001110",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 0,
+    "ga": 1,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7441,
+   "profit_per_day": 241530,
+   "van_km_per_day": 218.1,
+   "violations": 0,
+   "quiet_excess_per_day": 89.7,
+   "incentives_per_day": 0,
+   "score": 68.25
+  },
+  {
+   "mask": "0001111",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 0,
+    "ga": 1,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7526,
+   "profit_per_day": 243345,
+   "van_km_per_day": 226.8,
+   "violations": 0,
+   "quiet_excess_per_day": 93.8,
+   "incentives_per_day": 795,
+   "score": 68.85
+  },
+  {
+   "mask": "0010000",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 1,
+    "ga": 0,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.6756,
+   "profit_per_day": 220643,
+   "van_km_per_day": 189.2,
+   "violations": 17,
+   "quiet_excess_per_day": 117.8,
+   "incentives_per_day": 0,
+   "score": 58.99
+  },
+  {
+   "mask": "0010001",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 1,
+    "ga": 0,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.6955,
+   "profit_per_day": 227724,
+   "van_km_per_day": 183.2,
+   "violations": 24,
+   "quiet_excess_per_day": 116.0,
+   "incentives_per_day": 710,
+   "score": 60.13
+  },
+  {
+   "mask": "0010010",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 1,
+    "ga": 0,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.6743,
+   "profit_per_day": 221229,
+   "van_km_per_day": 179.2,
+   "violations": 25,
+   "quiet_excess_per_day": 77.4,
+   "incentives_per_day": 0,
+   "score": 58.73
+  },
+  {
+   "mask": "0010011",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 1,
+    "ga": 0,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.6991,
+   "profit_per_day": 227088,
+   "van_km_per_day": 198.4,
+   "violations": 15,
+   "quiet_excess_per_day": 73.2,
+   "incentives_per_day": 726,
+   "score": 62.33
+  },
+  {
+   "mask": "0010100",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 1,
+    "ga": 0,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.6927,
+   "profit_per_day": 224622,
+   "van_km_per_day": 205.8,
+   "violations": 8,
+   "quiet_excess_per_day": 105.6,
+   "incentives_per_day": 0,
+   "score": 61.9
+  },
+  {
+   "mask": "0010101",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 1,
+    "ga": 0,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7066,
+   "profit_per_day": 228954,
+   "van_km_per_day": 204.4,
+   "violations": 6,
+   "quiet_excess_per_day": 129.9,
+   "incentives_per_day": 747,
+   "score": 63.11
+  },
+  {
+   "mask": "0010110",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 1,
+    "ga": 0,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.6854,
+   "profit_per_day": 220308,
+   "van_km_per_day": 216.0,
+   "violations": 1,
+   "quiet_excess_per_day": 86.8,
+   "incentives_per_day": 0,
+   "score": 62.34
+  },
+  {
+   "mask": "0010111",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 1,
+    "ga": 0,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.719,
+   "profit_per_day": 231392,
+   "van_km_per_day": 220.2,
+   "violations": 1,
+   "quiet_excess_per_day": 86.8,
+   "incentives_per_day": 762,
+   "score": 65.61
+  },
+  {
+   "mask": "0011000",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 1,
+    "ga": 1,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.691,
+   "profit_per_day": 227939,
+   "van_km_per_day": 176.0,
+   "violations": 28,
+   "quiet_excess_per_day": 101.4,
+   "incentives_per_day": 0,
+   "score": 59.56
+  },
+  {
+   "mask": "0011001",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 1,
+    "ga": 1,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.6807,
+   "profit_per_day": 224110,
+   "van_km_per_day": 167.3,
+   "violations": 35,
+   "quiet_excess_per_day": 83.4,
+   "incentives_per_day": 686,
+   "score": 58.06
+  },
+  {
+   "mask": "0011010",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 1,
+    "ga": 1,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.6936,
+   "profit_per_day": 228758,
+   "van_km_per_day": 172.0,
+   "violations": 32,
+   "quiet_excess_per_day": 81.5,
+   "incentives_per_day": 0,
+   "score": 59.72
+  },
+  {
+   "mask": "0011011",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 1,
+    "ga": 1,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.682,
+   "profit_per_day": 223893,
+   "van_km_per_day": 172.8,
+   "violations": 26,
+   "quiet_excess_per_day": 78.9,
+   "incentives_per_day": 727,
+   "score": 59.46
+  },
+  {
+   "mask": "0011100",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 1,
+    "ga": 1,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7411,
+   "profit_per_day": 240531,
+   "van_km_per_day": 222.6,
+   "violations": 4,
+   "quiet_excess_per_day": 92.2,
+   "incentives_per_day": 0,
+   "score": 67.25
+  },
+  {
+   "mask": "0011101",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 1,
+    "ga": 1,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7451,
+   "profit_per_day": 241743,
+   "van_km_per_day": 220.9,
+   "violations": 8,
+   "quiet_excess_per_day": 113.6,
+   "incentives_per_day": 729,
+   "score": 66.68
+  },
+  {
+   "mask": "0011110",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 1,
+    "ga": 1,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7267,
+   "profit_per_day": 235573,
+   "van_km_per_day": 213.3,
+   "violations": 2,
+   "quiet_excess_per_day": 97.1,
+   "incentives_per_day": 0,
+   "score": 66.17
+  },
+  {
+   "mask": "0011111",
+   "features": {
+    "nn": 0,
+    "aco": 0,
+    "explore": 1,
+    "ga": 1,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.737,
+   "profit_per_day": 238206,
+   "van_km_per_day": 226.6,
+   "violations": 1,
+   "quiet_excess_per_day": 90.7,
+   "incentives_per_day": 778,
+   "score": 67.21
+  },
+  {
+   "mask": "0100000",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 0,
+    "ga": 0,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7158,
+   "profit_per_day": 235643,
+   "van_km_per_day": 185.5,
+   "violations": 19,
+   "quiet_excess_per_day": 111.9,
+   "incentives_per_day": 0,
+   "score": 62.92
+  },
+  {
+   "mask": "0100001",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 0,
+    "ga": 0,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7221,
+   "profit_per_day": 237409,
+   "van_km_per_day": 187.3,
+   "violations": 18,
+   "quiet_excess_per_day": 111.9,
+   "incentives_per_day": 465,
+   "score": 63.65
+  },
+  {
+   "mask": "0100010",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 0,
+    "ga": 0,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.737,
+   "profit_per_day": 242035,
+   "van_km_per_day": 200.3,
+   "violations": 14,
+   "quiet_excess_per_day": 106.5,
+   "incentives_per_day": 0,
+   "score": 65.56
+  },
+  {
+   "mask": "0100011",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 0,
+    "ga": 0,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7361,
+   "profit_per_day": 241174,
+   "van_km_per_day": 200.1,
+   "violations": 13,
+   "quiet_excess_per_day": 70.1,
+   "incentives_per_day": 494,
+   "score": 66.35
+  },
+  {
+   "mask": "0100100",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 0,
+    "ga": 0,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7265,
+   "profit_per_day": 237923,
+   "van_km_per_day": 198.7,
+   "violations": 11,
+   "quiet_excess_per_day": 104.6,
+   "incentives_per_day": 0,
+   "score": 65.01
+  },
+  {
+   "mask": "0100101",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 0,
+    "ga": 0,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7402,
+   "profit_per_day": 241940,
+   "van_km_per_day": 201.8,
+   "violations": 8,
+   "quiet_excess_per_day": 140.1,
+   "incentives_per_day": 484,
+   "score": 66.04
+  },
+  {
+   "mask": "0100110",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 0,
+    "ga": 0,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7465,
+   "profit_per_day": 243200,
+   "van_km_per_day": 219.6,
+   "violations": 0,
+   "quiet_excess_per_day": 81.2,
+   "incentives_per_day": 0,
+   "score": 68.63
+  },
+  {
+   "mask": "0100111",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 0,
+    "ga": 0,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7424,
+   "profit_per_day": 241450,
+   "van_km_per_day": 215.2,
+   "violations": 0,
+   "quiet_excess_per_day": 83.1,
+   "incentives_per_day": 498,
+   "score": 68.28
+  },
+  {
+   "mask": "0101000",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 0,
+    "ga": 1,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7393,
+   "profit_per_day": 244693,
+   "van_km_per_day": 187.3,
+   "violations": 26,
+   "quiet_excess_per_day": 102.6,
+   "incentives_per_day": 0,
+   "score": 64.42
+  },
+  {
+   "mask": "0101001",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 0,
+    "ga": 1,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7315,
+   "profit_per_day": 242779,
+   "van_km_per_day": 174.1,
+   "violations": 33,
+   "quiet_excess_per_day": 110.1,
+   "incentives_per_day": 456,
+   "score": 62.76
+  },
+  {
+   "mask": "0101010",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 0,
+    "ga": 1,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7386,
+   "profit_per_day": 245236,
+   "van_km_per_day": 185.6,
+   "violations": 29,
+   "quiet_excess_per_day": 85.6,
+   "incentives_per_day": 0,
+   "score": 64.3
+  },
+  {
+   "mask": "0101011",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 0,
+    "ga": 1,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7417,
+   "profit_per_day": 245256,
+   "van_km_per_day": 192.6,
+   "violations": 27,
+   "quiet_excess_per_day": 77.1,
+   "incentives_per_day": 459,
+   "score": 64.92
+  },
+  {
+   "mask": "0101100",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 0,
+    "ga": 1,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7563,
+   "profit_per_day": 247592,
+   "van_km_per_day": 210.6,
+   "violations": 9,
+   "quiet_excess_per_day": 100.5,
+   "incentives_per_day": 0,
+   "score": 68.13
+  },
+  {
+   "mask": "0101101",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 0,
+    "ga": 1,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7606,
+   "profit_per_day": 249058,
+   "van_km_per_day": 208.0,
+   "violations": 9,
+   "quiet_excess_per_day": 116.3,
+   "incentives_per_day": 475,
+   "score": 68.29
+  },
+  {
+   "mask": "0101110",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 0,
+    "ga": 1,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7698,
+   "profit_per_day": 250912,
+   "van_km_per_day": 230.5,
+   "violations": 0,
+   "quiet_excess_per_day": 82.9,
+   "incentives_per_day": 0,
+   "score": 70.71
+  },
+  {
+   "mask": "0101111",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 0,
+    "ga": 1,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7719,
+   "profit_per_day": 251475,
+   "van_km_per_day": 229.9,
+   "violations": 0,
+   "quiet_excess_per_day": 93.7,
+   "incentives_per_day": 488,
+   "score": 70.72
+  },
+  {
+   "mask": "0110000",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 1,
+    "ga": 0,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.715,
+   "profit_per_day": 235742,
+   "van_km_per_day": 186.0,
+   "violations": 25,
+   "quiet_excess_per_day": 185.8,
+   "incentives_per_day": 0,
+   "score": 60.49
+  },
+  {
+   "mask": "0110001",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 1,
+    "ga": 0,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7265,
+   "profit_per_day": 238176,
+   "van_km_per_day": 197.9,
+   "violations": 20,
+   "quiet_excess_per_day": 125.5,
+   "incentives_per_day": 464,
+   "score": 63.32
+  },
+  {
+   "mask": "0110010",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 1,
+    "ga": 0,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7319,
+   "profit_per_day": 240012,
+   "van_km_per_day": 204.8,
+   "violations": 15,
+   "quiet_excess_per_day": 76.7,
+   "incentives_per_day": 0,
+   "score": 65.42
+  },
+  {
+   "mask": "0110011",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 1,
+    "ga": 0,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7234,
+   "profit_per_day": 237727,
+   "van_km_per_day": 194.1,
+   "violations": 20,
+   "quiet_excess_per_day": 80.7,
+   "incentives_per_day": 498,
+   "score": 63.99
+  },
+  {
+   "mask": "0110100",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 1,
+    "ga": 0,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7308,
+   "profit_per_day": 238697,
+   "van_km_per_day": 212.4,
+   "violations": 10,
+   "quiet_excess_per_day": 181.6,
+   "incentives_per_day": 0,
+   "score": 63.78
+  },
+  {
+   "mask": "0110101",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 1,
+    "ga": 0,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7442,
+   "profit_per_day": 242995,
+   "van_km_per_day": 212.9,
+   "violations": 9,
+   "quiet_excess_per_day": 131.1,
+   "incentives_per_day": 451,
+   "score": 66.25
+  },
+  {
+   "mask": "0110110",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 1,
+    "ga": 0,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7376,
+   "profit_per_day": 239531,
+   "van_km_per_day": 218.4,
+   "violations": 0,
+   "quiet_excess_per_day": 88.9,
+   "incentives_per_day": 0,
+   "score": 67.61
+  },
+  {
+   "mask": "0110111",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 1,
+    "ga": 0,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7232,
+   "profit_per_day": 234177,
+   "van_km_per_day": 217.7,
+   "violations": 1,
+   "quiet_excess_per_day": 90.2,
+   "incentives_per_day": 516,
+   "score": 66.02
+  },
+  {
+   "mask": "0111000",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 1,
+    "ga": 1,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.6986,
+   "profit_per_day": 230691,
+   "van_km_per_day": 177.1,
+   "violations": 29,
+   "quiet_excess_per_day": 211.6,
+   "incentives_per_day": 0,
+   "score": 57.94
+  },
+  {
+   "mask": "0111001",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 1,
+    "ga": 1,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7089,
+   "profit_per_day": 234764,
+   "van_km_per_day": 170.7,
+   "violations": 31,
+   "quiet_excess_per_day": 126.6,
+   "incentives_per_day": 416,
+   "score": 60.51
+  },
+  {
+   "mask": "0111010",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 1,
+    "ga": 1,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7082,
+   "profit_per_day": 234032,
+   "van_km_per_day": 179.4,
+   "violations": 28,
+   "quiet_excess_per_day": 72.2,
+   "incentives_per_day": 0,
+   "score": 61.79
+  },
+  {
+   "mask": "0111011",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 1,
+    "ga": 1,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7242,
+   "profit_per_day": 238950,
+   "van_km_per_day": 187.9,
+   "violations": 27,
+   "quiet_excess_per_day": 67.4,
+   "incentives_per_day": 474,
+   "score": 63.46
+  },
+  {
+   "mask": "0111100",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 1,
+    "ga": 1,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7642,
+   "profit_per_day": 249508,
+   "van_km_per_day": 225.5,
+   "violations": 6,
+   "quiet_excess_per_day": 147.3,
+   "incentives_per_day": 0,
+   "score": 68.1
+  },
+  {
+   "mask": "0111101",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 1,
+    "ga": 1,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7558,
+   "profit_per_day": 246825,
+   "van_km_per_day": 222.6,
+   "violations": 10,
+   "quiet_excess_per_day": 117.3,
+   "incentives_per_day": 448,
+   "score": 67.36
+  },
+  {
+   "mask": "0111110",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 1,
+    "ga": 1,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7655,
+   "profit_per_day": 249213,
+   "van_km_per_day": 233.7,
+   "violations": 0,
+   "quiet_excess_per_day": 96.8,
+   "incentives_per_day": 0,
+   "score": 69.94
+  },
+  {
+   "mask": "0111111",
+   "features": {
+    "nn": 0,
+    "aco": 1,
+    "explore": 1,
+    "ga": 1,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7694,
+   "profit_per_day": 250533,
+   "van_km_per_day": 231.4,
+   "violations": 0,
+   "quiet_excess_per_day": 93.1,
+   "incentives_per_day": 496,
+   "score": 70.45
+  },
+  {
+   "mask": "1000000",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 0,
+    "ga": 0,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7266,
+   "profit_per_day": 240548,
+   "van_km_per_day": 177.6,
+   "violations": 26,
+   "quiet_excess_per_day": 100.3,
+   "incentives_per_day": 0,
+   "score": 63.39
+  },
+  {
+   "mask": "1000001",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 0,
+    "ga": 0,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7176,
+   "profit_per_day": 236798,
+   "van_km_per_day": 170.5,
+   "violations": 26,
+   "quiet_excess_per_day": 69.1,
+   "incentives_per_day": 734,
+   "score": 63.26
+  },
+  {
+   "mask": "1000010",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 0,
+    "ga": 0,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7281,
+   "profit_per_day": 240130,
+   "van_km_per_day": 188.4,
+   "violations": 18,
+   "quiet_excess_per_day": 68.2,
+   "incentives_per_day": 0,
+   "score": 65.1
+  },
+  {
+   "mask": "1000011",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 0,
+    "ga": 0,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7294,
+   "profit_per_day": 239626,
+   "van_km_per_day": 186.3,
+   "violations": 15,
+   "quiet_excess_per_day": 74.4,
+   "incentives_per_day": 777,
+   "score": 65.58
+  },
+  {
+   "mask": "1000100",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 0,
+    "ga": 0,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7366,
+   "profit_per_day": 241243,
+   "van_km_per_day": 200.7,
+   "violations": 10,
+   "quiet_excess_per_day": 112.2,
+   "incentives_per_day": 0,
+   "score": 65.97
+  },
+  {
+   "mask": "1000101",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 0,
+    "ga": 0,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7298,
+   "profit_per_day": 238207,
+   "van_km_per_day": 195.0,
+   "violations": 8,
+   "quiet_excess_per_day": 62.1,
+   "incentives_per_day": 745,
+   "score": 66.69
+  },
+  {
+   "mask": "1000110",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 0,
+    "ga": 0,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7397,
+   "profit_per_day": 241528,
+   "van_km_per_day": 207.6,
+   "violations": 0,
+   "quiet_excess_per_day": 75.1,
+   "incentives_per_day": 0,
+   "score": 68.32
+  },
+  {
+   "mask": "1000111",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 0,
+    "ga": 0,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7477,
+   "profit_per_day": 243054,
+   "van_km_per_day": 210.3,
+   "violations": 0,
+   "quiet_excess_per_day": 92.9,
+   "incentives_per_day": 794,
+   "score": 68.71
+  },
+  {
+   "mask": "1001000",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 0,
+    "ga": 1,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.743,
+   "profit_per_day": 246428,
+   "van_km_per_day": 183.2,
+   "violations": 28,
+   "quiet_excess_per_day": 77.6,
+   "incentives_per_day": 0,
+   "score": 65.09
+  },
+  {
+   "mask": "1001001",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 0,
+    "ga": 1,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7444,
+   "profit_per_day": 247843,
+   "van_km_per_day": 167.7,
+   "violations": 35,
+   "quiet_excess_per_day": 95.9,
+   "incentives_per_day": 751,
+   "score": 64.17
+  },
+  {
+   "mask": "1001010",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 0,
+    "ga": 1,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7509,
+   "profit_per_day": 248536,
+   "van_km_per_day": 189.9,
+   "violations": 23,
+   "quiet_excess_per_day": 79.4,
+   "incentives_per_day": 0,
+   "score": 66.42
+  },
+  {
+   "mask": "1001011",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 0,
+    "ga": 1,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7497,
+   "profit_per_day": 248119,
+   "van_km_per_day": 188.3,
+   "violations": 24,
+   "quiet_excess_per_day": 82.6,
+   "incentives_per_day": 788,
+   "score": 66.12
+  },
+  {
+   "mask": "1001100",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 0,
+    "ga": 1,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7534,
+   "profit_per_day": 246920,
+   "van_km_per_day": 208.1,
+   "violations": 9,
+   "quiet_excess_per_day": 86.8,
+   "incentives_per_day": 0,
+   "score": 68.15
+  },
+  {
+   "mask": "1001101",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 0,
+    "ga": 1,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7607,
+   "profit_per_day": 249155,
+   "van_km_per_day": 204.4,
+   "violations": 10,
+   "quiet_excess_per_day": 94.7,
+   "incentives_per_day": 809,
+   "score": 68.66
+  },
+  {
+   "mask": "1001110",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 0,
+    "ga": 1,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7601,
+   "profit_per_day": 247983,
+   "van_km_per_day": 223.3,
+   "violations": 0,
+   "quiet_excess_per_day": 77.9,
+   "incentives_per_day": 0,
+   "score": 69.99
+  },
+  {
+   "mask": "1001111",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 0,
+    "ga": 1,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.766,
+   "profit_per_day": 249703,
+   "van_km_per_day": 225.2,
+   "violations": 0,
+   "quiet_excess_per_day": 72.9,
+   "incentives_per_day": 804,
+   "score": 70.64
+  },
+  {
+   "mask": "1010000",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 1,
+    "ga": 0,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7156,
+   "profit_per_day": 237115,
+   "van_km_per_day": 173.6,
+   "violations": 29,
+   "quiet_excess_per_day": 74.0,
+   "incentives_per_day": 0,
+   "score": 62.46
+  },
+  {
+   "mask": "1010001",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 1,
+    "ga": 0,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.6892,
+   "profit_per_day": 227813,
+   "van_km_per_day": 176.4,
+   "violations": 31,
+   "quiet_excess_per_day": 76.0,
+   "incentives_per_day": 691,
+   "score": 59.44
+  },
+  {
+   "mask": "1010010",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 1,
+    "ga": 0,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7209,
+   "profit_per_day": 237083,
+   "van_km_per_day": 193.0,
+   "violations": 21,
+   "quiet_excess_per_day": 60.6,
+   "incentives_per_day": 0,
+   "score": 64.02
+  },
+  {
+   "mask": "1010011",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 1,
+    "ga": 0,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7301,
+   "profit_per_day": 240148,
+   "van_km_per_day": 193.8,
+   "violations": 20,
+   "quiet_excess_per_day": 57.2,
+   "incentives_per_day": 764,
+   "score": 65.13
+  },
+  {
+   "mask": "1010100",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 1,
+    "ga": 0,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.739,
+   "profit_per_day": 240580,
+   "van_km_per_day": 220.6,
+   "violations": 3,
+   "quiet_excess_per_day": 85.6,
+   "incentives_per_day": 0,
+   "score": 67.35
+  },
+  {
+   "mask": "1010101",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 1,
+    "ga": 0,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7277,
+   "profit_per_day": 236610,
+   "van_km_per_day": 208.3,
+   "violations": 7,
+   "quiet_excess_per_day": 81.8,
+   "incentives_per_day": 746,
+   "score": 65.97
+  },
+  {
+   "mask": "1010110",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 1,
+    "ga": 0,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7331,
+   "profit_per_day": 237931,
+   "van_km_per_day": 218.8,
+   "violations": 0,
+   "quiet_excess_per_day": 79.1,
+   "incentives_per_day": 0,
+   "score": 67.35
+  },
+  {
+   "mask": "1010111",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 1,
+    "ga": 0,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7421,
+   "profit_per_day": 240683,
+   "van_km_per_day": 218.4,
+   "violations": 0,
+   "quiet_excess_per_day": 62.7,
+   "incentives_per_day": 805,
+   "score": 68.58
+  },
+  {
+   "mask": "1011000",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 1,
+    "ga": 1,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.6881,
+   "profit_per_day": 227484,
+   "van_km_per_day": 173.4,
+   "violations": 27,
+   "quiet_excess_per_day": 81.2,
+   "incentives_per_day": 0,
+   "score": 59.86
+  },
+  {
+   "mask": "1011001",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 1,
+    "ga": 1,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7285,
+   "profit_per_day": 240916,
+   "van_km_per_day": 180.0,
+   "violations": 32,
+   "quiet_excess_per_day": 81.0,
+   "incentives_per_day": 739,
+   "score": 63.06
+  },
+  {
+   "mask": "1011010",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 1,
+    "ga": 1,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7285,
+   "profit_per_day": 241868,
+   "van_km_per_day": 177.3,
+   "violations": 28,
+   "quiet_excess_per_day": 68.9,
+   "incentives_per_day": 0,
+   "score": 63.93
+  },
+  {
+   "mask": "1011011",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 1,
+    "ga": 1,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7152,
+   "profit_per_day": 237044,
+   "van_km_per_day": 168.5,
+   "violations": 31,
+   "quiet_excess_per_day": 74.2,
+   "incentives_per_day": 692,
+   "score": 62.24
+  },
+  {
+   "mask": "1011100",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 1,
+    "ga": 1,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7553,
+   "profit_per_day": 246879,
+   "van_km_per_day": 218.7,
+   "violations": 8,
+   "quiet_excess_per_day": 101.0,
+   "incentives_per_day": 0,
+   "score": 68.0
+  },
+  {
+   "mask": "1011101",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 1,
+    "ga": 1,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.764,
+   "profit_per_day": 249286,
+   "van_km_per_day": 220.6,
+   "violations": 7,
+   "quiet_excess_per_day": 80.7,
+   "incentives_per_day": 784,
+   "score": 69.38
+  },
+  {
+   "mask": "1011110",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 1,
+    "ga": 1,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7637,
+   "profit_per_day": 248861,
+   "van_km_per_day": 232.4,
+   "violations": 1,
+   "quiet_excess_per_day": 76.0,
+   "incentives_per_day": 0,
+   "score": 70.05
+  },
+  {
+   "mask": "1011111",
+   "features": {
+    "nn": 1,
+    "aco": 0,
+    "explore": 1,
+    "ga": 1,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7672,
+   "profit_per_day": 249456,
+   "van_km_per_day": 227.1,
+   "violations": 1,
+   "quiet_excess_per_day": 74.8,
+   "incentives_per_day": 780,
+   "score": 70.54
+  },
+  {
+   "mask": "1100000",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 0,
+    "ga": 0,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7237,
+   "profit_per_day": 239584,
+   "van_km_per_day": 187.6,
+   "violations": 22,
+   "quiet_excess_per_day": 86.8,
+   "incentives_per_day": 0,
+   "score": 63.74
+  },
+  {
+   "mask": "1100001",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 0,
+    "ga": 0,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7267,
+   "profit_per_day": 241331,
+   "van_km_per_day": 175.8,
+   "violations": 27,
+   "quiet_excess_per_day": 84.6,
+   "incentives_per_day": 524,
+   "score": 63.6
+  },
+  {
+   "mask": "1100010",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 0,
+    "ga": 0,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7299,
+   "profit_per_day": 241142,
+   "van_km_per_day": 189.8,
+   "violations": 21,
+   "quiet_excess_per_day": 74.7,
+   "incentives_per_day": 0,
+   "score": 64.7
+  },
+  {
+   "mask": "1100011",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 0,
+    "ga": 0,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7217,
+   "profit_per_day": 238453,
+   "van_km_per_day": 183.2,
+   "violations": 25,
+   "quiet_excess_per_day": 58.4,
+   "incentives_per_day": 531,
+   "score": 63.77
+  },
+  {
+   "mask": "1100100",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 0,
+    "ga": 0,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7329,
+   "profit_per_day": 240442,
+   "van_km_per_day": 203.1,
+   "violations": 9,
+   "quiet_excess_per_day": 94.5,
+   "incentives_per_day": 0,
+   "score": 66.05
+  },
+  {
+   "mask": "1100101",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 0,
+    "ga": 0,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7389,
+   "profit_per_day": 243436,
+   "van_km_per_day": 193.5,
+   "violations": 13,
+   "quiet_excess_per_day": 87.6,
+   "incentives_per_day": 517,
+   "score": 66.41
+  },
+  {
+   "mask": "1100110",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 0,
+    "ga": 0,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7432,
+   "profit_per_day": 242501,
+   "van_km_per_day": 213.0,
+   "violations": 0,
+   "quiet_excess_per_day": 64.0,
+   "incentives_per_day": 0,
+   "score": 68.78
+  },
+  {
+   "mask": "1100111",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 0,
+    "ga": 0,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.745,
+   "profit_per_day": 243232,
+   "van_km_per_day": 208.5,
+   "violations": 0,
+   "quiet_excess_per_day": 59.1,
+   "incentives_per_day": 565,
+   "score": 69.15
+  },
+  {
+   "mask": "1101000",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 0,
+    "ga": 1,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7449,
+   "profit_per_day": 249579,
+   "van_km_per_day": 172.2,
+   "violations": 35,
+   "quiet_excess_per_day": 98.4,
+   "incentives_per_day": 0,
+   "score": 64.08
+  },
+  {
+   "mask": "1101001",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 0,
+    "ga": 1,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7197,
+   "profit_per_day": 240005,
+   "van_km_per_day": 165.3,
+   "violations": 33,
+   "quiet_excess_per_day": 93.9,
+   "incentives_per_day": 484,
+   "score": 62.07
+  },
+  {
+   "mask": "1101010",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 0,
+    "ga": 1,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7358,
+   "profit_per_day": 243921,
+   "van_km_per_day": 181.5,
+   "violations": 24,
+   "quiet_excess_per_day": 75.9,
+   "incentives_per_day": 0,
+   "score": 65.0
+  },
+  {
+   "mask": "1101011",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 0,
+    "ga": 1,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7388,
+   "profit_per_day": 246204,
+   "van_km_per_day": 174.7,
+   "violations": 30,
+   "quiet_excess_per_day": 65.6,
+   "incentives_per_day": 529,
+   "score": 64.79
+  },
+  {
+   "mask": "1101100",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 0,
+    "ga": 1,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7579,
+   "profit_per_day": 251034,
+   "van_km_per_day": 193.0,
+   "violations": 15,
+   "quiet_excess_per_day": 103.6,
+   "incentives_per_day": 0,
+   "score": 67.71
+  },
+  {
+   "mask": "1101101",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 0,
+    "ga": 1,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7671,
+   "profit_per_day": 253778,
+   "van_km_per_day": 197.8,
+   "violations": 17,
+   "quiet_excess_per_day": 109.6,
+   "incentives_per_day": 522,
+   "score": 68.14
+  },
+  {
+   "mask": "1101110",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 0,
+    "ga": 1,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7743,
+   "profit_per_day": 253916,
+   "van_km_per_day": 222.4,
+   "violations": 0,
+   "quiet_excess_per_day": 78.2,
+   "incentives_per_day": 0,
+   "score": 71.42
+  },
+  {
+   "mask": "1101111",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 0,
+    "ga": 1,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7749,
+   "profit_per_day": 253927,
+   "van_km_per_day": 220.7,
+   "violations": 0,
+   "quiet_excess_per_day": 66.9,
+   "incentives_per_day": 576,
+   "score": 71.74
+  },
+  {
+   "mask": "1110000",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 1,
+    "ga": 0,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.6805,
+   "profit_per_day": 224574,
+   "van_km_per_day": 174.1,
+   "violations": 33,
+   "quiet_excess_per_day": 103.6,
+   "incentives_per_day": 0,
+   "score": 57.78
+  },
+  {
+   "mask": "1110001",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 1,
+    "ga": 0,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7215,
+   "profit_per_day": 238377,
+   "van_km_per_day": 186.0,
+   "violations": 29,
+   "quiet_excess_per_day": 141.0,
+   "incentives_per_day": 500,
+   "score": 61.47
+  },
+  {
+   "mask": "1110010",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 1,
+    "ga": 0,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.72,
+   "profit_per_day": 237392,
+   "van_km_per_day": 189.3,
+   "violations": 22,
+   "quiet_excess_per_day": 89.4,
+   "incentives_per_day": 0,
+   "score": 63.28
+  },
+  {
+   "mask": "1110011",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 1,
+    "ga": 0,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7186,
+   "profit_per_day": 236540,
+   "van_km_per_day": 189.8,
+   "violations": 23,
+   "quiet_excess_per_day": 61.6,
+   "incentives_per_day": 539,
+   "score": 63.55
+  },
+  {
+   "mask": "1110100",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 1,
+    "ga": 0,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7287,
+   "profit_per_day": 237917,
+   "van_km_per_day": 213.3,
+   "violations": 7,
+   "quiet_excess_per_day": 178.4,
+   "incentives_per_day": 0,
+   "score": 64.03
+  },
+  {
+   "mask": "1110101",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 1,
+    "ga": 0,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7399,
+   "profit_per_day": 241969,
+   "van_km_per_day": 212.0,
+   "violations": 14,
+   "quiet_excess_per_day": 162.0,
+   "incentives_per_day": 538,
+   "score": 64.51
+  },
+  {
+   "mask": "1110110",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 1,
+    "ga": 0,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7432,
+   "profit_per_day": 241633,
+   "van_km_per_day": 227.3,
+   "violations": 0,
+   "quiet_excess_per_day": 96.3,
+   "incentives_per_day": 0,
+   "score": 67.85
+  },
+  {
+   "mask": "1110111",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 1,
+    "ga": 0,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.743,
+   "profit_per_day": 241434,
+   "van_km_per_day": 222.6,
+   "violations": 0,
+   "quiet_excess_per_day": 71.6,
+   "incentives_per_day": 596,
+   "score": 68.42
+  },
+  {
+   "mask": "1111000",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 1,
+    "ga": 1,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7256,
+   "profit_per_day": 242035,
+   "van_km_per_day": 172.7,
+   "violations": 36,
+   "quiet_excess_per_day": 111.2,
+   "incentives_per_day": 0,
+   "score": 61.74
+  },
+  {
+   "mask": "1111001",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 1,
+    "ga": 1,
+    "events": 0,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7354,
+   "profit_per_day": 245098,
+   "van_km_per_day": 172.0,
+   "violations": 40,
+   "quiet_excess_per_day": 110.2,
+   "incentives_per_day": 497,
+   "score": 62.18
+  },
+  {
+   "mask": "1111010",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 1,
+    "ga": 1,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7194,
+   "profit_per_day": 238434,
+   "van_km_per_day": 180.9,
+   "violations": 29,
+   "quiet_excess_per_day": 76.1,
+   "incentives_per_day": 0,
+   "score": 62.66
+  },
+  {
+   "mask": "1111011",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 1,
+    "ga": 1,
+    "events": 0,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.7531,
+   "profit_per_day": 249852,
+   "van_km_per_day": 191.9,
+   "violations": 28,
+   "quiet_excess_per_day": 76.1,
+   "incentives_per_day": 563,
+   "score": 65.95
+  },
+  {
+   "mask": "1111100",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 1,
+    "ga": 1,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 0
+   },
+   "served_rate": 0.7715,
+   "profit_per_day": 252992,
+   "van_km_per_day": 223.1,
+   "violations": 8,
+   "quiet_excess_per_day": 110.0,
+   "incentives_per_day": 0,
+   "score": 69.35
+  },
+  {
+   "mask": "1111101",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 1,
+    "ga": 1,
+    "events": 1,
+    "quiet": 0,
+    "bonus": 1
+   },
+   "served_rate": 0.7715,
+   "profit_per_day": 253147,
+   "van_km_per_day": 220.0,
+   "violations": 9,
+   "quiet_excess_per_day": 110.3,
+   "incentives_per_day": 577,
+   "score": 69.26
+  },
+  {
+   "mask": "1111110",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 1,
+    "ga": 1,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 0
+   },
+   "served_rate": 0.7757,
+   "profit_per_day": 253129,
+   "van_km_per_day": 240.2,
+   "violations": 0,
+   "quiet_excess_per_day": 77.0,
+   "incentives_per_day": 0,
+   "score": 71.23
+  },
+  {
+   "mask": "1111111",
+   "features": {
+    "nn": 1,
+    "aco": 1,
+    "explore": 1,
+    "ga": 1,
+    "events": 1,
+    "quiet": 1,
+    "bonus": 1
+   },
+   "served_rate": 0.776,
+   "profit_per_day": 253087,
+   "van_km_per_day": 236.2,
+   "violations": 0,
+   "quiet_excess_per_day": 77.0,
+   "incentives_per_day": 595,
+   "score": 71.34
+  }
+ ],
+ "shapley": {
+  "served_rate": {
+   "nn": 0.023405476190476202,
+   "aco": 0.022122142857142847,
+   "explore": -0.002607857142857164,
+   "ga": 0.022447142857142856,
+   "events": 0.021150476190476178,
+   "quiet": 0.008138809523809513,
+   "bonus": 0.002343809523809538
+  },
+  "profit_per_day": {
+   "nn": 9450.369047619046,
+   "aco": 8624.85238095238,
+   "explore": -1217.964285714286,
+   "ga": 8878.069047619048,
+   "events": 4098.935714285714,
+   "quiet": 2189.4690476190476,
+   "bonus": 523.2690476190476
+  },
+  "van_km_per_day": {
+   "nn": -0.08833333333333626,
+   "aco": 5.776666666666667,
+   "explore": 8.115,
+   "ga": 0.05499999999999816,
+   "events": 30.01166666666667,
+   "quiet": 8.758333333333331,
+   "bonus": -1.9283333333333352
+  },
+  "violations": {
+   "nn": 3.195238095238096,
+   "aco": 1.1785714285714286,
+   "explore": 1.161904761904762,
+   "ga": 5.161904761904758,
+   "events": -19.738095238095234,
+   "quiet": -5.954761904761905,
+   "bonus": -0.0047619047619046895
+  },
+  "quiet_excess_per_day": {
+   "nn": -11.633809523809521,
+   "aco": 13.57285714285714,
+   "explore": 12.429523809523804,
+   "ga": -1.1438095238095245,
+   "events": 6.779523809523811,
+   "quiet": -25.203809523809518,
+   "bonus": -0.8004761904761899
+  },
+  "incentives_per_day": {
+   "nn": 33.90238095238095,
+   "aco": -109.51428571428572,
+   "explore": 4.402380952380952,
+   "ga": 0.40238095238095245,
+   "events": 18.319047619047623,
+   "quiet": 16.76904761904762,
+   "bonus": 630.7190476190476
+  },
+  "score": {
+   "nn": 2.118952380952382,
+   "aco": 1.6576190476190487,
+   "explore": -0.8383809523809507,
+   "ga": 1.5301190476190474,
+   "events": 4.198952380952381,
+   "quiet": 1.9937857142857143,
+   "bonus": 0.28895238095238157
+  }
+ }
+}

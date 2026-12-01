@@ -239,7 +239,8 @@ class SmartPolicy(Policy):
     def __init__(self, city, model, explore=True, eps_start=0.30, eps_min=0.04,
                  cooling=0.80, warm_days=7, reheat=1.6, k_cov=1.4, ucb_c=1.0,
                  sigma_km=1.5, budget=None, name=None, seed=0, aco_w=0.3, holiday_rules=True,
-                 idle_explore=True, event_aware=True):
+                 idle_explore=True, event_aware=True, use_nn=True, use_aco=True, quiet_aware=True,
+                 incentives=True):
         self.city, self.model = city, model
         self.explore = explore
         self.eps_start, self.eps_min, self.cooling = eps_start, eps_min, cooling
@@ -255,6 +256,10 @@ class SmartPolicy(Policy):
         # city events (announced by the city): closed zones today, today's road network,
         # zones hit by a temporary event (not learned from, so the system returns afterwards)
         self.event_aware = event_aware
+        self.use_nn, self.use_aco = use_nn, use_aco
+        self.quiet_aware, self.incentives_on = quiet_aware, incentives
+        self.quiet = []                                # [{zone, start_hour, end_hour, cap}] - quiet zones
+        self.bonus_rub = 10                            # chosen by a quick sweep (10 / 20 / 30 RUB) on another seed
         self.closed = np.zeros(city.Z, bool)
         self.temp_zones = np.zeros(city.Z, bool)
         self.D = city.road_km
@@ -268,7 +273,7 @@ class SmartPolicy(Policy):
 
     # ---------------------------------------------------------------- targets
     def _expected_departures(self, sim, day, hours):
-        if self.model.trained:
+        if self.model.trained and self.use_nn:
             return self.model.predict(day, hours).sum(1)
         # before the first training night: prior from the map (POI density)
         return sim.city.feat.sum(1) * len(hours) * 0.4
@@ -277,14 +282,18 @@ class SmartPolicy(Policy):
         slot = slot_of(hours[0])
         weekend = effective_dow(day, hours[0]) in (5, 6)
         dep = self._expected_departures(sim, day, hours)               # NN: how many
-        if self.model.trained and self.aco_w > 0 and day_kind(day, hours[0]) == "normal":
+        if self.model.trained and self.use_aco and self.aco_w > 0 and day_kind(day, hours[0]) == "normal":
             # ACO: where is it "denser" - adaptive pheromone departures for this slot
             aco = self.flow.departures(slot, weekend) * len(hours) / len(SLOT_HOURS[slot])
             dep = (1 - self.aco_w) * dep + self.aco_w * aco
-        arr = dep @ self.flow.dest_distribution(slot, weekend)          # ACO: where to
+        arr = dep @ self.flow.dest_distribution(slot, weekend) if self.use_aco else np.zeros_like(dep)  # ACO: where to
         need = self.k_cov * np.maximum(dep - 0.5 * arr, 0.25 * dep)
         if self.event_aware:
             need[self.closed] = 0.0                  # construction: nobody may park there
+        if self.quiet_aware:                         # schools / hospital / square / theatre: parking limits
+            for q in self.quiet:
+                if any(q["start_hour"] <= h < q["end_hour"] for h in hours):
+                    need[q["zone"]] = min(need[q["zone"]], q["cap"])
         if need.sum() > n_avail:
             need *= n_avail / need.sum()
         return need
@@ -294,7 +303,27 @@ class SmartPolicy(Policy):
         s = (sum(self.ucb.scores(k) for k in range(4)) / 4) if slot is None else self.ucb.scores(slot)
         if self.event_aware:
             s = np.where(self.closed, -np.inf, s)
+        if self.quiet_aware:
+            for q in self.quiet:
+                if q["cap"] == 0:
+                    s[q["zone"]] = -np.inf
         return np.argsort(s)[::-1][:n]
+
+    # ---------------------------------------------------------------- incentives
+    def bonus_zones(self, sim, day, hour, n=8):
+        """User-based rebalancing: zones where a rider who parks gets a discount - the
+        biggest expected shortages for the rest of this slot."""
+        if not self.incentives_on or not self.model.trained:
+            return {}
+        hours = [h for h in SLOT_HOURS[slot_of(hour)] if (h - hour) % 24 < 12][:4] or [hour]
+        avail = sim.available_mask()
+        cur = np.bincount(sim.pos[avail], minlength=self.city.Z)
+        need = self.targets(sim, day, hours, cur.sum())
+        gap = need - cur
+        if self.event_aware:
+            gap[self.closed] = -1
+        z = [int(x) for x in np.argsort(-gap)[:n] if gap[x] >= 1.5]
+        return {x: self.bonus_rub for x in z}
 
     def deploy(self, sim, day, ids):
         Z = self.city.Z

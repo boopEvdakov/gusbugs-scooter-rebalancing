@@ -16,6 +16,10 @@ from demand_nn import DemandModel                    # noqa: E402
 from planner import SmartPolicy                      # noqa: E402
 from routing import OPTIMIZERS, VanProblem           # noqa: E402
 
+CREW_HANDLING = {1: 1.0, 2: 0.6}
+CREW_STOP = {1: 1.0, 2: 0.75}
+FEATURES = ["nn", "aco", "explore", "ga", "events", "quiet", "bonus"]
+
 HOUR_OF = {"morning": 6, "day": None, "night": 21}
 
 
@@ -56,6 +60,7 @@ class SmartAgent:
     event_aware = True
     params = {}                     # hyper-parameter overrides (PSO), e.g. {"k_cov": 1.6, "pre_boost": 1.3}
     policy_kwargs = {}              # constructor switches, e.g. {"explore": False}
+    features = None                 # feature toggles: {"nn": 1, "aco": 0, ...} (None = all on)
 
     def reset(self, scenario):
         self.sc = scenario
@@ -65,7 +70,18 @@ class SmartAgent:
         self.depot = scenario["city"]["depot"]
         self.cap = scenario["vans"]["capacity"]
         self.m = Mirror(self.city, scenario["fleet"]["n_scooters"], scenario["days"])
-        self.pol = SmartPolicy(self.city, DemandModel(self.city), event_aware=self.event_aware, **self.policy_kwargs)
+        kw = dict(self.policy_kwargs)
+        if self.features is not None:               # feature toggles (for the "constructor" experiment)
+            F = {k: bool(self.features.get(k, 1)) for k in FEATURES}
+            kw.update(use_nn=F["nn"], use_aco=F["aco"], explore=F["explore"], quiet_aware=F["quiet"],
+                      incentives=F["bonus"])
+            self.event_aware = F["events"]
+            self.method = "GA+PMX" if F["ga"] else "greedy"
+        self.pol = SmartPolicy(self.city, DemandModel(self.city), event_aware=self.event_aware, **kw)
+        self.pol.quiet = list(scenario.get("sensitive", []))
+        self.depots = [int(d) for d in scenario["city"].get("depots", [scenario["city"]["depot"]])]
+        V = scenario["vans"]
+        self.V = V
         for k, v in self.params.items():
             if k == "pre_boost" and self.pol.rules:
                 self.pol.rules.pre_boost = v
@@ -100,26 +116,81 @@ class SmartAgent:
         self.last_routes[op] = routes
         return routes
 
+    # ------------------------------------------------------------ fleet helpers
+    def _timing(self, op):
+        crew = int(op.get("crew", self.V.get("crew", 1)))
+        return dict(stop_min=self.V["stop_min"] * CREW_STOP.get(crew, 0.75),
+                    per_scooter_min=self.V["per_scooter_min"] * CREW_HANDLING.get(crew, 0.6),
+                    reload_min=self.V["reload_min"])
+
+    def _split_vans(self, load, n_vans):
+        """Vans per depot proportional to its work (at least one where there is work)."""
+        tot = sum(load.values()) or 1
+        out, left = {}, n_vans
+        for d in sorted(load, key=lambda x: -load[x]):
+            if load[d] <= 0 or left <= 0:
+                continue
+            k = max(1, min(left, round(n_vans * load[d] / tot)))
+            out[d] = k
+            left -= k
+        return out
+
+    def _trim_quiet(self, obs, counts):
+        """Never plan more drops into a quiet zone than its limit allows right now (all scooters
+        standing there count, also discharged ones); the excess goes to the nearest allowed zone."""
+        caps = obs.get("quiet_now", {}) if self.pol.quiet_aware else {}
+        if not caps:
+            return counts
+        counts = np.array(counts, int).copy()
+        parked = np.bincount(obs["scooter_zone"][~obs["charging"]], minlength=self.city.Z)
+        closed = set(int(z) for z in obs["closed_zones"])
+        ok = [z for z in range(self.city.Z) if z not in caps and z not in closed]
+        for z, cap in caps.items():
+            allow = max(0, cap - parked[z])
+            if counts[z] > allow:
+                extra = counts[z] - allow
+                counts[z] = allow
+                counts[min(ok, key=lambda x: self.D[z, x])] += extra
+        return counts
+
+    def _wrap(self, d, stops):
+        return stops if len(self.depots) == 1 else {"depot": d, "stops": stops}
+
     def deploy(self, obs, charged_ids, op):
         self.m.sync(obs)
         self._events(obs)
         targets = np.asarray(self.pol.deploy(self.m, obs["day"], charged_ids))
-        counts = np.bincount(targets, minlength=self.city.Z)
-        tasks = []
-        for z in np.flatnonzero(counts):
-            q = int(counts[z])
-            while q > 0:
-                tasks.append((int(z), min(q, self.cap)))
-                q -= self.cap
-        prob = VanProblem(self.D, self.depot, tasks, self.cap, op["vans"], op["shift_min"], "depot")
+        cnt = self._trim_quiet(obs, np.bincount(targets, minlength=self.city.Z))
+        targets = np.repeat(np.arange(self.city.Z), cnt)
+        # each depot can only send the charged scooters that stand at it
+        pool = {d: int(sum(obs["scooter_zone"][i] == d for i in charged_ids)) for d in self.depots}
+        want = {d: {} for d in self.depots}
+        for z in sorted(targets.tolist(), key=lambda z: min(self.D[d, z] for d in self.depots)):
+            cand = [d for d in self.depots if pool[d] > 0] or self.depots
+            d = min(cand, key=lambda x: self.D[x, z])
+            want[d][z] = want[d].get(z, 0) + 1
+            pool[d] -= 1
+        vans = self._split_vans({d: sum(w.values()) for d, w in want.items()}, op["vans"])
         out = []
-        for route in self._solve(prob, op["name"]):
-            stops = []
-            for z, q in route[1:-1]:
-                stops.append({"zone": int(z), "reload": True} if z == self.depot and q == 0
-                             else {"zone": int(z), "drop": int(q)})
-            out.append(stops)
+        for d, nv in vans.items():
+            tasks = []
+            for z, q in want[d].items():
+                while q > 0:
+                    tasks.append((int(z), min(q, self.cap)))
+                    q -= self.cap
+            prob = VanProblem(self.D, d, tasks, self.cap, nv, op["shift_min"], "depot", **self._timing(op))
+            for route in self._solve(prob, op["name"]):
+                stops = [{"zone": int(z), "reload": True} if z == d and q == 0 else {"zone": int(z), "drop": int(q)}
+                         for z, q in route[1:-1]]
+                out.append(self._wrap(d, stops))
         return out
+
+    def incentives(self, obs):
+        if not self.pol.incentives_on:
+            return {}
+        self.m.sync(obs)
+        self._events(obs)
+        return self.pol.bonus_zones(self.m, obs["day"], obs["hour"])
 
     def plan(self, obs, op):
         self.m.sync(obs)
@@ -128,18 +199,39 @@ class SmartAgent:
         if plan is None:
             return []
         pick, drop = plan
+        drop = self._trim_quiet(obs, drop)
         pick_cnt = np.zeros(self.city.Z, int)
         for z, ids in pick.items():
             pick_cnt[z] = len(ids)
         tasks = [(int(z), int(pick_cnt[z])) for z in np.flatnonzero(pick_cnt)] + \
                 [(int(z), -int(drop[z])) for z in np.flatnonzero(drop)]
-        prob = VanProblem(self.D, self.depot, tasks, self.cap, op["vans"], op["shift_min"], "pd")
+        near = lambda z: min(self.depots, key=lambda d: self.D[d, z])
+        groups = {d: [t for t in tasks if near(t[0]) == d] for d in self.depots}
+        vans = self._split_vans({d: len(g) for d, g in groups.items()}, op["vans"])
         queues = {int(z): [int(i) for i in ids] for z, ids in pick.items()}
+        caps = obs.get("quiet_now", {}) if self.pol.quiet_aware else {}
+        parked = np.bincount(obs["scooter_zone"][~obs["charging"]], minlength=self.city.Z)
+        room = {int(z): max(0, c - parked[z]) for z, c in caps.items()}       # shared by all vans
+        out = []
+        for d, nv in vans.items():
+            prob = VanProblem(self.D, d, groups[d], self.cap, nv, op["shift_min"], "pd", **self._timing(op))
+            for stops in self._pd_stops(prob, op, queues, room):
+                out.append(self._wrap(d, stops))
+        return out
+
+    def _pd_stops(self, prob, op, queues, room=None):
+        room = room if room is not None else {}
         out = []
         for route in self._solve(prob, op["name"]):
             stops = []
             for z, q in route[1:-1]:
                 z, q = int(z), int(q)
+                if q < 0 and z in room:                      # quiet zone: never above its limit
+                    k = min(-q, room[z])
+                    room[z] -= k
+                    if k == 0:
+                        continue
+                    q = -k
                 st = {"zone": z, "pick": [queues[z].pop(0) for _ in range(q)]} if q > 0 else {"zone": z, "drop": -q}
                 if stops and stops[-1]["zone"] == z and "drop" in st:   # leftover unload at the last stop
                     stops[-1]["drop"] = stops[-1].get("drop", 0) + st["drop"]

@@ -153,6 +153,21 @@
   #replay .vanchip.on { border-color: #ffe066; background: #4d5fb8; }
   #replay .hint { color: #9aa6e8; }
   #mapNone, #mapSmart { background: #2b1d12; border: 4px solid #0d1435; shape-rendering: crispEdges; image-rendering: pixelated; }
+  .toggles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .tog { border: 2px solid var(--border); border-radius: 12px; padding: 10px 12px; cursor: pointer; background: #fff; user-select: none; }
+  .tog.on { border-color: #257de0; background: #f2f8ff; }
+  .tog .t1 { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+  .tog .sw { width: 40px; height: 22px; border-radius: 99px; background: #ced4da; position: relative; flex: none; transition: .15s; }
+  .tog .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: .15s; }
+  .tog.on .sw { background: #257de0; }
+  .tog.on .sw::after { left: 21px; }
+  .tog .t2 { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+  .tog .t3 { font-size: 12px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .fx { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin: 14px 0; }
+  .fx div { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+  .fx b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .fx span { font-size: 12px; color: var(--text-2); }
+  .up { color: #2b8a3e; } .down { color: #e03131; }
   @media (max-width: 820px) { .kpis, .cycle { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
@@ -250,6 +265,24 @@
     <span>🏠 жильё · <b style="color:#1c6fd1">М</b> метро · 🏢 офисы · ТЦ с полосатым козырьком · 🌳 парк · <span style="color:#e64980">★</span> бары</span>
     <span>🙋 открыл приложение</span><span>🚶 идёт в соседнюю клетку</span><span>🛴 едет</span>
     <span>😞 ушёл без самоката</span><span>🚐 фургон (+k забрал, −k привёз)</span><span>D — база и зарядка</span>
+    <span>🏫 🏥 📷 🎭 тихие зоны (красная рамка — сейчас действует лимит)</span><span>💰 бонус клиенту за парковку здесь</span>
+  </div>
+</section>
+
+<section id="constructor">
+  <h2>1в. Конструктор: включите и выключите фичи</h2>
+  <p class="lead">Мы прогнали агента со <b>всеми 128 сочетаниями</b> семи фич на сценарии <i>medium</i> бенчмарка
+     (2 недели, ремонт моста, стройка, концерт, тихие зоны). Переключайте тумблеры — цифры ниже из реального прогона именно
+     этой конфигурации. Под каждым тумблером — что произойдёт, если его переключить прямо сейчас.</p>
+  <div class="toggles" id="toggles"></div>
+  <div class="fx" id="fxCards"></div>
+  <div class="row">
+    <div class="col">
+      <div class="small"><b style="color:var(--text)">Вклад каждой фичи (значение Шепли)</b> — средний выигрыш от включения фичи
+        по всем порядкам её добавления к остальным: честная мера, когда фичи влияют друг на друга.
+        <select id="shMetric" style="margin-left:6px"></select></div>
+      <svg id="shChart" viewBox="0 0 620 260"></svg>
+    </div>
   </div>
 </section>
 
@@ -329,6 +362,26 @@
   <div class="row">
     <div class="col"><div class="small"><b style="color:var(--text)">Сработавшие правила</b></div><div class="feed" id="ruleFeed"></div></div>
     <div class="col"><div class="small"><b style="color:var(--text)">Уведомления о нехватке самокатов</b> <span id="alertCount"></span></div><div class="feed" id="alertFeed"></div></div>
+  </div>
+</section>
+
+<section id="fleet">
+  <h2>8. Парк фургонов: где поставить базы, сколько людей в машине, какие машины</h2>
+  <p class="lead">Где фургоны реально останавливаются, мы знаем из прогона агента (размер кружка). Где поставить базы, чтобы
+     ездить меньше всего, — это задача размещения (<b>p-медиана</b>): минимизировать Σ (остановки в зоне × расстояние до
+     ближайшей базы). Решаем имитацией отжига (Week 6) и проверяем полным перебором: для 1, 2 и 3 баз отжиг находит
+     оптимум. Затем — полная симуляция с новыми базами: насколько реально падают км и затраты.</p>
+  <div class="controls" id="fleetTabs"></div>
+  <div class="row">
+    <div class="col" style="flex:0 1 520px"><svg id="fleetMap" viewBox="0 0 480 480"></svg>
+      <div class="legend" id="fleetLegend"></div></div>
+    <div class="col">
+      <div class="small"><b style="color:var(--text)">Полная симуляция (сценарий hard, 4 недели)</b></div>
+      <div style="overflow-x:auto"><table id="fleetTable"></table></div>
+      <div class="small" style="margin-top:14px"><b style="color:var(--text)">Вместимость фургона × экипаж</b> —
+        вдвоём грузят на 40% быстрее, но смена дороже на 1000 ₽</div>
+      <div style="overflow-x:auto"><table id="crewTable"></table></div>
+    </div>
   </div>
 </section>
 
@@ -717,7 +770,19 @@ function setupReplay() {
   drawDayChart();
 }
 
+const QUIET_ICON = { school: "🏫", hospital: "🏥", tourist: "📷", culture: "🎭" };
+function drawQuietOnMap(m, hour) {
+  for (const q of (D.sensitive || [])) {
+    const on = q.start_hour <= hour && hour < q.end_hour, x = cx(q.zone), y = cy(q.zone);
+    if (on) el("rect", { x: x - S / 2 + 2, y: y - S / 2 + 2, width: S - 4, height: S - 4, fill: "none", stroke: "#ff4d4d", "stroke-width": 2.5, "stroke-dasharray": "4 2" }, m.top);
+    const t = el("text", { x: x + 11, y: y + 16, "text-anchor": "middle", "font-size": 13 }, m.top);
+    t.textContent = QUIET_ICON[q.type] || "•";
+    t.addEventListener("mousemove", (ev) => showTip(ev, `<b>${q.name}</b>тихая зона ${q.start_hour}:00–${q.end_hour}:00, не больше ${q.cap} самокатов`));
+    t.addEventListener("mouseleave", hideTip);
+  }
+}
 function drawEventsOnMap(m, day) {
+  drawQuietOnMap(m, state.hour);
   const g = m.top, evs = dayEvents(day);
   if (!m.svg.querySelector(`#haz-${m.svg.id}`)) {
     m.svg.querySelector("defs").insertAdjacentHTML("beforeend",
@@ -1152,6 +1217,19 @@ function setupSteps() {
         scooters(g, H.ops.length ? vanCounts(H, prog) : H.pre);
         if (H.ops.length) drawVans(g, H, prog);
       } else drawRiders(g, H, m);
+      for (const q of (SD.sensitive || [])) {                 // quiet zones
+        const [r, c] = SD.city.cells[q.zone], on = q.start_hour <= s.hr && s.hr < q.end_hour;
+        if (on) { g.strokeStyle = "#ff4d4d"; g.lineWidth = 2.5; g.setLineDash([4, 2]); roundRect(g, c * S + 5, r * S + 5, S - 10, S - 10, 6); g.stroke(); g.setLineDash([]); }
+        g.fillStyle = "#fff"; g.strokeStyle = on ? "#ff4d4d" : "#24323f"; g.lineWidth = 1.5;
+        g.beginPath(); g.arc(c * S + S - 10, r * S + 11, 9, 0, 7); g.fill(); g.stroke();
+        emoji(g, QUIET_ICON[q.type] || "•", c * S + S - 10, r * S + 11.5, 13);
+      }
+      if (!inVans) for (const z of (H.bonus || [])) {         // rider bonus zones this hour
+        const [r, c] = SD.city.cells[z];
+        g.fillStyle = "#fff3bf"; g.strokeStyle = "#e67700"; g.lineWidth = 1.5;
+        g.beginPath(); g.arc(c * S + 10, r * S + S - 10, 8.5, 0, 7); g.fill(); g.stroke();
+        emoji(g, "💰", c * S + 10, r * S + S - 9.5, 12);
+      }
       depot(g);
       let srv = 0, lst = 0;
       for (let k = 0; k < s.hr; k++) { srv += SD.policies[p].hours[k].served; lst += SD.policies[p].hours[k].lost; }
@@ -1553,6 +1631,119 @@ function setupRules() {
     `<div class="toast"><b>${DOW_RU[D.calendar[a.day].dow]}, ${fmtDate(D.calendar[a.day].date)} · ${SLOT_RU[a.slot]}</b> · ${districtRu(a.district)}: самокаты кончались в ${Math.round(100 * a.stockout)}% часов, не хватает ≈${a.missing}</div>`).join("");
 }
 
+// ------------------------------------------------------------------ feature constructor
+const FEAT_RU = {
+  nn: ["🧠 Нейросеть спроса", "сколько поездок начнётся в зоне (Week 13). Выкл — прикидка по карте"],
+  aco: ["🐜 Феромоны ACO", "куда уезжают и где кучнее (Week 11)"],
+  explore: ["🔭 Разведка UCB", "часть парка исследует зоны (Week 7) + отжиг-расписание"],
+  ga: ["🧬 Маршруты GA", "генетический алгоритм (Week 9–10). Выкл — жадный"],
+  events: ["🚧 События города", "ремонт моста, стройка, концерт: объезды и запреты"],
+  quiet: ["🏫 Тихие зоны", "школы, больница, площадь, театр: лимиты парковки"],
+  bonus: ["💰 Бонусы клиентам", "скидка 10 ₽ за парковку в зоне, где не хватает"],
+};
+function setupConstructor() {
+  const F = D.features;
+  if (!F) { document.getElementById("constructor").style.display = "none"; return; }
+  const feats = F.features, on = Object.fromEntries(feats.map(f => [f, 1]));
+  const row = (o) => F.rows.find(r => r.mask === feats.map(f => o[f] ? 1 : 0).join(""));
+  const allOn = row(Object.fromEntries(feats.map(f => [f, 1]))), allOff = row(Object.fromEntries(feats.map(f => [f, 0])));
+  const box = document.getElementById("toggles");
+  const fmtD = (v, k) => (v >= 0 ? "+" : "−") + (k === "served_rate" ? (100 * Math.abs(v)).toFixed(1) + " п.п." : k === "profit_per_day" ? (Math.abs(v) / 1000).toFixed(1) + " тыс. ₽" : Math.abs(v).toFixed(0));
+  const render = () => {
+    const r = row(on);
+    box.innerHTML = "";
+    for (const f of feats) {
+      const flip = { ...on, [f]: on[f] ? 0 : 1 }, rf = row(flip);
+      const dS = rf.served_rate - r.served_rate, dP = rf.profit_per_day - r.profit_per_day;
+      const d = document.createElement("div");
+      d.className = "tog" + (on[f] ? " on" : "");
+      d.innerHTML = `<div class="t1"><span>${FEAT_RU[f][0]}</span><span class="sw"></span></div><div class="t2">${FEAT_RU[f][1]}</div>` +
+        `<div class="t3">${on[f] ? "выключить" : "включить"}: <b class="${dS >= 0 ? "up" : "down"}">${fmtD(dS, "served_rate")}</b> обслуж., ` +
+        `<b class="${dP >= 0 ? "up" : "down"}">${fmtD(dP, "profit_per_day")}</b>/день` +
+        (Math.abs(rf.quiet_excess_per_day - r.quiet_excess_per_day) >= 5 ? `, тихие зоны ${fmtD(rf.quiet_excess_per_day - r.quiet_excess_per_day)}` : "") +
+        (rf.violations !== r.violations ? `, нарушений ${rf.violations - r.violations >= 0 ? "+" : ""}${rf.violations - r.violations}` : "") + `</div>`;
+      d.onclick = () => { on[f] = on[f] ? 0 : 1; render(); };
+      box.appendChild(d);
+    }
+    const card = (val, label, ref, k, better) => {
+      const dv = val - ref[k];
+      const good = better === "up" ? dv >= 0 : dv <= 0;
+      return `<div><b>${label(val)}</b><span>${{ served_rate: "обслужено запросов", profit_per_day: "прибыль в день", van_km_per_day: "км фургонов в день", quiet_excess_per_day: "самокато-часов сверх лимита в тихих зонах / день", violations: "нарушений ограничений за 2 недели", incentives_per_day: "бонусов клиентам в день" }[k]}</span>` +
+        (r.mask !== allOn.mask ? `<span class="${good ? "up" : "down"}" style="display:block">vs всё вкл.: ${dv >= 0 ? "+" : ""}${k === "served_rate" ? (100 * dv).toFixed(1) + " п.п." : k === "profit_per_day" ? (dv / 1000).toFixed(1) + " тыс." : dv.toFixed(0)}</span>` : `<span style="display:block;color:#2b8a3e">все фичи включены</span>`) + `</div>`;
+    };
+    document.getElementById("fxCards").innerHTML =
+      card(r.served_rate, v => (100 * v).toFixed(1) + "%", allOn, "served_rate", "up") +
+      card(r.profit_per_day, v => (v / 1000).toFixed(1) + " тыс. ₽", allOn, "profit_per_day", "up") +
+      card(r.van_km_per_day, v => v.toFixed(0) + " км", allOn, "van_km_per_day", "down") +
+      card(r.quiet_excess_per_day, v => v.toFixed(0), allOn, "quiet_excess_per_day", "down") +
+      card(r.violations, v => v.toFixed(0), allOn, "violations", "down") +
+      card(r.incentives_per_day, v => v.toFixed(0) + " ₽", allOn, "incentives_per_day", "down");
+  };
+  const sel = document.getElementById("shMetric");
+  for (const [k, lab] of [["served_rate", "обслуженные, п.п."], ["profit_per_day", "прибыль, ₽/день"], ["quiet_excess_per_day", "превышение в тихих зонах"], ["van_km_per_day", "км фургонов"], ["violations", "нарушения"]]) {
+    const o = document.createElement("option"); o.value = k; o.textContent = lab; sel.appendChild(o);
+  }
+  const chart = () => {
+    const k = sel.value, sh = F.shapley[k], svg = document.getElementById("shChart");
+    svg.innerHTML = "";
+    const items = feats.map(f => [f, k === "served_rate" ? 100 * sh[f] : sh[f]]).sort((a, b) => b[1] - a[1]);
+    const mx = Math.max(...items.map(i => Math.abs(i[1]))) || 1, x0 = 330, W = 260;
+    el("line", { x1: x0, x2: x0, y1: 4, y2: 250, stroke: "#adb5bd" }, svg);
+    items.forEach(([f, v], i) => {
+      const y = 10 + i * 34, w = (Math.abs(v) / mx) * (W - 40);
+      const goodUp = k === "served_rate" || k === "profit_per_day";
+      const good = goodUp ? v >= 0 : v <= 0;
+      const t = el("text", { x: 8, y: y + 15, "font-size": 13, fill: "#191919" }, svg); t.textContent = FEAT_RU[f][0];
+      el("rect", { x: v >= 0 ? x0 : x0 - w, y: y + 2, width: Math.max(1, w), height: 20, rx: 4, fill: good ? "#257de0" : "#f47230" }, svg);
+      const lab = el("text", { x: v >= 0 ? x0 + w + 6 : x0 - w - 6, y: y + 16, "font-size": 12, "text-anchor": v >= 0 ? "start" : "end", fill: "#191919", "font-weight": 600 }, svg);
+      lab.textContent = (v >= 0 ? "+" : "") + (k === "profit_per_day" ? Math.round(v).toLocaleString("ru") : v.toFixed(k === "served_rate" ? 2 : 1));
+    });
+  };
+  sel.onchange = chart;
+  render(); chart();
+}
+
+// ------------------------------------------------------------------ fleet: depots, crew, capacity
+function setupFleet() {
+  const FL = D.fleet_study;
+  if (!FL) { document.getElementById("fleet").style.display = "none"; return; }
+  const svg = document.getElementById("fleetMap"), base = drawBase(svg);
+  const cost = FL.candidate_cost, cmin = Math.min(...cost), cmax = Math.max(...cost);
+  const GREENS = ["#0b7a3b", "#2f9e44", "#69db7c", "#b2f2bb", "#ebfbee", "#f8f9fa"];
+  base.cells.forEach((r, z) => r.setAttribute("fill", GREENS[Math.min(5, Math.floor(5.999 * (cost[z] - cmin) / (cmax - cmin)))]));
+  const wmax = Math.max(...FL.weights);
+  const tabs = document.getElementById("fleetTabs");
+  const opts = [["cur", "текущая база в углу"], ["1", "1 оптимальная"], ["2", "2 базы"], ["3", "3 базы"]];
+  const render = (k) => {
+    [...tabs.children].forEach(b => b.classList.toggle("on", b.dataset.k === k));
+    base.top.innerHTML = "";
+    FL.weights.forEach((w, z) => { if (w > 0) el("circle", { cx: cx(z), cy: cy(z), r: 2 + 9 * Math.sqrt(w / wmax), fill: "rgba(25,25,25,0.28)" }, base.top); });
+    const deps = k === "cur" ? [FL.current] : FL.placement[k].sa;
+    deps.forEach((z, i) => {
+      el("rect", { x: cx(z) - 15, y: cy(z) - 13, width: 30, height: 26, rx: 6, fill: "#e8590c", stroke: "#fff", "stroke-width": 2.5 }, base.top);
+      const t = el("text", { x: cx(z), y: cy(z) + 6, "text-anchor": "middle", "font-size": 16 }, base.top); t.textContent = "🏭";
+    });
+  };
+  for (const [k, lab] of opts) { const b = document.createElement("button"); b.textContent = lab; b.dataset.k = k; b.onclick = () => render(k); tabs.appendChild(b); }
+  document.getElementById("fleetLegend").innerHTML =
+    `<span>зелёный — выгодное место для базы (меньше суммарный пробег)</span><span>● размер — сколько раз фургоны останавливались в зоне</span><span>🏭 — база</span>`;
+  render("2");
+  const R = FL.runs, curRun = R[0];
+  const d = (v, ref, inv) => { const x = v - ref; const good = inv ? x <= 0 : x >= 0; return `<span class="${good ? "up" : "down"}">${x >= 0 ? "+" : "−"}${Math.abs(x).toLocaleString("ru", { maximumFractionDigits: 0 })}</span>`; };
+  document.getElementById("fleetTable").innerHTML =
+    `<tr><th>Базы</th><th>Обслужено</th><th>км/день</th><th>Фургоны, ₽/день</th><th>Прибыль, ₽/день</th></tr>` +
+    R.slice(0, 4).map((r, i) => `<tr${i === 0 ? "" : ""}><td>${["Текущая (угол)", "1 оптимальная", "2 оптимальные", "3 оптимальные"][i]}</td><td>${(100 * r.served_rate).toFixed(1)}%</td>` +
+      `<td>${r.van_km_per_day.toFixed(0)} ${i ? d(r.van_km_per_day, curRun.van_km_per_day, true) : ""}</td><td>${r.van_cost_per_day.toLocaleString("ru")} ${i ? d(r.van_cost_per_day, curRun.van_cost_per_day, true) : ""}</td>` +
+      `<td>${r.profit_per_day.toLocaleString("ru")} ${i ? d(r.profit_per_day, curRun.profit_per_day, false) : ""}</td></tr>`).join("");
+  const crew = R.slice(4), best = Math.max(...crew.map(r => r.profit_per_day));
+  document.getElementById("crewTable").innerHTML =
+    `<tr><th>Вместимость</th><th>1 человек</th><th>2 человека</th></tr>` +
+    [20, 30, 40].map(c => `<tr><td>${c} самокатов</td>` + [1, 2].map(k => {
+      const r = crew.find(x => x.cfg.capacity === c && x.cfg.crew === k);
+      return `<td class="${r.profit_per_day === best ? "best" : ""}">${(100 * r.served_rate).toFixed(1)}% · ${(r.profit_per_day / 1000).toFixed(1)} тыс. ₽</td>`;
+    }).join("") + `</tr>`).join("");
+}
+
 // ------------------------------------------------------------------ results & KPIs
 const POL_RU = {
   "no rebalancing": "Без перебалансировки", "naive history (censored)": "Наивная «по истории» (цензура)",
@@ -1560,6 +1751,7 @@ const POL_RU = {
   "smart, constant eps=5%": "Агент, разведка 5% постоянно", "smart v2 (no adaptive ACO / idle explore / rules)": "Агент v2 (без новых идей)",
   "smart, no holiday rules": "Агент без праздничных правил", "smart (NN+ACO+UCB)": "Наш агент (всё вместе)",
   "smart, greedy van routes": "Агент, жадные маршруты", "smart, ignores city events": "Агент без учёта событий города",
+  "smart, ignores quiet zones": "Агент без тихих зон", "smart, no rider bonuses": "Агент без бонусов клиентам",
 };
 function setupResults() {
   const S = D.summary;
@@ -1586,7 +1778,7 @@ function setupResults() {
 (window.DEMO_DATA ? Promise.resolve(window.DEMO_DATA) : fetch("data.json").then(r => r.json())).then(data => {
   D = data;
   streetsInit(D.city.size, D.city.water, D.city.bridges);
-  setupResults(); setupReplay(); renderReplay(); setupSteps(); setupGA(); setupNN(); setupACO(); setupExplore(); setupRules();
+  setupResults(); setupReplay(); renderReplay(); setupSteps(); setupConstructor(); setupFleet(); setupGA(); setupNN(); setupACO(); setupExplore(); setupRules();
 }).catch(err => { document.querySelector("main .wrap").insertAdjacentHTML("afterbegin", `<section><b>Не удалось загрузить data.json:</b> ${err}. Откройте страницу через веб-сервер (GitHub Pages или <code>python -m http.server</code>).</section>`); });
 </script>
 </body>

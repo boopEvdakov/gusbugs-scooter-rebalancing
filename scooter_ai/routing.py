@@ -38,7 +38,9 @@ class VanProblem:
          "pick up to qty surplus scooters here", (zone, -qty) "drop up to qty here".
          On-board load must stay in [0, cap]; a drop delivers min(qty, load)."""
 
-    def __init__(self, D, depot, tasks, cap, n_vans, shift_min, kind):
+    def __init__(self, D, depot, tasks, cap, n_vans, shift_min, kind, stop_min=STOP_MIN,
+                 per_scooter_min=PER_SCOOTER_MIN, reload_min=RELOAD_MIN):
+        self.stop_min, self.per_min, self.reload_min = stop_min, per_scooter_min, reload_min
         self.D, self.depot, self.cap = D, depot, cap
         self.n_vans, self.shift = n_vans, shift_min
         self.kind = kind
@@ -75,7 +77,7 @@ class VanProblem:
                 if self.kind == "depot":
                     if q > load:                              # back to depot first
                         add_km += D[cur, depot]
-                        add_t += drive_min(D[cur, depot]) + RELOAD_MIN
+                        add_t += drive_min(D[cur, depot]) + self.reload_min
                         frm, reload = depot, True
                     amt = q
                 else:
@@ -87,9 +89,9 @@ class VanProblem:
                         k += 1
                         continue
                 add_km += D[frm, z]
-                add_t += drive_min(D[frm, z]) + STOP_MIN + PER_SCOOTER_MIN * abs(amt)
+                add_t += drive_min(D[frm, z]) + self.stop_min + self.per_min * abs(amt)
                 # pick-up & delivery: keep time to unload everything still on board
-                reserve = PER_SCOOTER_MIN * (load + amt) if self.kind == "pd" else 0.0
+                reserve = self.per_min * (load + amt) if self.kind == "pd" else 0.0
                 if t + add_t + reserve + drive_min(D[z, depot]) <= self.shift:   # HARD constraint
                     if reload:
                         route.append((depot, 0))

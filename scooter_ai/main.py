@@ -40,6 +40,8 @@ POLICIES = {   # name: (kind, settings)
     "smart v2 (no adaptive ACO / idle explore / rules)": ("smart", dict(policy_kwargs=dict(aco_w=0.0, idle_explore=False, holiday_rules=False))),
     "smart, no holiday rules": ("smart", dict(policy_kwargs=dict(holiday_rules=False))),
     "smart, ignores city events": ("smart", dict(event_aware=False)),
+    "smart, ignores quiet zones": ("smart", dict(policy_kwargs=dict(quiet_aware=False))),
+    "smart, no rider bonuses": ("smart", dict(policy_kwargs=dict(incentives=False))),
     "smart (NN+ACO+UCB)": ("smart", {}),
 }
 PLOT_POLICIES = ["no rebalancing", "naive history (censored)", "static map layout",
@@ -151,6 +153,8 @@ def policy_row(name, runs, city, events_days):
             ride_min_per_scooter=np.mean([x["util_min"] for x in sel]),
             profit_per_day=np.mean([x["profit"] for x in sel]),
             violations=sum(x["violations"] for x in sel),
+            quiet_excess=np.mean([x["quiet_excess"] for x in sel]),
+            incentives=np.mean([x["incentives_paid"] for x in sel]),
             hotspot_served_rate=float((r["req"][HOTSPOT_DAY:, :, hz].sum() - r["lost"][HOTSPOT_DAY:, :, hz].sum())
                                       / max(1, r["req"][HOTSPOT_DAY:, :, hz].sum())),
             holiday_served_rate=rate(HOLIDAY_WINDOW),
@@ -168,7 +172,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     t0 = time.time()
     jobs = [(n, s) for n in POLICIES for s in SEEDS]
-    with ProcessPoolExecutor(max_workers=min(len(jobs), os.cpu_count() or 2)) as ex:
+    with ProcessPoolExecutor(max_workers=min(len(jobs), 10)) as ex:
         results = list(ex.map(run_policy, jobs))
     print(f"simulation done in {time.time() - t0:.0f}s")
     city = make_city()
@@ -221,13 +225,13 @@ def write_markdown(s, out):
          f"2 bridge closures, a construction site, a concert). Every strategy runs on the same benchmark evaluator, "
          f"mean ± std over demand seeds {s['seeds']}, evaluation days 8-28.\n",
          "| Policy | Served % | Served / day | Lost / day | Van km / day | Ride min / scooter / day | Profit / day, ₽ | "
-         "New hotspots, % | During events, % | Holidays, % | Holidays van km | Violations |",
-         "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+         "New hotspots, % | During events, % | Holidays, % | Holidays van km | Quiet-zone excess | Bonuses ₽/day | Violations |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in s["policies"]:
         L.append(f"| {r['policy']} | {pm(r, 'served_rate')} | {r['served_per_day']:.0f} | {r['lost_per_day']:.0f} | "
                  f"{r['van_km_per_day']:.0f} | {r['ride_min_per_scooter']:.1f} | {pm(r, 'profit_per_day', 1, 0)} | "
                  f"{pm(r, 'hotspot_served_rate')} | {pm(r, 'events_served_rate')} | {pm(r, 'holiday_served_rate')} | "
-                 f"{r['holiday_van_km']:.0f} | {r['violations']:.1f} |")
+                 f"{r['holiday_van_km']:.0f} | {r['quiet_excess']:.0f} | {r['incentives']:.0f} | {r['violations']:.1f} |")
     n = s["nn"]
     L += ["\n## Demand network vs hidden truth (all zones x 24 h, unseen ordinary week)\n",
           "| Model | corr | R^2 |", "|---|---|---|",

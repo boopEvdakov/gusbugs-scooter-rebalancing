@@ -1,0 +1,43 @@
+{"scenario": "easy", "seed": 100, "days": 7, "requests": 10010, "served": 7608, "served_rate": 0.76, "van_km_per_day": 96.9, "violations": 0, "quiet_excess_per_day": 0.0, "revenue_per_day": 172281, "profit_per_day": 163961, "van_cost_per_day": 8320, "incentives_per_day": 0, "ride_min_per_scooter_day": 32.8, "score": 74.07, "seconds": 0.1, "policy": "NoRebalance"}
+{"scenario": "easy", "seed": 100, "days": 7, "requests": 10010, "served": 8474, "served_rate": 0.8466, "van_km_per_day": 108.9, "violations": 0, "quiet_excess_per_day": 0.0, "revenue_per_day": 192818, "profit_per_day": 183437, "van_cost_per_day": 9381, "incentives_per_day": 0, "ride_min_per_scooter_day": 36.7, "score": 82.48, "seconds": 0.2, "policy": "StaticMapLayout"}
+{"scenario": "easy", "seed": 100, "days": 7, "requests": 10010, "served": 8446, "served_rate": 0.8438, "van_km_per_day": 258.6, "violations": 0, "quiet_excess_per_day": 0.0, "revenue_per_day": 192370, "profit_per_day": 165321, "van_cost_per_day": 27049, "incentives_per_day": 124, "ride_min_per_scooter_day": 36.7, "score": 79.2, "seconds": 1.8, "policy": "scooter_ai_policy:SmartAgentGreedyRoutes"}
+{"scenario": "easy", "seed": 100, "days": 7, "requests": 10010, "served": 8685, "served_rate": 0.8676, "van_km_per_day": 256.3, "violations": 0, "quiet_excess_per_day": 0.0, "revenue_per_day": 198213, "profit_per_day": 171671, "van_cost_per_day": 26542, "incentives_per_day": 51, "ride_min_per_scooter_day": 37.8, "score": 81.64, "seconds": 19.3, "policy": "scooter_ai_policy:SmartAgent"}
+{"scenario": "medium", "seed": 101, "days": 14, "requests": 31803, "served": 19511, "served_rate": 0.6135, "van_km_per_day": 114.1, "violations": 1, "quiet_excess_per_day": 59.9, "revenue_per_day": 221250, "profit_per_day": 210719, "van_cost_per_day": 10531, "incentives_per_day": 0, "ride_min_per_scooter_day": 47.4, "score": 57.73, "seconds": 0.4, "policy": "NoRebalance"}
+{"scenario": "medium", "seed": 101, "days": 14, "requests": 31803, "served": 21136, "served_rate": 0.6646, "van_km_per_day": 127.9, "violations": 0, "quiet_excess_per_day": 79.8, "revenue_per_day": 240425, "profit_per_day": 228985, "van_cost_per_day": 11440, "incentives_per_day": 0, "ride_min_per_scooter_day": 51.5, "score": 62.31, "seconds": 0.4, "policy": "StaticMapLayout"}
+{"scenario": "medium", "seed": 101, "days": 14, "requests": 31803, "served": 23538, "served_rate": 0.7401, "van_km_per_day": 230.4, "violations": 0, "quiet_excess_per_day": 55.1, "revenue_per_day": 267547, "profit_per_day": 241696, "van_cost_per_day": 25851, "incentives_per_day": 609, "ride_min_per_scooter_day": 57.5, "score": 68.3, "seconds": 5.0, "policy": "scooter_ai_policy:SmartAgentGreedyRoutes"}
+{"scenario": "medium", "seed": 101, "days": 14, "requests": 31803, "served": 24283, "served_rate": 0.7635, "van_km_per_day": 235.0, "violations": 0, "quiet_excess_per_day": 56.5, "revenue_per_day": 276150, "profit_per_day": 250674, "van_cost_per_day": 25476, "incentives_per_day": 571, "ride_min_per_scooter_day": 59.4, "score": 70.52, "seconds": 31.9, "policy": "scooter_ai_policy:SmartAgent"}
+{"scenario": "hard", "seed": 102, "days": 28, "requests": 67890, "served": 39836, "served_rate": 0.5868, "van_km_per_day": 101.5, "violations": 0, "quiet_excess_per_day": 59.6, "revenue_per_day": 225069, "profit_per_day": 215732, "van_cost_per_day": 9337, "incentives_per_day": 0, "ride_min_per_scooter_day": 55.0, "score": 55.46, "seconds": 0.8, "policy": "NoRebalance"}
+{"scenario": "hard", "seed": 102, "days": 28, "requests": 67890, "served": 37192, "served_rate": 0.5478, "van_km_per_day": 103.1, "violations": 0, "quiet_excess_per_day": 53.6, "revenue_per_day": 210302, "profit_per_day": 200908, "van_cost_per_day": 9394, "incentives_per_day": 0, "ride_min_per_scooter_day": 51.4, "score": 51.65, "seconds": 0.7, "policy": "StaticMapLayout"}
+{"scenario": "hard", "seed": 102, "days": 28, "requests": 67890, "served": 46771, "served_rate": 0.6889, "van_km_per_day": 173.0, "violations": 0, "quiet_excess_per_day": 56.1, "revenue_per_day": 264757, "profit_per_day": 244131, "van_cost_per_day": 20626, "incentives_per_day": 696, "ride_min_per_scooter_day": 65.0, "score": 64.31, "seconds": 16.1, "policy": "scooter_ai_policy:SmartAgentGreedyRoutes"}
+{"scenario": "hard", "seed": 102, "days": 28, "requests": 67890, "served": 48732, "served_rate": 0.7178, "van_km_per_day": 189.7, "violations": 0, "quiet_excess_per_day": 45.6, "revenue_per_day": 276130, "profit_per_day": 254812, "van_cost_per_day": 21318, "incentives_per_day": 710, "ride_min_per_scooter_day": 67.8, "score": 67.07, "seconds": 53.8, "policy": "scooter_ai_policy:SmartAgent"}
+# Benchmark results
+
+score = 100 x served share - 0.02 x van km/day - 2 x violations/day (higher is better)
+
+
+## easy
+
+| Policy | Served % | Van km/day | Violations | Ride min/scooter/day | Score |
+|---|---|---|---|---|---|
+| NoRebalance (baseline) | 76.0 | 97 | 0 | 32.8 | 74.07 |
+| StaticMapLayout (baseline) | 84.7 | 109 | 0 | 36.7 | 82.48 |
+| Our agent, greedy van routes | 84.4 | 259 | 0 | 36.7 | 79.20 |
+| Our agent (NN + ACO + UCB + GA routes) | 86.8 | 256 | 0 | 37.8 | 81.64 |
+
+## medium
+
+| Policy | Served % | Van km/day | Violations | Ride min/scooter/day | Score |
+|---|---|---|---|---|---|
+| NoRebalance (baseline) | 61.4 | 114 | 1 | 47.4 | 57.73 |
+| StaticMapLayout (baseline) | 66.5 | 128 | 0 | 51.5 | 62.31 |
+| Our agent, greedy van routes | 74.0 | 230 | 0 | 57.5 | 68.30 |
+| Our agent (NN + ACO + UCB + GA routes) | 76.3 | 235 | 0 | 59.4 | 70.52 |
+
+## hard
+
+| Policy | Served % | Van km/day | Violations | Ride min/scooter/day | Score |
+|---|---|---|---|---|---|
+| NoRebalance (baseline) | 58.7 | 102 | 0 | 55.0 | 55.46 |
+| StaticMapLayout (baseline) | 54.8 | 103 | 0 | 51.4 | 51.65 |
+| Our agent, greedy van routes | 68.9 | 173 | 0 | 65.0 | 64.31 |
+| Our agent (NN + ACO + UCB + GA routes) | 71.8 | 190 | 0 | 67.8 | 67.07 |
