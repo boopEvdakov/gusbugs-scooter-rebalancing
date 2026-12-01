@@ -53,7 +53,7 @@
   .list div { display: flex; justify-content: space-between; padding: 4px 8px; border-bottom: 1px solid var(--line); gap: 6px; }
   .list div:last-child { border-bottom: 0; }
   .hint { color: var(--ink2); font-size: 12px; }
-  #kpi { position: fixed; top: 64px; right: 12px; width: 330px; background: rgba(255,255,255,.97); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.15); padding: 12px 14px; z-index: 12; display: none; }
+  #kpi { position: fixed; top: 64px; right: 12px; width: 380px; background: rgba(255,255,255,.97); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.15); padding: 12px 14px; z-index: 12; display: none; }
   #kpi h4 { margin: 0 0 6px; }
   #kpi table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
   #kpi td, #kpi th { padding: 4px 4px; border-bottom: 1px solid var(--line); text-align: right; }
@@ -117,6 +117,10 @@
     <div class="row"><label>Людей в фургоне</label><div class="seg" id="crewSeg"><button data-v="1" class="on">1</button><button data-v="2">2 (грузят на 40% быстрее, +1000 ₽ за смену)</button></div></div>
     <div class="hint">Базы ставятся кистью 🏭 в редакторе. Ниже — число фургонов и длина смены в каждом окне.</div>
     <div id="opsBox"></div>
+    <div class="row" style="margin-top:10px"><b>Где ставить базы? (p-медиана, отжиг)</b></div>
+    <div class="row"><label>Баз до</label><select id="maxDep"><option>1</option><option>2</option><option selected>3</option></select><button class="btn primary" id="depBtn">Подобрать базы</button></div>
+    <div class="hint">Агент прогоняется с текущими базами, по его остановкам считаются веса зон. Затем отжиг ищет p баз с минимальным взвешенным пробегом, и каждый вариант заново симулируется.</div>
+    <div id="depBox"></div>
   </div></details>
 
   <details><summary>🏙 Город и спрос</summary><div class="sec">
@@ -126,7 +130,8 @@
     <div class="row"><label>Жалуются из потерянных</label><input type="range" id="complainRate" min="0" max="0.5" step="0.05" value="0.1"><output id="complainRateO">10%</output></div>
     <div class="row"><label>Сид спроса</label><input type="number" id="seed" value="1" style="width:80px"></div>
     <div class="tg"><div>Скрытые особенности зон<small>спрос, которого нет на карте (общежитие, кафе…)</small></div><label class="sw"><input type="checkbox" id="hidden" checked><span></span></label></div>
-    <div class="tg"><div>Сравнить с «без перебалансировки»</div><label class="sw"><input type="checkbox" id="compare" checked><span></span></label></div>
+    <div class="row"><label>Сравнить с</label><select id="baseline"><option value="none">без перебалансировки</option><option value="full">агентом со всеми фичами</option><option value="">не сравнивать</option></select></div>
+    <div class="hint">«Со всеми фичами» показывает, сколько стоят выключенные фичи на этой карте.</div>
   </div></details>
 
   <details><summary>💬 Жалобы, телеметрия, API</summary><div class="sec">
@@ -179,7 +184,7 @@ const NS = "http://www.w3.org/2000/svg";
 const $ = (id) => document.getElementById(id);
 const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
 const API = location.protocol.startsWith("http") ? "" : "http://127.0.0.1:8000";
-let M = null, mapId = null, brush = "R", mode = "view", RES = null, pol = "agent", apiOk = false, feedback = [];
+let TEL = null, DEPOPT = null, M = null, mapId = null, brush = "R", mode = "view", RES = null, pol = "agent", apiOk = false, feedback = [];
 
 function toast(msg, ms = 2500) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", ms); }
 async function api(method, path, body) {
@@ -255,7 +260,7 @@ const gRoads = el("g", {}, svg), gBlocks = el("g", {}, svg), gObj = el("g", {}, 
 function setView() { svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`); }
 function fit() {
   const n = (M ? M.size * S : 480) + 24, W = svg.clientWidth, H = svg.clientHeight;
-  const padR = $("kpi").style.display === "block" && W > 900 ? 350 : 64, padB = $("timeline").style.display === "flex" ? 84 : 20, padL = 20, padT = 20;
+  const padR = $("kpi").style.display === "block" && W > 900 ? 400 : 64, padB = $("timeline").style.display === "flex" ? 84 : 20, padL = 20, padT = 20;
   const aw = Math.max(100, W - padL - padR), ah = Math.max(100, H - padT - padB), k = n / Math.min(aw, ah);
   const cx = M ? M.size * S / 2 : 240;
   view = { x: cx - (padL + aw / 2) * k, y: cx - (padT + ah / 2) * k, w: W * k, h: H * k }; setView();
@@ -288,6 +293,18 @@ function drawMap() {
     const t = el("text", { x: c * S + S / 2, y: r * S + S / 2 + 6, "text-anchor": "middle", "font-size": 16 }, gObj); t.textContent = EVENTS[e.type][0];
   }
   for (const f of feedback) { const [r, c] = f.cell; const t = el("text", { x: c * S + S - 10, y: r * S + 14, "text-anchor": "middle", "font-size": 12 }, gObj); t.textContent = f.type === "parking_mess" ? "🧱" : f.type === "broken" ? "🔧" : "💬"; }
+  if (TEL && !RES) {
+    const mx = Math.max(1, ...Object.values(TEL));
+    for (const [k, v] of Object.entries(TEL)) {
+      const [r, c] = k.split(",").map(Number);
+      el("circle", { cx: c * S + S / 2, cy: r * S + S / 2, r: 4 + 11 * Math.sqrt(v / mx), fill: "rgba(28,126,214,.75)", stroke: "#fff", "stroke-width": 1.2 }, gObj);
+      if (v >= 3) { const t = el("text", { x: c * S + S / 2, y: r * S + S / 2 + 4, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: "#fff" }, gObj); t.textContent = v; }
+    }
+  }
+  if (DEPOPT) for (const [r, c] of DEPOPT) {
+    el("rect", { x: c * S + 3, y: r * S + 3, width: S - 6, height: S - 6, rx: 7, fill: "none", stroke: "#f08c00", "stroke-width": 3.5, "stroke-dasharray": "6 4" }, gObj);
+    const t = el("text", { x: c * S + S / 2, y: r * S + S / 2 + 5, "text-anchor": "middle", "font-size": 15 }, gObj); t.textContent = "🏭";
+  }
   renderObjList();
   drawResults();
 }
@@ -425,7 +442,7 @@ function buildPanel() {
   }
   $("featBox").insertAdjacentHTML("beforeend", `<div class="row"><label>Скидка-бонус</label><input type="range" id="bonusRub" min="0" max="40" step="5" value="10"><output id="bonusRubO">10 ₽</output></div>`);
   for (const [k, lab, h, v, s] of OPS) $("opsBox").insertAdjacentHTML("beforeend",
-    `<div class="row"><label>${lab}</label>фургонов <input type="number" id="v_${k}" value="${v}" min="0" max="10" style="width:50px"> смена <input type="number" id="s_${k}" value="${s}" min="30" max="480" step="10" style="width:62px"> мин</div>`);
+    `<div class="row" style="margin:8px 0 2px"><label style="flex-basis:100%;color:var(--ink)">${lab}</label>фургонов <input type="number" id="v_${k}" value="${v}" min="0" max="10" style="width:50px"> смена <input type="number" id="s_${k}" value="${s}" min="30" max="480" step="10" style="width:62px"> мин</div>`);
   for (const id of ["capacity", "scooters", "demand", "days", "complainRate", "bonusRub"]) {
     const i = $(id), o = $(id + "O");
     const f = () => o.textContent = id === "complainRate" ? Math.round(i.value * 100) + "%" : id === "bonusRub" ? i.value + " ₽" : i.value;
@@ -461,7 +478,7 @@ async function openMap(id) {
   M.depots = M.depots || []; M.sensitive = M.sensitive || []; M.events = M.events || [];
   $("mapName").textContent = M.name; $("mapTitle").value = M.name;
   if (M.settings) { if (M.settings.scooters) { $("scooters").value = M.settings.scooters; $("scooters").oninput(); } if (M.settings.demand_scale) { $("demand").value = M.settings.demand_scale; $("demand").oninput(); } if (M.settings.days) { $("days").value = Math.min(21, M.settings.days); $("days").oninput(); } }
-  RES = null; $("kpi").style.display = "none"; $("timeline").style.display = "none";
+  RES = null; TEL = null; DEPOPT = null; $("depBox").innerHTML = ""; $("kpi").style.display = "none"; $("timeline").style.display = "none"; document.body.classList.remove("sim");
   await loadFeedback(); drawMap(); fit();
 }
 async function loadFeedback() {
@@ -495,9 +512,43 @@ async function sendTelemetry() {
   try {
     await api("POST", "/api/telemetry", { map_id: mapId, scooters, trips });
     const s = await api("GET", "/api/stats?map_id=" + mapId);
-    $("statsBox").innerHTML = `Телеметрия: ${s.scooters} самокатов (45% скучены в (${hot}) — проверьте план), средний заряд ${s.avg_battery}%, разряжено ${s.low_battery}; поездок ${s.trips}, жалоб ${s.complaints}`;
-    toast("Телеметрия отправлена");
+    showStats(s, `45% парка скучены в (${hot}) — нажмите «План фургонов „сейчас“»`);
+    toast("Телеметрия отправлена — синие круги на карте");
   } catch (e) { toast("Ошибка: " + e.message, 4000); }
+}
+function showStats(s, note) {
+  TEL = s.scooters_by_cell; RES = null; $("kpi").style.display = "none"; $("timeline").style.display = "none"; document.body.classList.remove("sim");
+  const mx = Math.max(1, ...s.trips_by_hour);
+  const bars = s.trips_by_hour.map((v, h) => `<rect x="${h * 12.5}" y="${40 - 36 * v / mx}" width="10" height="${36 * v / mx}" fill="#1c7ed6"><title>${h}:00 — ${v}</title></rect>`).join("");
+  $("statsBox").innerHTML = `<b>Статистика (GET /api/stats)</b><br>Самокатов ${s.scooters} (синие круги на карте), средний заряд ${s.avg_battery}%, разряжено (&lt;40%) ${s.low_battery}.<br>` +
+    `Поездок ${s.trips}, средняя ${s.avg_trip_minutes ?? "—"} мин. Жалоб ${s.complaints}: ${Object.entries(s.complaints_by_type).map(([k, v]) => k + " " + v).join(", ") || "нет"}.` +
+    `<svg viewBox="0 0 300 44" style="width:100%;height:50px;margin-top:4px">${bars}</svg><div class="hint">поездки по часам 0–23</div>` + (note ? `<div class="hint">${note}</div>` : "");
+  drawMap();
+}
+async function optimizeDepots() {
+  if (!M) return;
+  if (!apiOk) return toast("Нужен сервер: python server/app.py");
+  const btn = $("depBtn"); btn.disabled = true;
+  try {
+    const { job_id } = await api("POST", "/api/depots/optimize", { map: { ...M }, map_id: mapId && !["easy", "medium", "hard"].includes(mapId) ? mapId : undefined, settings: settings(), seed: +$("seed").value, max_depots: +$("maxDep").value });
+    let j;
+    for (; ;) { await new Promise(r => setTimeout(r, 800)); j = await api("GET", `/api/jobs/${job_id}?result=0`); btn.textContent = `⏳ ${j.seconds || 0} с`; if (j.status === "done" || j.status === "error") break; }
+    if (j.status === "error") throw new Error(j.error);
+    showDepots((await api("GET", `/api/jobs/${job_id}`)).result);
+  } catch (e) { toast("Ошибка: " + e.message, 5000); }
+  btn.disabled = false; btn.textContent = "Подобрать базы";
+}
+function showDepots(R) {
+  const c = R.current;
+  const fmt = (x) => Math.round(x).toLocaleString("ru"), sg = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + fmt(Math.abs(x));
+  let h = `<table style="width:100%;font-size:12.5px;border-collapse:collapse;margin-top:6px"><tr><th align="left">Вариант</th><th>Обсл.</th><th>км/д</th><th>Прибыль/д</th><th></th></tr>` +
+    `<tr><td>сейчас: ${c.depots.map(d => "(" + d + ")").join(" ")}</td><td align="right">${(100 * c.served_rate).toFixed(1)}%</td><td align="right">${fmt(c.van_km_per_day)}</td><td align="right">${fmt(c.profit_per_day)}</td><td></td></tr>`;
+  R.options.forEach((o, i) => h += `<tr><td>${o.p} баз${o.p === 1 ? "а" : "ы"}: ${o.depots.map(d => "(" + d + ")").join(" ")}<br><span class="hint">${sg(-o.saved_km_per_day)} км, ${sg(o.saved_rub_per_day)} ₽ в день</span></td><td align="right">${(100 * o.served_rate).toFixed(1)}%</td><td align="right">${fmt(o.van_km_per_day)}</td><td align="right">${fmt(o.profit_per_day)}</td><td><a href="#" data-i="${i}">взять</a></td></tr>`);
+  $("depBox").innerHTML = h + `</table><div class="hint">Расчёт ${R.seconds} с. Оранжевые пунктирные квадраты на карте — лучший по прибыли вариант. «взять» ставит эти базы на карту.</div>`;
+  const best = R.options.reduce((a, o) => o.profit_per_day > a.profit_per_day ? o : a, R.options[0]);
+  DEPOPT = best.depots; drawMap();
+  $("depBox").querySelectorAll("a[data-i]").forEach(a => a.onclick = (e) => { e.preventDefault(); M.depots = R.options[+a.dataset.i].depots.map(d => [...d]); DEPOPT = null; drawMap(); toast("Базы заменены — сохраните карту и пересчитайте симуляцию"); });
+  toast(`Лучший вариант: ${best.p} баз(ы), ${sg(best.saved_rub_per_day)} ₽/день`);
 }
 async function planNow() {
   if (!mapId || ["easy", "medium", "hard"].includes(mapId)) return toast("Сохраните карту в API и отправьте телеметрию");
@@ -520,7 +571,7 @@ async function simulate() {
   if (!M) return;
   if (!apiOk) return toast("Нет связи с API: запустите python server/app.py и откройте http://127.0.0.1:8000/app.html", 5000);
   const body = { map: { ...M, name: $("mapTitle").value || M.name }, map_id: mapId && !["easy", "medium", "hard"].includes(mapId) ? mapId : undefined,
-    settings: settings(), seed: +$("seed").value, compare: $("compare").checked,
+    settings: settings(), seed: +$("seed").value, baseline: $("baseline").value || null, compare: !!$("baseline").value,
     features: { nn: feat("nn"), aco: feat("aco"), explore: feat("explore"), ga: feat("ga"), events: feat("events"), quiet: feat("quiet"), bonus: feat("bonus") },
     policy_kwargs: { holiday_rules: !!feat("holiday"), use_feedback: !!feat("feedback") }, params: { bonus_rub: +$("bonusRub").value } };
   $("runBtn").disabled = true; $("runBtn").textContent = "⏳ считаю…";
@@ -530,7 +581,7 @@ async function simulate() {
     for (; ;) { await new Promise(r => setTimeout(r, 700)); j = await api("GET", `/api/jobs/${job_id}?result=0`); $("runBtn").textContent = `⏳ ${j.seconds || 0} с`; if (j.status === "done" || j.status === "error") break; }
     if (j.status === "error") throw new Error(j.error);
     j = await api("GET", `/api/jobs/${job_id}`);
-    RES = j.result; showResults();
+    RES = j.result; DEPOPT = null; showResults();
   } catch (e) { toast("Ошибка симуляции: " + e.message, 6000); }
   $("runBtn").disabled = false; $("runBtn").textContent = "▶ Симулировать";
 }
@@ -539,18 +590,26 @@ function showResults() {
   RES.calendar.forEach((c, d) => { const o = document.createElement("option"); o.value = d; o.textContent = `день ${d + 1} · ${c.date}${RES.agent.replay[d].events.length ? " · " + RES.agent.replay[d].events.length + " соб." : ""}`; ds.appendChild(o); });
   $("timeline").style.display = "flex"; $("kpi").style.display = "block"; document.body.classList.add("sim"); $("legend").classList.add("min");
   const a = RES.agent.summary, b = RES.baseline ? RES.baseline.summary : null;
-  const row = (lab, f, better) => { const va = f(a), vb = b ? f(b) : null; return `<tr><td>${lab}</td><td><b>${va.t}</b></td>${b ? `<td>${vb.t}</td>` : ""}</tr>`; };
-  const P = (x) => ({ t: (100 * x).toFixed(1) + "%" }), N = (x) => ({ t: Math.round(x).toLocaleString("ru") });
-  $("kpiBody").innerHTML = `<table><tr><th></th><th>Агент</th>${b ? "<th>Без перебал.</th>" : ""}</tr>` +
-    row("Обслужено", s => P(s.served_rate)) + row("Прибыль/день, ₽", s => N(s.profit_per_day)) + row("Фургоны, км/день", s => N(s.van_km_per_day)) +
-    row("Тихие зоны (превыш.)", s => N(s.quiet_excess_per_day)) + row("Бонусы, ₽/день", s => N(s.incentives_per_day)) + row("Нарушения", s => N(s.violations)) +
-    row("Score бенчмарка", s => ({ t: s.score.toFixed(2) })) + `</table><div class="hint" style="margin-top:6px">${RES.fleet} самокатов · ${RES.calendar.length} дн. · расчёт ${RES.seconds} с · жалоб ${RES.agent.per_day.reduce((s, d) => s + d.complaints, 0)}</div>` +
+  const BN = RES.baseline ? (RES.baseline.kind === "full" ? "Все фичи" : "Без перебал.") : "";
+  const row = (lab, f) => { const va = f(a), vb = b ? f(b) : null; const dv = b ? va.v - vb.v : 0;
+    const dt = b ? (Math.abs(dv) < 1e-9 ? "0" : (dv > 0 ? "+" : "−") + va.fmt(Math.abs(dv))) : "";
+    return `<tr><td>${lab}</td><td><b>${va.t}</b></td>${b ? `<td>${vb.t}</td><td style="color:${dv * va.good > 0 ? "#2b8a3e" : dv * va.good < 0 ? "#e03131" : "#5d6670"}">${dt}</td>` : ""}</tr>`; };
+  const mk = (fmt, good) => (x) => ({ v: x, t: fmt(x), fmt, good });
+  const pf = (x) => (100 * x).toFixed(1) + "%", nf = (x) => Math.round(x).toLocaleString("ru");
+  const P = mk(pf, 1), N = mk(nf, 1), Nlow = mk(nf, -1);
+  $("kpiBody").innerHTML = `<table><tr><th></th><th>Агент</th>${b ? `<th>${BN}</th><th>Δ</th>` : ""}</tr>` +
+    row("Обслужено", s => P(s.served_rate)) + row("Прибыль/день, ₽", s => N(s.profit_per_day)) + row("Фургоны, км/день", s => Nlow(s.van_km_per_day)) +
+    row("Тихие зоны (превыш.)", s => Nlow(s.quiet_excess_per_day)) + row("Бонусы, ₽/день", s => Nlow(s.incentives_per_day)) + row("Нарушения", s => Nlow(s.violations)) +
+    row("Score бенчмарка", s => mk(x => x.toFixed(2), 1)(s.score)) + `</table><div class="hint" style="margin-top:6px">${RES.fleet} самокатов · ${RES.calendar.length} дн. · расчёт ${RES.seconds} с · жалоб ${RES.agent.per_day.reduce((s, d) => s + d.complaints, 0)}</div>` +
     `<svg class="spark" id="spark" viewBox="0 0 300 70"></svg>`;
+  document.querySelector('#polSeg [data-p="baseline"]').textContent = b ? BN : "—";
+  document.querySelector('#polSeg [data-p="baseline"]').disabled = !b;
+  if (!b && pol === "baseline") { pol = "agent"; document.querySelectorAll("#polSeg button").forEach(x => x.classList.toggle("on", x.dataset.p === "agent")); }
   const sp = $("spark"), PD = RES.agent.per_day, PB = RES.baseline ? RES.baseline.per_day : [];
   const X = (i) => 10 + i * 280 / Math.max(1, PD.length - 1), Y = (v) => 60 - v * 55;
   const line = (arr, col) => el("polyline", { points: arr.map((d, i) => `${X(i)},${Y(d.served_rate)}`).join(" "), fill: "none", stroke: col, "stroke-width": 2.5 }, sp);
   if (PB.length) line(PB, "#f76707"); line(PD, "#1c7ed6");
-  const tx = el("text", { x: 10, y: 10, "font-size": 10, fill: "#5d6670" }, sp); tx.textContent = "обслужено по дням: синий — агент, оранж. — без";
+  const tx = el("text", { x: 10, y: 10, "font-size": 10, fill: "#5d6670" }, sp); tx.textContent = "обслужено по дням: синий — агент, оранж. — сравнение";
   $("resBox").innerHTML = PD.map((d, i) => `<div class="row" style="margin:2px 0"><label>день ${i + 1}${d.events.length ? " · " + d.events.join(", ") : ""}</label><b>${(100 * d.served_rate).toFixed(1)}%</b><span class="hint">${Math.round(d.van_km)} км</span></div>`).join("");
   ds.value = 0; $("hour").value = 8; drawMap(); fit();
 }
@@ -571,13 +630,14 @@ $("legend").onclick = () => $("legend").classList.toggle("min");
 $("kpiX").onclick = () => { $("kpi").style.display = "none"; fit(); };
 $("runBtn").onclick = simulate;
 $("loadBtn").onclick = () => openMap($("mapSel").value);
-$("newBtn").onclick = () => { M = blankMap(+$("newSize").value, $("newTpl").value); mapId = null; RES = null; feedback = []; $("mapName").textContent = M.name + " (не сохранена)"; $("mapTitle").value = M.name; $("timeline").style.display = "none"; $("kpi").style.display = "none"; drawMap(); fit(); setMode("paint"); loadFeedback(); };
+$("newBtn").onclick = () => { M = blankMap(+$("newSize").value, $("newTpl").value); mapId = null; RES = null; TEL = null; DEPOPT = null; feedback = []; $("mapName").textContent = M.name + " (не сохранена)"; $("mapTitle").value = M.name; $("timeline").style.display = "none"; $("kpi").style.display = "none"; drawMap(); fit(); setMode("paint"); loadFeedback(); };
 $("saveBtn").onclick = saveMap;
 $("exportBtn").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...M, settings: settings() }, null, 1)], { type: "application/json" })); a.download = (M.name || "map") + ".json"; a.click(); };
 $("importIn").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { M = JSON.parse(await f.text()); M.depots = M.depots || []; M.sensitive = M.sensitive || []; M.events = M.events || []; mapId = null; RES = null; $("mapName").textContent = (M.name || "карта") + " (импорт)"; $("mapTitle").value = M.name || ""; drawMap(); fit(); } catch (err) { toast("Не JSON карты: " + err.message, 4000); } };
 $("delBtn").onclick = async () => { if (!mapId || ["easy", "medium", "hard"].includes(mapId)) return toast("Шаблоны удалить нельзя"); if (!confirm("Удалить карту из API?")) return; await api("DELETE", "/api/maps/" + mapId); await refreshMaps("medium"); openMap("medium"); };
 $("telBtn").onclick = sendTelemetry;
 $("planBtn").onclick = planNow;
+$("depBtn").onclick = optimizeDepots;
 
 // start
 buildPanel();
@@ -587,6 +647,7 @@ buildPanel();
     const q = new URLSearchParams(location.search);
     await openMap(q.get("map") || "medium");
     if (q.get("days")) { $("days").value = q.get("days"); $("days").oninput(); }
+    if (q.get("depjob")) { const j = await api("GET", "/api/jobs/" + q.get("depjob")); if (j.result) { document.querySelectorAll("#side details").forEach((d, i) => d.open = i === 3); showDepots(j.result); $("depBox").scrollIntoView(); } }
     if (q.has("run")) simulate();
     if (q.get("job")) { const j = await api("GET", "/api/jobs/" + q.get("job")); if (j.result) { RES = j.result; showResults(); if (q.get("hour")) { $("hour").value = q.get("hour"); } if (q.get("day")) { $("daySel").value = q.get("day"); } drawMap(); } }
   }

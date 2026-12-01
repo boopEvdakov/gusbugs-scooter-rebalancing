@@ -32,7 +32,8 @@ API_DOC = {
     "POST /api/maps": "create a map (body = map JSON) -> {id}",
     "PUT /api/maps/{id}": "replace a user map",
     "DELETE /api/maps/{id}": "delete a user map",
-    "POST /api/simulate": "{map_id | map, settings, features{nn,aco,explore,ga,events,quiet,bonus}, policy_kwargs, params, seed, compare} -> {job_id}",
+    "POST /api/simulate": "{map_id | map, settings, features{nn,aco,explore,ga,events,quiet,bonus}, policy_kwargs, params, seed, baseline: none|full|null} -> {job_id}",
+    "POST /api/depots/optimize": "{map_id | map, settings, seed, max_depots} -> {job_id}; p-median depot placement + savings",
     "GET /api/jobs/{id}": "{status: queued|running|done|error, seconds, result | error}",
     "POST /api/feedback": "{map_id, cell:[r,c], type: no_scooter|parking_mess|broken|other, text, hour} - user complaint",
     "GET /api/feedback?map_id=": "complaints of a map",
@@ -42,10 +43,10 @@ API_DOC = {
 }
 
 
-def _run_job(job_id, payload):
+def _run_job(job_id, payload, fn="run_simulation"):
     JOBS[job_id].update(status="running", started=time.time())
     try:
-        res = POOL.submit(engine.run_simulation, payload).result()
+        res = POOL.submit(getattr(engine, fn), payload).result()
         JOBS[job_id].update(status="done", result=res, seconds=round(time.time() - JOBS[job_id]["started"], 1))
     except Exception as e:                                        # noqa: BLE001
         JOBS[job_id].update(status="error", error=f"{type(e).__name__}: {e}")
@@ -113,12 +114,13 @@ class Handler(SimpleHTTPRequestHandler):
                 if method == "DELETE" and len(p) == 2:
                     engine.delete_map(p[1])
                     return self._send(200, dict(deleted=p[1]))
-            if p == ["simulate"] and method == "POST":
+            if method == "POST" and (p == ["simulate"] or p == ["depots", "optimize"]):
                 payload = self._body()
                 job_id = uuid.uuid4().hex[:10]
                 with LOCK:
-                    JOBS[job_id] = dict(status="queued", created=time.time())
-                threading.Thread(target=_run_job, args=(job_id, payload), daemon=True).start()
+                    JOBS[job_id] = dict(status="queued", created=time.time(), kind=p[0])
+                fn = "run_simulation" if p == ["simulate"] else "optimize_depots"
+                threading.Thread(target=_run_job, args=(job_id, payload, fn), daemon=True).start()
                 return self._send(202, dict(job_id=job_id))
             if p[0] == "jobs" and len(p) == 2 and method == "GET":
                 j = JOBS.get(p[1])

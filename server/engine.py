@@ -207,9 +207,13 @@ def run_simulation(payload):
                agent=dict(summary=s, per_day=[{k: v for k, v in d.items() if k != "lost_hz"} for d in per_day],
                           replay=_replay(sc, per_day, log),
                           alerts=agent.pol.monitor.alerts, rules=agent.pol.rules.log if agent.pol.rules else []))
-    if payload.get("compare", True):
-        s0, pd0, log0 = bench.evaluate(sc, bench.NoRebalance(), log_days=range(sc["days"]), verbose=False)
-        out["baseline"] = dict(summary=s0, per_day=[{k: v for k, v in d.items() if k != "lost_hz"} for d in pd0],
+    base = payload.get("baseline", "none" if payload.get("compare", True) else None)
+    if base in ("none", "full"):
+        # "none" = no rebalancing at all; "full" = our agent with every feature on (shows what the switched-off
+        # features are worth on this map)
+        ref = bench.NoRebalance() if base == "none" else _agent({}, {}, {})
+        s0, pd0, log0 = bench.evaluate(sc, ref, log_days=range(sc["days"]), verbose=False)
+        out["baseline"] = dict(kind=base, summary=s0, per_day=[{k: v for k, v in d.items() if k != "lost_hz"} for d in pd0],
                                replay=_replay(sc, pd0, log0))
     out["seconds"] = round(time.time() - t0, 1)
     return jsonable(out)
@@ -258,3 +262,55 @@ def plan_now(payload):
                                                          for st in stops]))
     return jsonable(dict(op=op, routes=pretty, km=round(res["km"], 1), violations=res["violations"],
                          moved=res["moved"], note="untrained agent (no trip history): demand from the map + complaints"))
+
+
+# ------------------------------------------------------------------ depot placement (runs in a worker process)
+def optimize_depots(payload):
+    """Where to put 1..max_depots depots and how much it saves.
+    1) simulate the agent with the map's depots and count van stops per zone (weights);
+    2) p-median: choose p zones minimizing sum_z w_z * min_d road_km(d, z), Simulated Annealing (Week 6);
+    3) simulate again with every placement and compare km, van cost and profit.
+    payload: {map_id | map, settings, seed, max_depots}"""
+    import copy
+    import run_fleet                                           # anneal() / pmedian_cost() from the experiment
+    t0 = time.time()
+    map_id = payload.get("map_id")
+    spec = payload.get("map") or get_map(map_id)
+    errs = ms.validate_map(spec)
+    if errs:
+        raise ValueError("; ".join(errs))
+    spec = _spec_with_feedback(spec, map_id if map_id and map_id not in BUILTIN else None)
+    sc = ms.build_custom(spec, seed=int(payload.get("seed", 1)), overrides=payload.get("settings", {}))
+    cells = [[z["r"], z["c"]] for z in sc["city"]["zones"]]
+    D = np.array(sc["city"]["road_km"])
+    D = np.where(D >= 500, 50.0, D)                            # unreachable zones: big but finite
+
+    def run(depots, log=False):
+        s2 = copy.deepcopy(sc)
+        s2["city"]["depots"] = [int(d) for d in depots]
+        s2["city"]["depot"] = int(depots[0])
+        summ, _, lg = bench.evaluate(s2, _agent({}, {}, {}), log_days=range(s2["days"]) if log else (), verbose=False)
+        row = {k: summ[k] for k in ("served_rate", "van_km_per_day", "van_cost_per_day", "profit_per_day", "violations", "score")}
+        w = np.zeros(len(cells))
+        for d in (lg or {}).values():
+            for o in d["ops"]:
+                for r in o["routes"]:
+                    for z, q in (r["events"] if isinstance(r, dict) else r):
+                        if q:
+                            w[z] += 1
+        return row, w
+
+    current = list(sc["city"]["depots"])
+    cur_row, w = run(current, log=True)
+    if w.sum() == 0:
+        w = np.ones(len(cells))
+    out = dict(current=dict(depots=[cells[d] for d in current], cost=run_fleet.pmedian_cost(D, w, current), **cur_row),
+               weights=w.tolist(), cells=cells, options=[])
+    for p in range(1, int(payload.get("max_depots", 3)) + 1):
+        best, cost = run_fleet.anneal(D, w, p, iters=3000)
+        row, _ = run(best)
+        out["options"].append(dict(p=p, depots=[cells[d] for d in best], cost=cost,
+                                   saved_km_per_day=round(cur_row["van_km_per_day"] - row["van_km_per_day"], 1),
+                                   saved_rub_per_day=round(row["profit_per_day"] - cur_row["profit_per_day"]), **row))
+    out["seconds"] = round(time.time() - t0, 1)
+    return jsonable(out)

@@ -21,18 +21,19 @@ Simulations run in two worker processes, so the server stays responsive while a 
   - Controls: the mouse wheel zooms; drag to pan.
 - **Фичи агента** (Agent features): NN, ACO, UCB exploration, GA routes, city events, quiet zones, rider bonus (with the amount in ₽), holiday rules, complaints.
 - **Парк фургонов** (Van fleet): van capacity, crew of 1–2, and vans and shift length for every dispatch window.
+  - **Подобрать базы** (Find depots): p-median depot placement by Simulated Annealing, weighted by where the agent's vans stop. Every option is simulated again and shown with its km and ₽ per day compared with the current depots; "взять" puts it on the map.
 - **Город и спрос** (City and demand):
   - fleet size, demand level, number of days, demand seed;
   - the share of lost riders who complain;
   - hidden zone factors;
-  - comparison with "no rebalancing".
+  - comparison: with "no rebalancing", or with "agent with all features" (switch features off to see what they are worth on this map), or none.
 - **Жалобы / телеметрия** (Complaints / telemetry):
   - "Complaint" mode: clicking a block posts a complaint to the API.
-  - Test telemetry: sends a random fleet, 45% of it clustered in one block.
+  - Test telemetry: sends a random fleet, 45% of it clustered in one block. Scooters per block are then drawn on the map, with battery, trips by hour and complaints.
   - "План сейчас" (Plan now): van routes for the latest telemetry.
 - **▶ Симулировать** (Simulate): runs the agent and the baseline on the map. It shows a KPI panel and an hour-by-hour replay of the scooters, lost riders, van routes on the streets and bonus zones.
 
-URL parameters: `?map=hard`, `?days=3`, `?run` (start a simulation at once), `?job=<id>&day=1&hour=10` (open a finished job).
+URL parameters: `?map=hard`, `?days=3`, `?run` (start a simulation at once), `?job=<id>&day=1&hour=10` (open a finished simulation), `?depjob=<id>` (open a finished depot search).
 
 ## Endpoints
 
@@ -44,7 +45,8 @@ URL parameters: `?map=hard`, `?days=3`, `?run` (start a simulation at once), `?j
 | `GET /api/maps/{id}` | | map JSON |
 | `POST /api/maps` | map JSON | `201 {id}`, or `400` with the validation errors |
 | `PUT /api/maps/{id}` · `DELETE /api/maps/{id}` | map JSON | `{id}` · `{deleted}` |
-| `POST /api/simulate` | `{map_id or map, settings, features, policy_kwargs, params, seed, compare}` | `202 {job_id}` |
+| `POST /api/simulate` | `{map_id or map, settings, features, policy_kwargs, params, seed, baseline}` | `202 {job_id}`; `baseline` is `none` (no rebalancing), `full` (agent with all features) or `null` |
+| `POST /api/depots/optimize` | `{map_id or map, settings, seed, max_depots}` | `202 {job_id}`; result: current depots and the best 1..max_depots placements with served %, km/day, profit/day and savings |
 | `GET /api/jobs/{id}` | `?result=0` skips the large result | `{status: queued, running, done or error, seconds, result}` |
 | `POST /api/feedback` | `{map_id, cell:[r,c], type, text, hour}` | `201` complaint; `400` if the cell is water |
 | `GET /api/feedback?map_id=` | | complaints of a map |
