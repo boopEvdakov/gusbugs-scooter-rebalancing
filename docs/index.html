@@ -789,8 +789,8 @@ function setupACO() {
       el("animateMotion", { dur: dur + "s", begin: (-i * dur / ants) + "s", repeatCount: "indefinite", path: d }, ant);
     }
     if (label) {
-      const t = 0.68, u = 1 - t;                         // point on the curve close to the destination
-      const px = u * u * sx + 2 * u * t * mx + t * t * ex, py = u * u * sy + 2 * u * t * my + t * t * ey;
+      const k = 0.68, u = 1 - k;                         // point on the curve close to the destination
+      const px = u * u * sx + 2 * u * k * mx + k * k * ex, py = u * u * sy + 2 * u * k * my + k * k * ey;
       const pill = el("g", {}, gTop);
       el("rect", { x: px - 21, y: py - 11, width: 42, height: 22, rx: 11, fill: "url(#" + id + ")", stroke: "#fff", "stroke-width": 2, filter: "url(#softShadow)" }, pill);
       const t = el("text", { x: px, y: py + 4.5, "text-anchor": "middle", "font-size": 12, "font-weight": 800, fill: "#fff" }, pill);
