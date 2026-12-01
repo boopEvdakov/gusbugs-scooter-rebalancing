@@ -109,12 +109,25 @@ ATTRACT = np.array([
 ])
 
 
+CODE_TYPE = {"R": 0, "T": 1, "B": 2, "M": 3, "P": 4, "N": 5}   # map editor codes; "W" water, "=" bridge
+
+
 class City:
-    def __init__(self, size=12, seed=7, demand_scale=1.0, events=None, hidden_factor=True):
+    """layout (optional, from the map editor / API):
+        {"size": N, "cells": ["RRTW=...", ...] (N strings of N codes), "depots": [[r, c], ...]}
+    Codes: R residential, T transit, B business, M mall, P park, N nightlife, W water, = bridge."""
+
+    def __init__(self, size=12, seed=7, demand_scale=1.0, events=None, hidden_factor=True, layout=None):
         rng = np.random.default_rng(seed)
+        if layout is not None:
+            size = int(layout["size"])
         H = W = size
         self.size = size
         self.cell_km = 0.5
+        self.layout = layout
+        if layout is not None:
+            self._init_from_layout(layout, rng, demand_scale, events, hidden_factor)
+            return
 
         # River with three bridges. Bridges are roads, not demand zones.
         river = np.zeros((H, W), bool)
@@ -127,6 +140,7 @@ class City:
             water[r, self.river_col[r]] = False
         self.water = water
         self.passable = ~water
+        self.bridge_cells = [(r, self.river_col[r]) for r in sorted(bridges)]
 
         t = np.zeros((H, W), int)                       # residential by default
         t[4:7, 3:6] = 2                                 # business center
@@ -143,7 +157,29 @@ class City:
         for rc in [(10, 2), (10, 3), (11, 3)]:
             t[rc] = 4                                   # big park
         self.type_grid = t
+        self._finish(t, river, rng, demand_scale, events, hidden_factor, depot_cells=[(11, 0)], center=(5.0, 4.0))
 
+    def _init_from_layout(self, layout, rng, demand_scale, events, hidden_factor):
+        H = W = self.size
+        rows = layout["cells"]
+        code = np.array([[rows[r][c] for c in range(W)] for r in range(H)])
+        river = (code == "W") | (code == "=")
+        self.water = code == "W"
+        self.passable = ~self.water
+        self.bridge_cells = [(r, c) for r in range(H) for c in range(W) if code[r, c] == "="]
+        self.river_col = None
+        t = np.zeros((H, W), int)
+        for r in range(H):
+            for c in range(W):
+                t[r, c] = CODE_TYPE.get(code[r, c], 0)
+        self.type_grid = t
+        biz = np.argwhere((t == 2) & ~river)
+        center = tuple(biz.mean(0)) if len(biz) else ((H - 1) / 2, (W - 1) / 2)
+        depots = [tuple(d) for d in layout.get("depots", [])] or [(H - 1, 0)]
+        self._finish(t, river, rng, demand_scale, events, hidden_factor, depot_cells=depots, center=center)
+
+    def _finish(self, t, river, rng, demand_scale, events, hidden_factor, depot_cells, center):
+        H = W = self.size
         onehot = np.zeros((H, W, len(TYPES)))
         for r in range(H):
             for c in range(W):
@@ -159,9 +195,12 @@ class City:
         self.coords = np.array(self.cells, float)
         self.feat = np.array([feat[r, c] for r, c in self.cells])   # observable POI mix
         self.ztype = np.array([t[r, c] for r, c in self.cells])
-        self.center = np.array([5.0, 4.0])
+        self.center = np.array(center, float)
         self.dist_center = np.linalg.norm(self.coords - self.center, axis=1) * self.cell_km
-        self.depot = self.cell_index[(11, 0)]           # service hub / charging station
+        self.depots = [self.cell_index[tuple(d)] for d in depot_cells if tuple(d) in self.cell_index]
+        if not self.depots:
+            self.depots = [0]
+        self.depot = self.depots[0]                     # service hub / charging station
 
         diff = self.coords[:, None, :] - self.coords[None, :, :]
         self.euclid_km = np.sqrt((diff ** 2).sum(-1)) * self.cell_km
@@ -319,5 +358,5 @@ class City:
         for i, rc in enumerate(self.cells):
             g, _ = self.astar(rc)
             for j, rc2 in enumerate(self.cells):
-                D[i, j] = g[rc2] / 10.0 * self.cell_km
+                D[i, j] = g.get(rc2, 10 ** 4) / 10.0 * self.cell_km   # unreachable island -> 500 km
         return D

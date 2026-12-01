@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scooter Ops — карта, симуляция, API</title>
+<style>
+  :root { --bg: #eef1f4; --panel: #ffffff; --ink: #1b1f24; --ink2: #5d6670; --line: #e2e6ea; --blue: #1c7ed6; --orange: #f76707;
+          --red: #e03131; --green: #2b8a3e; --road: #ffffff; --roadedge: #cfd5dc; --water: #a5d8ff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  #top { position: fixed; top: 0; left: 0; right: 0; height: 52px; background: #17202b; color: #fff; display: flex; align-items: center; gap: 12px; padding: 0 14px; z-index: 20; }
+  #top b.logo { font-size: 16px; letter-spacing: .02em; }
+  #top .sp { flex: 1; }
+  #top .pill { background: rgba(255,255,255,.1); border-radius: 99px; padding: 4px 12px; font-size: 13px; }
+  #top button { background: #2f9e44; color: #fff; border: 0; border-radius: 8px; padding: 8px 16px; font-weight: 700; cursor: pointer; font-size: 14px; }
+  #top button.ghost { background: rgba(255,255,255,.12); font-weight: 600; }
+  #side { position: fixed; top: 52px; left: 0; bottom: 0; width: 360px; background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; z-index: 15; transition: transform .2s; }
+  body.collapsed #side { transform: translateX(-360px); }
+  #map { position: fixed; top: 52px; left: 360px; right: 0; bottom: 0; transition: left .2s; }
+  body.collapsed #map { left: 0; }
+  #map svg { width: 100%; height: 100%; display: block; cursor: grab; background: #dfe4ea; }
+  #map svg.paint { cursor: crosshair; }
+  details { border-bottom: 1px solid var(--line); }
+  summary { padding: 12px 16px; font-weight: 700; cursor: pointer; list-style: none; display: flex; justify-content: space-between; user-select: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "▾"; color: var(--ink2); transition: transform .15s; }
+  details:not([open]) summary::after { transform: rotate(-90deg); }
+  .sec { padding: 0 16px 14px; }
+  .row { display: flex; gap: 8px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+  .row label { flex: 1; color: var(--ink2); }
+  .row input[type=range] { flex: 1.3; }
+  .row output { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  select, input[type=number], input[type=text] { font: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; background: #fff; }
+  button { font: inherit; }
+  .btn { border: 1px solid var(--line); background: #f8f9fa; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+  .btn:hover { background: #f1f3f5; }
+  .btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn.danger { color: var(--red); }
+  .brushes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .brush { border: 2px solid var(--line); border-radius: 8px; padding: 6px; cursor: pointer; background: #fff; font-size: 12px; display: flex; gap: 6px; align-items: center; }
+  .brush.on { border-color: var(--blue); background: #e7f5ff; }
+  .brush i { width: 14px; height: 14px; border-radius: 3px; flex: none; font-style: normal; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+  .tg { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); gap: 8px; }
+  .tg small { display: block; color: var(--ink2); font-size: 11.5px; }
+  .sw { position: relative; width: 38px; height: 22px; flex: none; }
+  .sw input { opacity: 0; width: 0; height: 0; }
+  .sw span { position: absolute; inset: 0; background: #ced4da; border-radius: 99px; transition: .15s; cursor: pointer; }
+  .sw span::after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: .15s; }
+  .sw input:checked + span { background: var(--blue); }
+  .sw input:checked + span::after { left: 19px; }
+  .list { font-size: 12.5px; max-height: 160px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  .list div { display: flex; justify-content: space-between; padding: 4px 8px; border-bottom: 1px solid var(--line); gap: 6px; }
+  .list div:last-child { border-bottom: 0; }
+  .hint { color: var(--ink2); font-size: 12px; }
+  #kpi { position: fixed; top: 64px; right: 12px; width: 330px; background: rgba(255,255,255,.97); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.15); padding: 12px 14px; z-index: 12; display: none; }
+  #kpi h4 { margin: 0 0 6px; }
+  #kpi table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+  #kpi td, #kpi th { padding: 4px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+  #kpi td:first-child, #kpi th:first-child { text-align: left; color: var(--ink2); }
+  #kpi .x { position: absolute; top: 8px; right: 10px; cursor: pointer; color: var(--ink2); }
+  #timeline { position: fixed; left: 372px; right: 12px; bottom: 12px; background: rgba(255,255,255,.97); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.15); padding: 10px 14px; z-index: 12; display: none; align-items: center; gap: 10px; }
+  body.collapsed #timeline { left: 12px; }
+  #timeline input[type=range] { flex: 1; }
+  #clock { font-weight: 800; font-size: 18px; min-width: 58px; font-variant-numeric: tabular-nums; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; padding: 6px 10px; cursor: pointer; }
+  .seg button.on { background: var(--ink); color: #fff; }
+  #zoom { position: fixed; right: 12px; bottom: 84px; display: flex; flex-direction: column; gap: 6px; z-index: 12; }
+  #zoom button { width: 36px; height: 36px; border-radius: 8px; border: 0; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.15); cursor: pointer; font-size: 18px; }
+  #tip { position: fixed; pointer-events: none; background: #fff; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.18); padding: 8px 10px; font-size: 12.5px; display: none; z-index: 30; max-width: 260px; }
+  #toast { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); background: #17202b; color: #fff; padding: 8px 14px; border-radius: 8px; z-index: 40; display: none; }
+  #legend { position: fixed; left: 372px; bottom: 12px; background: rgba(255,255,255,.95); border-radius: 10px; padding: 8px 10px; font-size: 12px; z-index: 11; box-shadow: 0 2px 10px rgba(0,0,0,.1); max-width: 520px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  body.collapsed #legend { left: 12px; }
+  body.sim #legend { bottom: 78px; }
+  #legend { cursor: pointer; }
+  #legend.min > span { display: none; }
+  #legend.min::before { content: "ⓘ Легенда"; }
+  #legend span i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .spark { width: 100%; height: 70px; }
+</style>
+</head>
+<body>
+<div id="top">
+  <button class="ghost" id="menuBtn" title="Меню">☰</button>
+  <b class="logo">🛴 Scooter Ops</b>
+  <span class="pill" id="mapName">карта не выбрана</span>
+  <span class="pill" id="status">API: проверяю…</span>
+  <span class="sp"></span>
+  <a href="index.html" style="color:#cfd8e3;font-size:13px">← демо-страница</a>
+  <button id="runBtn">▶ Симулировать</button>
+</div>
+
+<aside id="side">
+  <details open><summary>🗺 Карта</summary><div class="sec">
+    <div class="row"><select id="mapSel" style="flex:1"></select><button class="btn" id="loadBtn">Открыть</button></div>
+    <div class="row"><label>Новая карта</label><select id="newSize"><option>8</option><option>10</option><option selected>12</option><option>14</option><option>16</option></select>
+      <select id="newTpl"><option value="river">с рекой</option><option value="blank">пустая</option></select><button class="btn" id="newBtn">Создать</button></div>
+    <div class="row"><input type="text" id="mapTitle" placeholder="название" style="flex:1"><button class="btn primary" id="saveBtn">Сохранить в API</button></div>
+    <div class="row"><button class="btn" id="exportBtn">⬇ JSON</button><label class="btn" style="flex:none">⬆ JSON<input type="file" id="importIn" accept=".json" hidden></label><button class="btn danger" id="delBtn">Удалить</button></div>
+    <div class="hint" id="mapInfo"></div>
+  </div></details>
+
+  <details open><summary>✏️ Редактор карты</summary><div class="sec">
+    <div class="row"><label>Режим</label><div class="seg" id="modeSeg"><button data-m="view" class="on">Смотреть</button><button data-m="paint">Рисовать</button><button data-m="complain">Жалоба</button></div></div>
+    <div class="brushes" id="brushes"></div>
+    <div class="row" id="evDays"><label>Дни события</label>с <input type="number" id="evStart" value="1" min="0" style="width:56px"> по <input type="number" id="evEnd" value="3" min="0" style="width:56px"></div>
+    <div class="hint">Зажмите и ведите мышью, чтобы рисовать. Колесо — масштаб, перетаскивание (в режиме «Смотреть» или правой кнопкой) — сдвиг.</div>
+    <div class="row" style="margin-top:8px"><b>Тихие зоны и события</b></div>
+    <div class="list" id="objList"></div>
+  </div></details>
+
+  <details open><summary>🤖 Фичи агента</summary><div class="sec" id="featBox"></div></details>
+
+  <details><summary>🚐 Парк фургонов</summary><div class="sec">
+    <div class="row"><label>Вместимость фургона</label><input type="range" id="capacity" min="10" max="50" step="5" value="30"><output id="capacityO">30</output></div>
+    <div class="row"><label>Людей в фургоне</label><div class="seg" id="crewSeg"><button data-v="1" class="on">1</button><button data-v="2">2 (грузят на 40% быстрее, +1000 ₽ за смену)</button></div></div>
+    <div class="hint">Базы ставятся кистью 🏭 в редакторе. Ниже — число фургонов и длина смены в каждом окне.</div>
+    <div id="opsBox"></div>
+  </div></details>
+
+  <details><summary>🏙 Город и спрос</summary><div class="sec">
+    <div class="row"><label>Самокатов</label><input type="range" id="scooters" min="50" max="1000" step="10" value="300"><output id="scootersO">300</output></div>
+    <div class="row"><label>Уровень спроса</label><input type="range" id="demand" min="0.2" max="1.5" step="0.05" value="0.6"><output id="demandO">0.6</output></div>
+    <div class="row"><label>Дней симуляции</label><input type="range" id="days" min="1" max="21" value="7"><output id="daysO">7</output></div>
+    <div class="row"><label>Жалуются из потерянных</label><input type="range" id="complainRate" min="0" max="0.5" step="0.05" value="0.1"><output id="complainRateO">10%</output></div>
+    <div class="row"><label>Сид спроса</label><input type="number" id="seed" value="1" style="width:80px"></div>
+    <div class="tg"><div>Скрытые особенности зон<small>спрос, которого нет на карте (общежитие, кафе…)</small></div><label class="sw"><input type="checkbox" id="hidden" checked><span></span></label></div>
+    <div class="tg"><div>Сравнить с «без перебалансировки»</div><label class="sw"><input type="checkbox" id="compare" checked><span></span></label></div>
+  </div></details>
+
+  <details><summary>💬 Жалобы, телеметрия, API</summary><div class="sec">
+    <div class="row"><label>Тип жалобы</label><select id="fbType"><option value="no_scooter">нет самоката рядом</option><option value="parking_mess">заставлен тротуар</option><option value="broken">сломанный самокат</option><option value="other">другое</option></select></div>
+    <div class="hint">Режим «Жалоба» в редакторе: клик по кварталу отправляет жалобу в API. «Нет самоката» агент использует как подсказку о скрытом спросе, «заставлен тротуар» — как мягкий лимит парковки.</div>
+    <div class="list" id="fbList" style="margin-top:6px"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="telBtn">Отправить тестовую телеметрию</button><button class="btn" id="planBtn">План фургонов «сейчас»</button></div>
+    <div class="hint" id="statsBox"></div>
+    <div class="hint" style="margin-top:6px">API: <a href="/api" target="_blank">/api</a> — список эндпоинтов. Проверка: <code>python server/test_api.py</code></div>
+  </div></details>
+
+  <details><summary>📊 Результат симуляции</summary><div class="sec" id="resBox"><div class="hint">Нажмите «▶ Симулировать».</div></div></details>
+</aside>
+
+<div id="map"><svg id="svg"></svg></div>
+<div id="legend"></div>
+<div id="zoom"><button id="zin">+</button><button id="zout">−</button><button id="zfit" title="весь город">⤢</button></div>
+<div id="kpi"><span class="x" id="kpiX">✕</span><h4>Итог симуляции</h4><div id="kpiBody"></div></div>
+<div id="timeline">
+  <button class="btn" id="playBtn">▶</button>
+  <select id="daySel"></select>
+  <span id="clock">06:00</span>
+  <input type="range" id="hour" min="0" max="23" value="6">
+  <div class="seg" id="polSeg"><button data-p="agent" class="on">Агент</button><button data-p="baseline">Без перебалансировки</button></div>
+  <span class="hint" id="hourInfo"></span>
+</div>
+<div id="tip"></div><div id="toast"></div>
+
+<script>
+// ===================================================================== constants
+const S = 40;
+const TYPES = { R: ["Жильё", "#fff4e6"], T: ["Метро / транспорт", "#d0ebff"], B: ["Офисы", "#e5dbff"], M: ["ТЦ", "#ffe8cc"], P: ["Парк", "#d3f9d8"], N: ["Бары", "#ffdeeb"], W: ["Вода", "#a5d8ff"], "=": ["Мост", "#ced4da"] };
+const TYPE_ICON = { R: "🏠", T: "Ⓜ", B: "🏢", M: "🛍", P: "🌳", N: "🍸" };
+const QUIET = { school: ["🏫", "Школа", 7, 16, 0], hospital: ["🏥", "Больница", 0, 24, 2], tourist: ["📷", "Площадь", 10, 20, 3], culture: ["🎭", "Театр", 17, 23, 2] };
+const EVENTS = { construction: ["🚧", "Стройка"], road_closure: ["⛔", "Ремонт моста"], concert: ["🎵", "Концерт"] };
+const BRUSHES = [
+  ["R", "Жильё"], ["T", "Метро"], ["B", "Офисы"], ["M", "ТЦ"], ["P", "Парк"], ["N", "Бары"], ["W", "Вода"], ["=", "Мост"],
+  ["depot", "🏭 База"], ["school", "🏫 Школа"], ["hospital", "🏥 Больница"], ["tourist", "📷 Площадь"], ["culture", "🎭 Театр"],
+  ["construction", "🚧 Стройка"], ["road_closure", "⛔ Ремонт моста"], ["concert", "🎵 Концерт"], ["erase", "🧽 Убрать объект"]];
+const FEATS = [
+  ["nn", "🧠 Нейросеть спроса", "прогноз поездок по зоне и часу (Week 13)"], ["aco", "🐜 Феромоны ACO", "куда уезжают, где кучнее (Week 11)"],
+  ["explore", "🔭 Разведка UCB", "часть парка исследует (Week 7)"], ["ga", "🧬 Маршруты GA", "генетический алгоритм; выкл — жадный"],
+  ["events", "🚧 События города", "объезды, запрет парковки у строек"], ["quiet", "🏫 Тихие зоны", "лимиты у школ, больниц, площадей"],
+  ["bonus", "💰 Бонусы клиентам", "скидка за парковку в нужной зоне"], ["holiday", "🎄 Праздничные правила", "экспертная система (Week 4)"],
+  ["feedback", "💬 Учёт жалоб", "«нет самоката» = скрытый спрос"]];
+const OPS = [["deploy", "Утренняя развозка", 6, 4, 240], ["morning", "Утренняя перебалансировка", 6, 2, 180],
+  ["day10", "Дневная (10:00)", 10, 2, 150], ["day17", "Вечерняя (17:00)", 17, 2, 150], ["night", "Ночь пт/сб (21:00)", 21, 1, 120]];
+const VAN_COL = ["#e8590c", "#7048e8", "#0ca678", "#d6336c", "#f59f00", "#1971c2", "#5c940d"];
+const NS = "http://www.w3.org/2000/svg";
+const $ = (id) => document.getElementById(id);
+const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const API = location.protocol.startsWith("http") ? "" : "http://127.0.0.1:8000";
+let M = null, mapId = null, brush = "R", mode = "view", RES = null, pol = "agent", apiOk = false, feedback = [];
+
+function toast(msg, ms = 2500) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", ms); }
+async function api(method, path, body) {
+  const r = await fetch(API + path, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+
+// ===================================================================== map model
+function blankMap(n, tpl) {
+  const cells = [];
+  const rc = Math.floor(n * 0.62);
+  for (let r = 0; r < n; r++) {
+    let row = "";
+    for (let c = 0; c < n; c++) {
+      let ch = "R";
+      if (tpl === "river" && c === rc) ch = (r === 2 || r === Math.floor(n / 2) || r === n - 2) ? "=" : "W";
+      else if (tpl === "river" && Math.abs(r - n / 2 + 1) <= 1 && Math.abs(c - n / 3) <= 1) ch = "B";
+      row += ch;
+    }
+    cells.push(row);
+  }
+  if (tpl === "river") { setCell(cells, 1, 2, "T"); setCell(cells, n - 3, Math.floor(n / 3), "T"); setCell(cells, 2, n - 2, "M"); setCell(cells, n - 2, 2, "P"); setCell(cells, Math.floor(n / 2) - 2, Math.floor(n / 3) + 2, "N"); }
+  return { name: "Новая карта", size: n, cells, depots: [[n - 1, 0]], sensitive: [], events: [], settings: {} };
+}
+function setCell(cells, r, c, ch) { cells[r] = cells[r].slice(0, c) + ch + cells[r].slice(c + 1); }
+const code = (r, c) => M.cells[r][c];
+const isLand = (r, c) => !"W=".includes(code(r, c));
+
+// ===================================================================== streets (BFS on block corners)
+function streetsFor(closedCells) {
+  const n = M.size, W = new Set();
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (code(r, c) === "W") W.add(r * 100 + c);
+  (closedCells || []).forEach(([r, c]) => W.add(r * 100 + c));
+  const isW = (r, c) => W.has(r * 100 + c);
+  const ok = (r1, c1, r2, c2) => r1 === r2 ? !(isW(r1 - 1, Math.min(c1, c2)) && isW(r1, Math.min(c1, c2))) : !(isW(Math.min(r1, r2), c1 - 1) && isW(Math.min(r1, r2), c1));
+  const D4 = [[0, 1], [0, -1], [1, 0], [-1, 0]], bfsC = new Map(), pathC = new Map();
+  const bfs = (t) => {
+    if (bfsC.has(t)) return bfsC.get(t);
+    const dist = new Map([[t, 0]]), q = [t];
+    for (let i = 0; i < q.length; i++) {
+      const u = q[i], r = Math.floor(u / 100), c = u % 100;
+      for (const [dr, dc] of D4) { const nr = r + dr, nc = c + dc, v = nr * 100 + nc; if (nr < 0 || nc < 0 || nr > n || nc > n || dist.has(v) || !ok(r, c, nr, nc)) continue; dist.set(v, dist.get(u) + 1); q.push(v); }
+    }
+    bfsC.set(t, dist); return dist;
+  };
+  const path = (a, b) => {   // a, b = [r, c] block cells
+    const key = a + "|" + b;
+    if (pathC.has(key)) return pathC.get(key);
+    const [ra, ca] = a, [rb, cb] = b, ax = ca * S + S / 2, ay = ra * S + S / 2, bx = cb * S + S / 2, by = rb * S + S / 2;
+    if (ra === rb && ca === cb) return [[ax, ay]];
+    const corners = (r, c) => [[r, c], [r, c + 1], [r + 1, c], [r + 1, c + 1]];
+    const pick = (r, c, tx, ty) => corners(r, c).reduce((best, [cr, cc]) => { const d = Math.hypot(cc * S - tx, cr * S - ty); return d < best[0] ? [d, cr * 100 + cc] : best; }, [1e9, 0])[1];
+    const t = pick(rb, cb, ax, ay), s = pick(ra, ca, bx, by), dist = bfs(t), nodes = [s];
+    let u = s, dir = null;
+    while (u !== t && dist.has(u)) {
+      const r = Math.floor(u / 100), c = u % 100; let nx = null;
+      for (const d of (dir ? [dir, ...D4.filter(x => x !== dir)] : D4)) { const nr = r + d[0], nc = c + d[1], v = nr * 100 + nc; if (nr < 0 || nc < 0 || nr > n || nc > n || !ok(r, c, nr, nc)) continue; if (dist.get(v) === dist.get(u) - 1) { nx = [v, d]; break; } }
+      if (!nx) break; [u, dir] = nx; nodes.push(u);
+    }
+    const pts = nodes.map(v => [(v % 100) * S, Math.floor(v / 100) * S]);
+    const out = [[ax, ay], [pts[0][0], ay], ...pts, [pts[pts.length - 1][0], by], [bx, by]];
+    pathC.set(key, out); return out;
+  };
+  return { ok, path };
+}
+
+// ===================================================================== rendering
+const svg = $("svg");
+let view = { x: -20, y: -20, w: 520, h: 520 };
+const gRoads = el("g", {}, svg), gBlocks = el("g", {}, svg), gObj = el("g", {}, svg), gRes = el("g", {}, svg), gTop = el("g", {}, svg);
+function setView() { svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`); }
+function fit() {
+  const n = (M ? M.size * S : 480) + 24, W = svg.clientWidth, H = svg.clientHeight;
+  const padR = $("kpi").style.display === "block" && W > 900 ? 350 : 64, padB = $("timeline").style.display === "flex" ? 84 : 20, padL = 20, padT = 20;
+  const aw = Math.max(100, W - padL - padR), ah = Math.max(100, H - padT - padB), k = n / Math.min(aw, ah);
+  const cx = M ? M.size * S / 2 : 240;
+  view = { x: cx - (padL + aw / 2) * k, y: cx - (padT + ah / 2) * k, w: W * k, h: H * k }; setView();
+}
+function drawMap() {
+  if (!M) return;
+  gRoads.innerHTML = gBlocks.innerHTML = gObj.innerHTML = "";
+  const n = M.size, st = streetsFor(activeClosures());
+  el("rect", { x: -6, y: -6, width: n * S + 12, height: n * S + 12, rx: 10, fill: "#c9d1da" }, gRoads);
+  for (let r = 0; r <= n; r++) for (let c = 0; c <= n; c++) {
+    if (c < n && st.ok(r, c, r, c + 1)) el("line", { x1: c * S, y1: r * S, x2: (c + 1) * S, y2: r * S, stroke: "#fff", "stroke-width": 7, "stroke-linecap": "round" }, gRoads);
+    if (r < n && st.ok(r, c, r + 1, c)) el("line", { x1: c * S, y1: r * S, x2: c * S, y2: (r + 1) * S, stroke: "#fff", "stroke-width": 7, "stroke-linecap": "round" }, gRoads);
+  }
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    const ch = code(r, c);
+    const g = el("g", { "data-r": r, "data-c": c }, gBlocks);
+    if (ch === "W") el("rect", { x: c * S - 0.5, y: r * S - 0.5, width: S + 1, height: S + 1, fill: TYPES.W[1] }, g);
+    else if (ch === "=") { el("rect", { x: c * S, y: r * S, width: S, height: S, fill: TYPES.W[1] }, g); el("rect", { x: c * S, y: r * S + 8, width: S, height: S - 16, fill: "#e9ecef", stroke: "#adb5bd" }, g); }
+    else {
+      el("rect", { x: c * S + 4, y: r * S + 4, width: S - 8, height: S - 8, rx: 5, fill: TYPES[ch][1], stroke: "rgba(0,0,0,.08)" }, g);
+      const t = el("text", { x: c * S + S - 11, y: r * S + S - 9, "font-size": 10, "text-anchor": "middle", opacity: 0.55 }, g); t.textContent = TYPE_ICON[ch];
+    }
+  }
+  // objects: depots, quiet zones, events, complaints
+  for (const [r, c] of M.depots) { el("rect", { x: c * S + 7, y: r * S + 7, width: S - 14, height: S - 14, rx: 6, fill: "#212529" }, gObj); const t = el("text", { x: c * S + S / 2, y: r * S + S / 2 + 5, "text-anchor": "middle", "font-size": 15 }, gObj); t.textContent = "🏭"; }
+  for (const q of M.sensitive) { const [r, c] = q.cell; el("circle", { cx: c * S + 12, cy: r * S + 12, r: 9, fill: "#fff", stroke: "#e03131", "stroke-width": 1.5 }, gObj); const t = el("text", { x: c * S + 12, y: r * S + 16, "text-anchor": "middle", "font-size": 11 }, gObj); t.textContent = QUIET[q.type][0]; }
+  for (const e of M.events) for (const [r, c] of e.cells) {
+    if (e.type === "construction") { el("rect", { x: c * S + 4, y: r * S + 4, width: S - 8, height: S - 8, rx: 5, fill: "url(#haz)", opacity: 0.55 }, gObj); }
+    if (e.type === "road_closure") { el("rect", { x: c * S + 3, y: r * S + 6, width: S - 6, height: S - 12, fill: "rgba(224,49,49,.75)" }, gObj); }
+    const t = el("text", { x: c * S + S / 2, y: r * S + S / 2 + 6, "text-anchor": "middle", "font-size": 16 }, gObj); t.textContent = EVENTS[e.type][0];
+  }
+  for (const f of feedback) { const [r, c] = f.cell; const t = el("text", { x: c * S + S - 10, y: r * S + 14, "text-anchor": "middle", "font-size": 12 }, gObj); t.textContent = f.type === "parking_mess" ? "🧱" : f.type === "broken" ? "🔧" : "💬"; }
+  renderObjList();
+  drawResults();
+}
+function activeClosures() {
+  if (!RES) return [];
+  const d = +$("daySel").value || 0;
+  return M.events.filter(e => e.type === "road_closure" && e.start <= d && d <= e.end).flatMap(e => e.cells);
+}
+svg.insertAdjacentHTML("afterbegin", `<defs><pattern id="haz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="8" fill="#ffd43b"/><rect x="4" width="4" height="8" fill="#212529"/></pattern></defs>`);
+
+// ===================================================================== results on the map
+function drawResults() {
+  gRes.innerHTML = gTop.innerHTML = "";
+  if (!RES || !M) return;
+  const R = RES[pol] || RES.agent;
+  const d = +$("daySel").value, h = +$("hour").value, H = R.replay[d].hours[h];
+  const Z = RES.city.zones, mx = Math.max(6, ...H.s);
+  $("clock").textContent = String(h).padStart(2, "0") + ":00";
+  H.s.forEach((v, z) => { if (!v) return; const [r, c] = Z[z]; el("circle", { cx: c * S + S / 2, cy: r * S + S / 2, r: 3 + 11 * Math.sqrt(v / mx), fill: "rgba(43,138,62,.75)", stroke: "#fff", "stroke-width": 1.2 }, gRes); if (v >= 4) { const t = el("text", { x: c * S + S / 2, y: r * S + S / 2 + 4, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: "#fff" }, gRes); t.textContent = v; } });
+  H.l.forEach((v, z) => { if (!v) return; const [r, c] = Z[z]; el("circle", { cx: c * S + S / 2, cy: r * S + S / 2, r: 6 + 3 * Math.sqrt(v), fill: "none", stroke: "#e03131", "stroke-width": 2.5 }, gRes); });
+  (H.bonus || []).forEach(z => { const [r, c] = Z[z]; const t = el("text", { x: c * S + 10, y: r * S + S - 6, "font-size": 12 }, gRes); t.textContent = "💰"; });
+  const st = streetsFor(activeClosures());
+  const depots = RES.city.depots;
+  let k = 0;
+  for (const o of H.ops) for (const rt of o.routes) {
+    const dep = rt.depot !== undefined ? rt.depot : depots[0], ev = rt.events || rt;
+    const zs = [dep, ...ev.map(e => e[0]), dep];
+    const pts = [];
+    for (let i = 0; i + 1 < zs.length; i++) { const p = st.path(Z[zs[i]], Z[zs[i + 1]]); pts.push(...(pts.length ? p.slice(1) : p)); }
+    const col = VAN_COL[k++ % VAN_COL.length], P = pts.map(p => p.join(",")).join(" ");
+    el("polyline", { points: P, fill: "none", stroke: "#fff", "stroke-width": 7, "stroke-linejoin": "round" }, gTop);
+    el("polyline", { points: P, fill: "none", stroke: col, "stroke-width": 3.5, "stroke-linejoin": "round" }, gTop);
+    ev.forEach(([z, q]) => { if (!q) return; const [r, c] = Z[z]; el("rect", { x: c * S + S / 2 - 7, y: r * S + S / 2 - 7, width: 14, height: 14, rx: q > 0 ? 3 : 7, fill: q > 0 ? col : "#fff", stroke: col, "stroke-width": 2.5 }, gTop); const t = el("text", { x: c * S + S / 2 + 9, y: r * S + S / 2 - 8, "font-size": 10, "font-weight": 700, fill: "#212529", stroke: "#fff", "stroke-width": 2.5, "paint-order": "stroke" }, gTop); t.textContent = (q > 0 ? "+" : "−") + Math.abs(q); });
+    const car = el("g", {}, gTop); el("circle", { r: 7, fill: col, stroke: "#fff", "stroke-width": 2 }, car);
+    el("animateMotion", { dur: Math.max(4, pts.length * 0.15) + "s", repeatCount: "indefinite", path: "M" + P.replace(/ /g, " L") }, car);
+  }
+  const req = H.s.reduce((a, b) => a + b, 0), lost = H.l.reduce((a, b) => a + b, 0);
+  $("hourInfo").textContent = `свободных ${req} · потеряно за час ${lost}` + (H.ops.length ? ` · фургоны: ${H.ops.map(o => o.op).join(", ")}` : "") + (RES.calendar[d] ? ` · ${RES.calendar[d].date}` : "");
+}
+
+// ===================================================================== editing
+function cellAt(ev) {
+  const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  const r = Math.floor(p.y / S), c = Math.floor(p.x / S);
+  return M && r >= 0 && c >= 0 && r < M.size && c < M.size ? [r, c] : null;
+}
+function paint(rc) {
+  const [r, c] = rc, b = brush;
+  if (TYPES[b]) {
+    if (code(r, c) === b) return;
+    setCell(M.cells, r, c, b);
+    if (!isLand(r, c)) { M.depots = M.depots.filter(d => d[0] !== r || d[1] !== c); M.sensitive = M.sensitive.filter(q => q.cell[0] !== r || q.cell[1] !== c); }
+  } else if (b === "depot") {
+    if (!isLand(r, c)) return toast("База ставится на квартал, не на воду");
+    if (!M.depots.some(d => d[0] === r && d[1] === c)) M.depots.push([r, c]);
+  } else if (QUIET[b]) {
+    if (!isLand(r, c)) return;
+    M.sensitive = M.sensitive.filter(q => q.cell[0] !== r || q.cell[1] !== c);
+    const [ic, name, s, e, cap] = QUIET[b];
+    M.sensitive.push({ type: b, name: `${name} (${r},${c})`, cell: [r, c], start_hour: s, end_hour: e, cap });
+  } else if (EVENTS[b]) {
+    if (b === "road_closure" && code(r, c) !== "=") return toast("Ремонт ставится на мост");
+    if (b !== "road_closure" && !isLand(r, c)) return;
+    const start = +$("evStart").value, end = Math.max(start, +$("evEnd").value);
+    let e = M.events.find(x => x.type === b && x.start === start && x.end === end);
+    if (!e) { e = { type: b, name: `${EVENTS[b][1]} (дни ${start}–${end})`, cells: [], start, end, amp: 5, attract: 4 }; M.events.push(e); }
+    if (!e.cells.some(x => x[0] === r && x[1] === c)) e.cells.push([r, c]);
+  } else if (b === "erase") {
+    M.depots = M.depots.filter(d => d[0] !== r || d[1] !== c);
+    M.sensitive = M.sensitive.filter(q => q.cell[0] !== r || q.cell[1] !== c);
+    M.events.forEach(e => e.cells = e.cells.filter(x => x[0] !== r || x[1] !== c));
+    M.events = M.events.filter(e => e.cells.length);
+  }
+  drawMap();
+}
+function renderObjList() {
+  const box = $("objList"); box.innerHTML = "";
+  const rows = [...M.depots.map((d, i) => [`🏭 База (${d[0]},${d[1]})`, () => { M.depots.splice(i, 1); drawMap(); }]),
+    ...M.sensitive.map((q, i) => [`${QUIET[q.type][0]} ${q.name}: ${q.start_hour}–${q.end_hour} ч, ≤ ${q.cap}`, () => { M.sensitive.splice(i, 1); drawMap(); }]),
+    ...M.events.map((e, i) => [`${EVENTS[e.type][0]} ${e.name}: ${e.cells.length} кв.`, () => { M.events.splice(i, 1); drawMap(); }])];
+  if (!rows.length) box.innerHTML = `<div class="hint">пока нет — используйте кисти 🏭 🏫 🏥 📷 🎭 🚧 ⛔ 🎵</div>`;
+  for (const [t, del] of rows) { const d = document.createElement("div"); d.innerHTML = `<span>${t}</span>`; const b = document.createElement("a"); b.href = "#"; b.textContent = "✕"; b.onclick = (e) => { e.preventDefault(); del(); }; d.appendChild(b); box.appendChild(d); }
+  $("mapInfo").textContent = `${M.size}×${M.size} кварталов по 500 м · ${M.cells.join("").replace(/[W=]/g, "").length} зон · баз ${M.depots.length}`;
+}
+
+// pan / zoom / paint
+let drag = null;
+svg.addEventListener("wheel", (ev) => {
+  ev.preventDefault();
+  const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  const k = ev.deltaY > 0 ? 1.12 : 1 / 1.12;
+  view = { x: p.x - (p.x - view.x) * k, y: p.y - (p.y - view.y) * k, w: view.w * k, h: view.h * k }; setView();
+}, { passive: false });
+svg.addEventListener("contextmenu", e => e.preventDefault());
+svg.addEventListener("mousedown", (ev) => {
+  const rc = cellAt(ev);
+  if (ev.button === 0 && mode === "paint" && rc) { drag = { paint: true }; paint(rc); return; }
+  if (ev.button === 0 && mode === "complain" && rc) { complain(rc); return; }
+  drag = { x: ev.clientX, y: ev.clientY, v: { ...view } };
+});
+window.addEventListener("mousemove", (ev) => {
+  const rc = M ? cellAt(ev) : null;
+  if (drag && drag.paint && rc) paint(rc);
+  else if (drag && !drag.paint) { const s = view.w / svg.clientWidth; view.x = drag.v.x - (ev.clientX - drag.x) * s; view.y = drag.v.y - (ev.clientY - drag.y) * s; setView(); }
+  const tip = $("tip");
+  if (rc && !drag && ev.target.closest && ev.target.closest("#svg")) {
+    const [r, c] = rc, ch = code(r, c);
+    let html = `<b>(${r}, ${c}) · ${TYPES[ch][0]}</b>`;
+    const q = M.sensitive.find(x => x.cell[0] === r && x.cell[1] === c); if (q) html += `<br>${QUIET[q.type][0]} ${q.name}: ${q.start_hour}–${q.end_hour} ч, не больше ${q.cap}`;
+    M.events.filter(e => e.cells.some(x => x[0] === r && x[1] === c)).forEach(e => html += `<br>${EVENTS[e.type][0]} ${e.name}`);
+    if (RES) { const zi = RES.city.zones.findIndex(z => z[0] === r && z[1] === c); if (zi >= 0) { const H = (RES[pol] || RES.agent).replay[+$("daySel").value].hours[+$("hour").value]; html += `<br>свободных самокатов: ${H.s[zi]}<br>потеряно клиентов за час: ${H.l[zi]}`; } }
+    tip.innerHTML = html; tip.style.display = "block"; tip.style.left = (ev.clientX + 14) + "px"; tip.style.top = (ev.clientY + 14) + "px";
+  } else tip.style.display = "none";
+});
+window.addEventListener("mouseup", () => drag = null);
+$("zin").onclick = () => { view = { x: view.x + view.w * 0.1, y: view.y + view.h * 0.1, w: view.w * 0.8, h: view.h * 0.8 }; setView(); };
+$("zout").onclick = () => { view = { x: view.x - view.w * 0.125, y: view.y - view.h * 0.125, w: view.w * 1.25, h: view.h * 1.25 }; setView(); };
+$("zfit").onclick = fit;
+window.addEventListener("resize", fit);
+
+// ===================================================================== side panel controls
+function buildPanel() {
+  const bb = $("brushes");
+  for (const [k, lab] of BRUSHES) {
+    const b = document.createElement("div"); b.className = "brush" + (k === brush ? " on" : ""); b.dataset.k = k;
+    b.innerHTML = TYPES[k] ? `<i style="background:${TYPES[k][1]};border:1px solid #adb5bd"></i>${lab}` : lab;
+    b.onclick = () => { brush = k; [...bb.children].forEach(x => x.classList.toggle("on", x.dataset.k === k)); setMode("paint"); };
+    bb.appendChild(b);
+  }
+  for (const [k, lab, sub] of FEATS) {
+    const d = document.createElement("div"); d.className = "tg";
+    d.innerHTML = `<div>${lab}<small>${sub}</small></div><label class="sw"><input type="checkbox" id="f_${k}" checked><span></span></label>`;
+    $("featBox").appendChild(d);
+  }
+  $("featBox").insertAdjacentHTML("beforeend", `<div class="row"><label>Скидка-бонус</label><input type="range" id="bonusRub" min="0" max="40" step="5" value="10"><output id="bonusRubO">10 ₽</output></div>`);
+  for (const [k, lab, h, v, s] of OPS) $("opsBox").insertAdjacentHTML("beforeend",
+    `<div class="row"><label>${lab}</label>фургонов <input type="number" id="v_${k}" value="${v}" min="0" max="10" style="width:50px"> смена <input type="number" id="s_${k}" value="${s}" min="30" max="480" step="10" style="width:62px"> мин</div>`);
+  for (const id of ["capacity", "scooters", "demand", "days", "complainRate", "bonusRub"]) {
+    const i = $(id), o = $(id + "O");
+    const f = () => o.textContent = id === "complainRate" ? Math.round(i.value * 100) + "%" : id === "bonusRub" ? i.value + " ₽" : i.value;
+    i.oninput = f; f();
+  }
+  document.querySelectorAll("#crewSeg button").forEach(b => b.onclick = () => document.querySelectorAll("#crewSeg button").forEach(x => x.classList.toggle("on", x === b)));
+  document.querySelectorAll("#modeSeg button").forEach(b => b.onclick = () => setMode(b.dataset.m));
+  document.querySelectorAll("#polSeg button").forEach(b => b.onclick = () => { pol = b.dataset.p; document.querySelectorAll("#polSeg button").forEach(x => x.classList.toggle("on", x === b)); drawResults(); });
+  $("legend").innerHTML = Object.entries(TYPES).map(([k, [n, c]]) => `<span><i style="background:${c};border:1px solid #adb5bd"></i>${n}</span>`).join("") +
+    `<span>🏭 база</span><span>🏫🏥📷🎭 тихие зоны</span><span>🚧⛔🎵 события</span><span>💬 жалоба</span>` +
+    `<span><i style="background:#2b8a3e;border-radius:50%"></i>свободные самокаты</span><span><i style="border:2px solid #e03131;border-radius:50%"></i>потерянные клиенты</span><span>💰 бонус</span>`;
+}
+function setMode(m) { mode = m; document.querySelectorAll("#modeSeg button").forEach(x => x.classList.toggle("on", x.dataset.m === m)); svg.classList.toggle("paint", m !== "view"); }
+function settings() {
+  const ops = {}; for (const [k, , h] of OPS) ops[k] = { hour: h, vans: +$("v_" + k).value, shift_min: +$("s_" + k).value };
+  return { days: +$("days").value, scooters: +$("scooters").value, demand_scale: +$("demand").value, hidden_factor: $("hidden").checked,
+    complaint_rate: +$("complainRate").value, capacity: +$("capacity").value, crew: +document.querySelector("#crewSeg .on").dataset.v, ops };
+}
+const feat = (k) => $("f_" + k).checked ? 1 : 0;
+
+// ===================================================================== API actions
+async function refreshMaps(select) {
+  try {
+    const maps = await api("GET", "/api/maps");
+    const s = $("mapSel"); s.innerHTML = "";
+    for (const m of maps) { const o = document.createElement("option"); o.value = m.id; o.textContent = m.name + (m.builtin ? "" : ` · ${m.size}×${m.size}`); s.appendChild(o); }
+    if (select) s.value = select;
+    apiOk = true; $("status").textContent = "API: подключено ✓";
+  } catch (e) { apiOk = false; $("status").textContent = "API: нет связи — запустите python server/app.py"; }
+}
+async function openMap(id) {
+  M = await api("GET", "/api/maps/" + id); mapId = id;
+  M.depots = M.depots || []; M.sensitive = M.sensitive || []; M.events = M.events || [];
+  $("mapName").textContent = M.name; $("mapTitle").value = M.name;
+  if (M.settings) { if (M.settings.scooters) { $("scooters").value = M.settings.scooters; $("scooters").oninput(); } if (M.settings.demand_scale) { $("demand").value = M.settings.demand_scale; $("demand").oninput(); } if (M.settings.days) { $("days").value = Math.min(21, M.settings.days); $("days").oninput(); } }
+  RES = null; $("kpi").style.display = "none"; $("timeline").style.display = "none";
+  await loadFeedback(); drawMap(); fit();
+}
+async function loadFeedback() {
+  feedback = [];
+  if (mapId && !["easy", "medium", "hard"].includes(mapId)) { try { feedback = await api("GET", "/api/feedback?map_id=" + mapId); } catch (e) { } }
+  const box = $("fbList"); box.innerHTML = feedback.length ? "" : `<div class="hint">жалоб нет${["easy", "medium", "hard"].includes(mapId) ? " (шаблон — сохраните карту, чтобы принимать жалобы)" : ""}</div>`;
+  feedback.slice(-30).reverse().forEach(f => box.insertAdjacentHTML("beforeend", `<div><span>${f.type === "no_scooter" ? "💬 нет самоката" : f.type === "parking_mess" ? "🧱 тротуар" : f.type === "broken" ? "🔧 сломан" : "📝"} (${f.cell[0]},${f.cell[1]}) ${f.text || ""}</span><span class="hint">${f.time.slice(11, 16)}</span></div>`));
+}
+async function saveMap() {
+  M.name = $("mapTitle").value || M.name;
+  M.settings = settings();
+  try {
+    const isUser = mapId && !["easy", "medium", "hard"].includes(mapId);
+    const r = isUser ? await api("PUT", "/api/maps/" + mapId, M) : await api("POST", "/api/maps", M);
+    mapId = r.id; await refreshMaps(mapId); $("mapName").textContent = M.name; toast("Карта сохранена в API: " + mapId); await loadFeedback();
+  } catch (e) { toast("Ошибка: " + e.message, 4000); }
+}
+async function complain(rc) {
+  if (!mapId || ["easy", "medium", "hard"].includes(mapId)) return toast("Сначала сохраните карту в API — жалобы привязываются к ней");
+  if (!isLand(rc[0], rc[1])) return;
+  const text = prompt("Текст жалобы (необязательно):", "") ?? "";
+  try { await api("POST", "/api/feedback", { map_id: mapId, cell: rc, type: $("fbType").value, text, hour: +$("hour").value || 8 }); toast("Жалоба отправлена в API"); await loadFeedback(); drawMap(); }
+  catch (e) { toast("Ошибка: " + e.message, 4000); }
+}
+async function sendTelemetry() {
+  if (!mapId || ["easy", "medium", "hard"].includes(mapId)) return toast("Сохраните карту в API");
+  const land = []; for (let r = 0; r < M.size; r++) for (let c = 0; c < M.size; c++) if (isLand(r, c)) land.push([r, c]);
+  const n = +$("scooters").value, hot = land[Math.floor(Math.random() * land.length)];
+  const scooters = Array.from({ length: n }, (_, i) => ({ id: i, cell: Math.random() < 0.45 ? hot : land[Math.floor(Math.random() * land.length)], battery: Math.round(20 + Math.random() * 80) }));
+  const trips = Array.from({ length: 60 }, () => ({ origin: land[Math.floor(Math.random() * land.length)], dest: land[Math.floor(Math.random() * land.length)], minutes: 5 + Math.round(Math.random() * 15), hour: 7 + Math.floor(Math.random() * 14) }));
+  try {
+    await api("POST", "/api/telemetry", { map_id: mapId, scooters, trips });
+    const s = await api("GET", "/api/stats?map_id=" + mapId);
+    $("statsBox").innerHTML = `Телеметрия: ${s.scooters} самокатов (45% скучены в (${hot}) — проверьте план), средний заряд ${s.avg_battery}%, разряжено ${s.low_battery}; поездок ${s.trips}, жалоб ${s.complaints}`;
+    toast("Телеметрия отправлена");
+  } catch (e) { toast("Ошибка: " + e.message, 4000); }
+}
+async function planNow() {
+  if (!mapId || ["easy", "medium", "hard"].includes(mapId)) return toast("Сохраните карту в API и отправьте телеметрию");
+  try {
+    const p = await api("POST", "/api/plan", { map_id: mapId, op: "day", hour: 10, vans: +$("v_day10").value || 2, shift_min: +$("s_day10").value, crew: +document.querySelector("#crewSeg .on").dataset.v });
+    gTop.innerHTML = "";
+    const st = streetsFor([]);
+    p.routes.forEach((rt, k) => {
+      const col = VAN_COL[k % VAN_COL.length], cells = [rt.depot_cell, ...rt.stops.map(s => s.cell), rt.depot_cell], pts = [];
+      for (let i = 0; i + 1 < cells.length; i++) { const q = st.path(cells[i], cells[i + 1]); pts.push(...(pts.length ? q.slice(1) : q)); }
+      el("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: "#fff", "stroke-width": 7 }, gTop);
+      el("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: col, "stroke-width": 3.5 }, gTop);
+      rt.stops.forEach(s => { const [r, c] = s.cell; const t = el("text", { x: c * S + S / 2, y: r * S + S / 2 + 4, "text-anchor": "middle", "font-size": 11, "font-weight": 800, fill: col, stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, gTop); t.textContent = s.pick ? "+" + s.pick : s.drop ? "−" + s.drop : ""; });
+    });
+    $("statsBox").insertAdjacentHTML("beforeend", `<br><b>План 10:00:</b> ${p.routes.length} фургон(а), ${p.km} км, перевезти ${p.moved} самокатов, нарушений ${p.violations.length}. ${p.note}`);
+    toast(`План: ${p.routes.length} фургон(а), ${p.km} км`);
+  } catch (e) { toast("Ошибка: " + e.message, 4000); }
+}
+async function simulate() {
+  if (!M) return;
+  if (!apiOk) return toast("Нет связи с API: запустите python server/app.py и откройте http://127.0.0.1:8000/app.html", 5000);
+  const body = { map: { ...M, name: $("mapTitle").value || M.name }, map_id: mapId && !["easy", "medium", "hard"].includes(mapId) ? mapId : undefined,
+    settings: settings(), seed: +$("seed").value, compare: $("compare").checked,
+    features: { nn: feat("nn"), aco: feat("aco"), explore: feat("explore"), ga: feat("ga"), events: feat("events"), quiet: feat("quiet"), bonus: feat("bonus") },
+    policy_kwargs: { holiday_rules: !!feat("holiday"), use_feedback: !!feat("feedback") }, params: { bonus_rub: +$("bonusRub").value } };
+  $("runBtn").disabled = true; $("runBtn").textContent = "⏳ считаю…";
+  try {
+    const { job_id } = await api("POST", "/api/simulate", body);
+    let j;
+    for (; ;) { await new Promise(r => setTimeout(r, 700)); j = await api("GET", `/api/jobs/${job_id}?result=0`); $("runBtn").textContent = `⏳ ${j.seconds || 0} с`; if (j.status === "done" || j.status === "error") break; }
+    if (j.status === "error") throw new Error(j.error);
+    j = await api("GET", `/api/jobs/${job_id}`);
+    RES = j.result; showResults();
+  } catch (e) { toast("Ошибка симуляции: " + e.message, 6000); }
+  $("runBtn").disabled = false; $("runBtn").textContent = "▶ Симулировать";
+}
+function showResults() {
+  const ds = $("daySel"); ds.innerHTML = "";
+  RES.calendar.forEach((c, d) => { const o = document.createElement("option"); o.value = d; o.textContent = `день ${d + 1} · ${c.date}${RES.agent.replay[d].events.length ? " · " + RES.agent.replay[d].events.length + " соб." : ""}`; ds.appendChild(o); });
+  $("timeline").style.display = "flex"; $("kpi").style.display = "block"; document.body.classList.add("sim"); $("legend").classList.add("min");
+  const a = RES.agent.summary, b = RES.baseline ? RES.baseline.summary : null;
+  const row = (lab, f, better) => { const va = f(a), vb = b ? f(b) : null; return `<tr><td>${lab}</td><td><b>${va.t}</b></td>${b ? `<td>${vb.t}</td>` : ""}</tr>`; };
+  const P = (x) => ({ t: (100 * x).toFixed(1) + "%" }), N = (x) => ({ t: Math.round(x).toLocaleString("ru") });
+  $("kpiBody").innerHTML = `<table><tr><th></th><th>Агент</th>${b ? "<th>Без перебал.</th>" : ""}</tr>` +
+    row("Обслужено", s => P(s.served_rate)) + row("Прибыль/день, ₽", s => N(s.profit_per_day)) + row("Фургоны, км/день", s => N(s.van_km_per_day)) +
+    row("Тихие зоны (превыш.)", s => N(s.quiet_excess_per_day)) + row("Бонусы, ₽/день", s => N(s.incentives_per_day)) + row("Нарушения", s => N(s.violations)) +
+    row("Score бенчмарка", s => ({ t: s.score.toFixed(2) })) + `</table><div class="hint" style="margin-top:6px">${RES.fleet} самокатов · ${RES.calendar.length} дн. · расчёт ${RES.seconds} с · жалоб ${RES.agent.per_day.reduce((s, d) => s + d.complaints, 0)}</div>` +
+    `<svg class="spark" id="spark" viewBox="0 0 300 70"></svg>`;
+  const sp = $("spark"), PD = RES.agent.per_day, PB = RES.baseline ? RES.baseline.per_day : [];
+  const X = (i) => 10 + i * 280 / Math.max(1, PD.length - 1), Y = (v) => 60 - v * 55;
+  const line = (arr, col) => el("polyline", { points: arr.map((d, i) => `${X(i)},${Y(d.served_rate)}`).join(" "), fill: "none", stroke: col, "stroke-width": 2.5 }, sp);
+  if (PB.length) line(PB, "#f76707"); line(PD, "#1c7ed6");
+  const tx = el("text", { x: 10, y: 10, "font-size": 10, fill: "#5d6670" }, sp); tx.textContent = "обслужено по дням: синий — агент, оранж. — без";
+  $("resBox").innerHTML = PD.map((d, i) => `<div class="row" style="margin:2px 0"><label>день ${i + 1}${d.events.length ? " · " + d.events.join(", ") : ""}</label><b>${(100 * d.served_rate).toFixed(1)}%</b><span class="hint">${Math.round(d.van_km)} км</span></div>`).join("");
+  ds.value = 0; $("hour").value = 8; drawMap(); fit();
+}
+
+// timeline
+let play = null;
+$("hour").oninput = () => drawResults();
+$("daySel").onchange = () => drawMap();
+$("playBtn").onclick = () => {
+  if (play) { clearInterval(play); play = null; $("playBtn").textContent = "▶"; return; }
+  $("playBtn").textContent = "❚❚";
+  play = setInterval(() => { let h = +$("hour").value + 1; if (h > 23) { h = 0; const ds = $("daySel"); ds.value = (+ds.value + 1) % ds.options.length; drawMap(); } $("hour").value = h; drawResults(); }, 700);
+};
+
+// buttons
+$("menuBtn").onclick = () => { document.body.classList.toggle("collapsed"); setTimeout(fit, 220); };
+$("legend").onclick = () => $("legend").classList.toggle("min");
+$("kpiX").onclick = () => { $("kpi").style.display = "none"; fit(); };
+$("runBtn").onclick = simulate;
+$("loadBtn").onclick = () => openMap($("mapSel").value);
+$("newBtn").onclick = () => { M = blankMap(+$("newSize").value, $("newTpl").value); mapId = null; RES = null; feedback = []; $("mapName").textContent = M.name + " (не сохранена)"; $("mapTitle").value = M.name; $("timeline").style.display = "none"; $("kpi").style.display = "none"; drawMap(); fit(); setMode("paint"); loadFeedback(); };
+$("saveBtn").onclick = saveMap;
+$("exportBtn").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...M, settings: settings() }, null, 1)], { type: "application/json" })); a.download = (M.name || "map") + ".json"; a.click(); };
+$("importIn").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { M = JSON.parse(await f.text()); M.depots = M.depots || []; M.sensitive = M.sensitive || []; M.events = M.events || []; mapId = null; RES = null; $("mapName").textContent = (M.name || "карта") + " (импорт)"; $("mapTitle").value = M.name || ""; drawMap(); fit(); } catch (err) { toast("Не JSON карты: " + err.message, 4000); } };
+$("delBtn").onclick = async () => { if (!mapId || ["easy", "medium", "hard"].includes(mapId)) return toast("Шаблоны удалить нельзя"); if (!confirm("Удалить карту из API?")) return; await api("DELETE", "/api/maps/" + mapId); await refreshMaps("medium"); openMap("medium"); };
+$("telBtn").onclick = sendTelemetry;
+$("planBtn").onclick = planNow;
+
+// start
+buildPanel();
+(async () => {
+  await refreshMaps("medium");
+  if (apiOk) {
+    const q = new URLSearchParams(location.search);
+    await openMap(q.get("map") || "medium");
+    if (q.get("days")) { $("days").value = q.get("days"); $("days").oninput(); }
+    if (q.has("run")) simulate();
+    if (q.get("job")) { const j = await api("GET", "/api/jobs/" + q.get("job")); if (j.result) { RES = j.result; showResults(); if (q.get("hour")) { $("hour").value = q.get("hour"); } if (q.get("day")) { $("daySel").value = q.get("day"); } drawMap(); } }
+  }
+  else { M = blankMap(12, "river"); $("mapName").textContent = "офлайн: редактор без API"; drawMap(); fit(); toast("API не запущен: редактор работает, симуляция — после python server/app.py", 6000); }
+})();
+</script>
+</body>
+</html>

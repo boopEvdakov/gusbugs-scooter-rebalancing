@@ -64,7 +64,8 @@ class SmartAgent:
 
     def reset(self, scenario):
         self.sc = scenario
-        self.city = City()
+        lay = scenario["city"].get("layout")             # a map from the editor / API
+        self.city = City(layout=lay, hidden_factor=False) if lay else City()
         assert self.city.Z == len(scenario["city"]["zones"]), "scenario city differs from scooter_ai city"
         self.D = np.array(scenario["city"]["road_km"])
         self.depot = scenario["city"]["depot"]
@@ -252,6 +253,8 @@ class SmartAgent:
         for t in trips:
             ride[t["scooter"]] += t["minutes"]
         m.fitness = 0.7 * m.fitness + 0.3 * ride
+        if self.pol.use_feedback:
+            self.pol.add_complaints(day_log.get("complaints", []))
         self.pol.temp_zones[:] = False                   # zones hit by temporary events today
         for e in day_log.get("events", []):
             if e.get("temporary") and e["type"] in ("construction", "concert"):

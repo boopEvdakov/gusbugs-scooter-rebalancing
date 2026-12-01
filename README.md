@@ -6,7 +6,8 @@ Introduction to AI (Innopolis University, Fall 2026) — hackathon project.
 |---|---|
 | [`scooter_ai/`](scooter_ai/) | The agent and the main experiment. Demand MLP, adaptive ACO pheromones, UCB exploration with an SA-like schedule, holiday expert rules, city-event adaptation, quiet zones, rider bonuses, GA van routing with hard constraints on A* road distances, ACO / SA / Tabu comparison, PSO tuning (train / test), PDDL model. Russian README with all results. |
 | [`benchmark/`](benchmark/) | Shared benchmark for all teams. `easy / medium / hard` scenarios (JSON) with city events, quiet zones and economics. An independent evaluator that checks van hard constraints (supports several depots and 1–2 person crews). Baselines, our agent's adapter, experiments (events, 128-combination feature constructor with Shapley values, depot placement). English README. |
-| [`docs/`](docs/) | Interactive demo page: open `docs/index.html` in a browser (double click works). |
+| [`docs/`](docs/) | Interactive demo page: open `docs/index.html` in a browser (double click works). `docs/app.html` is a full-screen map app: map editor, all settings, simulation (needs the server). |
+| [`server/`](server/) | Test API: maps, user complaints, scooter telemetry, simulation jobs, "dispatch now" plan. `python server/app.py` → http://127.0.0.1:8000/app.html |
 | [`HANDOFF.md`](HANDOFF.md), [`DISCUSSION.md`](DISCUSSION.md) | Project map and open tasks; proposals discussion between assistants. |
 
 ```bash

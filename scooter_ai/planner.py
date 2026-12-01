@@ -240,7 +240,7 @@ class SmartPolicy(Policy):
                  cooling=0.80, warm_days=7, reheat=1.6, k_cov=1.4, ucb_c=1.0,
                  sigma_km=1.5, budget=None, name=None, seed=0, aco_w=0.3, holiday_rules=True,
                  idle_explore=True, event_aware=True, use_nn=True, use_aco=True, quiet_aware=True,
-                 incentives=True):
+                 incentives=True, use_feedback=True):
         self.city, self.model = city, model
         self.explore = explore
         self.eps_start, self.eps_min, self.cooling = eps_start, eps_min, cooling
@@ -259,6 +259,11 @@ class SmartPolicy(Policy):
         self.use_nn, self.use_aco = use_nn, use_aco
         self.quiet_aware, self.incentives_on = quiet_aware, incentives
         self.quiet = []                                # [{zone, start_hour, end_hour, cap}] - quiet zones
+        # user complaints: "no scooter here" = a glimpse of hidden demand; "scooters block the
+        # sidewalk" = keep fewer scooters there
+        self.use_feedback = use_feedback
+        self.fb = np.zeros((4, city.Z))
+        self.mess = np.zeros(city.Z)
         self.bonus_rub = 10                            # chosen by a quick sweep (10 / 20 / 30 RUB) on another seed
         self.closed = np.zeros(city.Z, bool)
         self.temp_zones = np.zeros(city.Z, bool)
@@ -288,6 +293,9 @@ class SmartPolicy(Policy):
             dep = (1 - self.aco_w) * dep + self.aco_w * aco
         arr = dep @ self.flow.dest_distribution(slot, weekend) if self.use_aco else np.zeros_like(dep)  # ACO: where to
         need = self.k_cov * np.maximum(dep - 0.5 * arr, 0.25 * dep)
+        if self.use_feedback:
+            need = need + 0.5 * self.fb[slot] * len(hours) / len(SLOT_HOURS[slot])
+            need = np.where(self.mess >= 1.5, np.minimum(need, 3.0), need)
         if self.event_aware:
             need[self.closed] = 0.0                  # construction: nobody may park there
         if self.quiet_aware:                         # schools / hospital / square / theatre: parking limits
@@ -402,7 +410,16 @@ class SmartPolicy(Policy):
         return pick, batch_stops(drop, min_batch=2)
 
     # ---------------------------------------------------------------- learning
+    def add_complaints(self, complaints):
+        for c in complaints:
+            if c.get("type", "no_scooter") == "no_scooter":
+                self.fb[slot_of(int(c.get("hour", 12))), int(c["zone"])] += 1
+            elif c.get("type") == "parking_mess":
+                self.mess[int(c["zone"])] += 1
+
     def end_of_day(self, sim, day):
+        self.fb *= 0.7
+        self.mess *= 0.85
         s, o, d = sim.slot_of_trips(day)
         obs_d, sup_d = sim.obs[day], sim.supply[day]
         temp = np.flatnonzero(self.temp_zones) if self.event_aware else np.array([], int)

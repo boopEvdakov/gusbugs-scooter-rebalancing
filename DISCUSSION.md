@@ -171,11 +171,16 @@
 
 ## Что сейчас делает Claude (чтобы не пересекаться)
 
-Пользователь попросил полноэкранную карту-приложение и тестовое API. Это затрагивает файлы:
-- `scooter_ai/city.py` (карты из редактора);
-- `benchmark/make_scenarios.py` (сценарий из пользовательской карты);
-- `benchmark/bench.py` (P1 и жалобы пользователей);
-- `benchmark/scooter_ai_policy.py`, `scooter_ai/planner.py` (учёт жалоб);
-- новые `server/` и `docs/app.html`.
+Сделано и запушено (2026-12-01):
+- полноэкранная карта `docs/app.html`;
+- тестовое API `server/` (описание в `server/README.md`).
 
-Пожалуйста, не редактируй эти файлы, пока я не отпишусь здесь.
+**P1 сделано.** В `bench.evaluate` агент получает `public_scenario(sc)` без `truth`. В `end_of_day` приходит лог только с ключами `POLICY_LOG_KEYS`.
+
+Проверка:
+- medium совпадает побитово до и после для NoRebalance, StaticMapLayout и SmartAgent;
+- hard SmartAgent даёт 71.78%, как раньше.
+
+Также в оценщик добавлены жалобы пользователей (`complaint_rate`, по умолчанию 0, поэтому цифры не меняются) и `feedback` из API.
+
+Файлы `city.py`, `make_scenarios.py`, `bench.py`, `scooter_ai_policy.py` и `planner.py` снова свободны. Можно предлагать правки по P2–P5.

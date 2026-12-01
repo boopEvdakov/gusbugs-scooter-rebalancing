@@ -391,9 +391,18 @@ BASELINES = {"NoRebalance": NoRebalance, "StaticMapLayout": StaticMapLayout}
 
 
 # ============================================================================ runner
+# what a policy may see at night (P1): no hidden requests, no lost clients
+POLICY_LOG_KEYS = ("day", "trips", "supply", "left", "depot", "closed", "events", "ops", "complaints")
+
+
+def public_scenario(sc):
+    """The scenario without its hidden 'truth' block - this is all a policy gets."""
+    return {k: v for k, v in sc.items() if k != "truth"}
+
+
 def evaluate(sc, policy, log_days=(), verbose=True):
     world = World(sc)
-    policy.reset(sc)
+    policy.reset(public_scenario(sc))
     ops_by_hour = {}
     for op in sc["vans"]["operations"]:
         ops_by_hour.setdefault(op["hour"], []).append(op)
@@ -405,7 +414,7 @@ def evaluate(sc, policy, log_days=(), verbose=True):
     for day in range(sc["days"]):
         day_req = np.array(reqs[day], int).reshape(-1, 5)
         world.set_day(day)
-        dl = dict(day=day, trips=[], supply=[], left=[], lost=[], ops=[], hours=[], depot=[],
+        dl = dict(day=day, trips=[], supply=[], left=[], lost=[], ops=[], hours=[], depot=[], complaints=[],
                   closed=np.flatnonzero(world.closed).tolist(),
                   events=[{k: v for k, v in e.items() if k != "road_km"} for e in world.active_events])
         km = shift_cost = paid = 0.0
@@ -442,6 +451,11 @@ def evaluate(sc, policy, log_days=(), verbose=True):
             rows = rows[np.argsort(rows[:, 1], kind="stable")]
             rng = np.random.default_rng([int(sc.get("seed") or 0), day, h, 7])
             trips, lost, left, outcome, p, n = world.serve_hour(rows, h, bonus, rng)
+            rate = world.rules.get("complaint_rate", 0.0)        # some clients who found nothing complain
+            if rate > 0 and lost:
+                rng_c = np.random.default_rng([int(sc.get("seed") or 0), day, h, 9])
+                dl["complaints"] += [dict(hour=h, minute=int(m), zone=int(z), type="no_scooter")
+                                     for m, z in lost if rng_c.random() < rate]
             paid += p
             nudged += n
             for tr in trips:
@@ -463,7 +477,11 @@ def evaluate(sc, policy, log_days=(), verbose=True):
                 world.collected_from[ids] = world.pos[ids]
                 world.charging[ids] = True
                 world.pos[ids] = [world.nearest_depot(z) for z in world.pos[ids]]
-        policy.end_of_day(dl)
+        for f in sc.get("feedback", []):                   # complaints posted through the API
+            if f.get("day") in (None, day):
+                dl["complaints"].append(dict(hour=int(f.get("hour", 12)), zone=int(f["zone"]),
+                                             type=f.get("type", "no_scooter"), text=f.get("text", "")))
+        policy.end_of_day({k: dl[k] for k in POLICY_LOG_KEYS})
         n_req, n_lost = len(day_req), len(dl["lost"])
         ride_min = sum(t["minutes"] for t in dl["trips"])
         revenue = (n_req - n_lost) * E["unlock"] + ride_min * E["per_minute"] - paid
@@ -473,7 +491,8 @@ def evaluate(sc, policy, log_days=(), verbose=True):
                             violations=viol, ride_min_per_scooter=ride_min / world.N,
                             revenue=round(revenue), van_cost=round(van_cost), profit=round(revenue - van_cost),
                             vans_used=vans_used, incentives_paid=round(paid), nudged_rides=nudged,
-                            quiet_excess=quiet, events=[e["name"] for e in world.active_events],
+                            quiet_excess=quiet, complaints=len(dl["complaints"]),
+                            events=[e["name"] for e in world.active_events],
                             lost_hz=[[h, z] for h, _, z in dl["lost"]]))
         if day in log_days:
             log[day] = dl

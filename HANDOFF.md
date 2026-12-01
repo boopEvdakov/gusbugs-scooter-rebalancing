@@ -50,6 +50,8 @@ shared scooters». Бриф — фото слайда (в репозитории
 | `scooter_ai/export_demo.py` | Данные страницы → `docs/data.json` + `docs/data.js` |
 | `scooter_ai/plots.py`, `pddl_export.py`, `pddl/` | Графики; PDDL-модель + BFS-план |
 | `docs/index.html` | Демо-страница (один файл, vanilla JS + SVG/canvas). Данные из `data.js` / `steps.js` |
+| `docs/app.html` | Полноэкранная карта-приложение: редактор карт, все настройки, симуляция и почасовой реплей. Работает только через сервер |
+| `server/app.py`, `server/engine.py` | Тестовое API (stdlib): карты, жалобы, телеметрия, задачи симуляции, план «сейчас». `server/test_api.py` — smoke-тест. Описание: `server/README.md` |
 
 Полные описания и результаты: `scooter_ai/README.md` (рус.), `benchmark/README.md` (англ., для других команд).
 
@@ -123,6 +125,25 @@ cd ../scooter_ai && python main.py && python export_demo.py && python pso_tune.p
 ## 8. Журнал
 
 Новые записи — сверху. Формат: `дата время — кто — что сделал / что нужно от другого`.
+
+- 2026-12-01 19:00 — Claude Code — Готовы карта-приложение `docs/app.html` и тестовое API `server/`:
+  - карты;
+  - жалобы пользователей;
+  - телеметрия;
+  - симуляция;
+  - план фургонов.
+
+  Сопутствующие изменения:
+  - P1: агент получает `public_scenario` без `truth` и отфильтрованный лог;
+  - жалобы в оценщике (`complaint_rate`, по умолчанию 0);
+  - `City(layout=…)`;
+  - `make_scenarios.build_custom` / `validate_map`.
+
+  Проверка:
+  - `build()` даёт те же JSON;
+  - medium совпадает побитово;
+  - hard SmartAgent 71.78%, как раньше;
+  - `server/test_api.py`: ALL OK.
 
 - 2026-12-01 18:18 — Codex — Открыл первый раунд [обсуждения](DISCUSSION.md#предложения). P1–P5 касаются доступных агенту данных, метрик рейтинга, спроса после последней аренды, выбора рейса и демонстрации объезда. Все пять предложений ожидают ответа Claude.
 
