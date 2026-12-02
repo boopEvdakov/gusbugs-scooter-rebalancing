@@ -170,7 +170,9 @@ still deliver, so the capacity of 10 is never broken.
 4. Click a block, or press "💥 Случайное ДТП". The vans on the road stop at the block they are in. The
    agent re-plans the rest in about 0.1–0.3 s, and the new A\* paths avoid the block. Driven paths are
    solid, the plan ahead is dashed, and each van shows its load. Accidents drawn with the 💥 brush for
-   this day and hour are announced at their minute.
+   this day and hour are announced at their minute. Until then they are shown as ⏳ with their time: the agent
+   does not know them yet, so its routes may still cross them. At that minute the routes are rebuilt around the
+   block, which turns into a red 💥. Accidents of other days are hidden in the live trip.
 
 **Shared benchmark (simulation 2).**
 1. Open `live.html`, choose a case (for example `medium_daytime_s110`) and press "🔴 Live: our agent".

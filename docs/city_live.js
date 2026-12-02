@@ -36,7 +36,7 @@
       // incidents drawn with the 💥 brush for this day and hour are announced at their minute (unknown in advance)
       (M.incidents || []).filter(e => e.day === day && e.hour === hour).forEach(e => { if (!LV.pending.some(p => p.minute === e.minute)) LV.pending.push({ minute: e.minute, cells: e.cells, name: e.name }); });
       LV.pending.sort((a, b) => a.minute - b.minute);
-      setMode("view"); document.body.classList.add("live");
+      setMode("view"); document.body.classList.add("live"); drawMap();
       $("lvBadge").style.display = "block";
       log(); toast(`Фургоны выехали в ${pad(hour)}:00 · ${d.sheets.length} фург. · клик по кварталу = ДТП сейчас`, 5000);
       $("lvStatus").textContent = `Город просчитан до этой операции за ${d.prepare_s} с. ${d.date}.`;
@@ -45,7 +45,7 @@
   }
   function stop(silent) {
     LV.on = false; LV.running = false; LV.data = null; LV.sid = null;
-    document.body.classList.remove("live"); $("lvBadge").style.display = "none";
+    document.body.classList.remove("live"); $("lvBadge").style.display = "none"; if (M) drawMap();
     if (!silent) { gTop.innerHTML = ""; if (typeof drawResults === "function" && RES) drawResults(); }
   }
 
@@ -108,6 +108,13 @@
     gTop.innerHTML = ""; gRes.innerHTML = "";
     const cx = (c) => c * S + S / 2;
     d.blocked.forEach(([r, c]) => { el("rect", { x: c * S + 3, y: r * S + 3, width: S - 6, height: S - 6, fill: "url(#haz)", opacity: .7 }, gRes); });
+    // incidents of this trip that have not happened yet: the agent does not know them, so routes may cross them
+    LV.pending.forEach(inc => inc.cells.forEach(([r, c]) => {
+      el("circle", { cx: cx(c), cy: cx(r), r: 16, fill: "rgba(134,142,150,.18)", stroke: "#868e96", "stroke-width": 2, "stroke-dasharray": "4 3" }, gTop);
+      const t = el("text", { x: cx(c), y: cx(r) + 4, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: "#495057" }, gTop);
+      t.textContent = "⏳" + clockOf(inc.minute).slice(0, 5);
+      const ti = el("title", {}, t); ti.textContent = "ДТП произойдёт в " + clockOf(inc.minute) + ": агент о нём пока не знает";
+    }));
     d.announced.forEach(inc => inc.cells.forEach(([r, c]) => {
       el("circle", { cx: cx(c), cy: cx(r), r: 16, fill: "rgba(224,49,49,.25)", stroke: "#e03131", "stroke-width": 3 }, gTop);
       const t = el("text", { x: cx(c), y: cx(r) + 6, "text-anchor": "middle", "font-size": 17 }, gTop); t.textContent = "💥";

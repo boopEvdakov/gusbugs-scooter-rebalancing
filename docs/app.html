@@ -153,7 +153,8 @@
     <div class="hint">Полная симуляция города со всеми фичами идёт до выбранной операции и замирает: фургоны выезжают,
       часы идут как настоящие (×1). Клик по кварталу на карте = ДТП прямо сейчас: фургоны в пути останавливаются в своём
       квартале, агент перестраивает остаток маршрута (пути A*/UCS по новому графу, порядок — точный перебор или GA; ночью
-      у GA в 3 раза больше поколений). ДТП, нарисованные кистью 💥 на этот день и час, объявляются в свою минуту.</div>
+      у GA в 3 раза больше поколений). ДТП, нарисованные кистью 💥 на этот день и час, объявляются в свою минуту: до этого агент о них не знает и едет
+      по старому плану (на карте ⏳ и время), в эту минуту маршруты перестраиваются (на карте красный 💥).</div>
     <div class="row"><label>День</label><select id="lvDay"></select>
       <select id="lvOp"><option value="5">05:00 развозка</option><option value="8" selected>08:00</option><option value="15">15:00</option><option value="20">20:00 ночь пт/сб</option></select></div>
     <div class="row"><label>Скорость</label><select id="lvSpeed"><option value="1" selected>×1 (реальное время)</option><option value="5">×5</option><option value="15">×15</option><option value="40">×40</option></select></div>
@@ -326,7 +327,8 @@ function drawMap() {
     if (e.type === "road_closure") { el("rect", { x: c * S + 3, y: r * S + 6, width: S - 6, height: S - 12, fill: "rgba(224,49,49,.75)" }, gObj); }
     const t = el("text", { x: c * S + S / 2, y: r * S + S / 2 + 6, "text-anchor": "middle", "font-size": 16 }, gObj); t.textContent = EVENTS[e.type][0];
   }
-  for (const e of (M.incidents || [])) for (const [r, c] of e.cells) {
+  // in the live trip the incidents are drawn by city_live.js (only this trip's, and only when announced)
+  if (!(window.CITY_LIVE && CITY_LIVE.on)) for (const e of (M.incidents || [])) for (const [r, c] of e.cells) {
     el("circle", { cx: c * S + S / 2, cy: r * S + S / 2, r: 13, fill: "rgba(255,212,59,.35)", stroke: "#f08c00", "stroke-width": 2, "stroke-dasharray": "4 3" }, gObj);
     const t = el("text", { x: c * S + S / 2, y: r * S + S / 2 + 5, "text-anchor": "middle", "font-size": 14 }, gObj); t.textContent = "💥";
   }
