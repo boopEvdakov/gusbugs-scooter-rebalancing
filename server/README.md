@@ -19,7 +19,7 @@ Simulations run in two worker processes, so the server stays responsive while a 
   - Block types: housing, metro, offices, mall, park, bars, water, bridge.
   - Objects: depot, school, hospital, tourist square, theatre, construction, bridge repair, concert. Events have a day range.
   - Controls: the mouse wheel zooms; drag to pan.
-- **Фичи агента** (Agent features): NN, ACO, UCB exploration, GA routes, city events, quiet zones, rider bonus (with the amount in ₽), holiday rules, complaints.
+- **Фичи агента** (Agent features): NN, ACO, UCB exploration, simulated-annealing routes, city events, quiet zones, rider bonus (with the amount in ₽), holiday rules, complaints.
 - **Парк фургонов** (Van fleet): van capacity, crew of 1–2, and vans and shift length for every dispatch window.
   - **Подобрать базы** (Find depots): p-median depot placement by Simulated Annealing, weighted by where the agent's vans stop. Every option is simulated again and shown with its km and ₽ per day compared with the current depots; "взять" puts it on the map.
 - **Город и спрос** (City and demand):

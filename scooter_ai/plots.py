@@ -248,7 +248,7 @@ def fig_routing(city, summary, curves, res, out):
     fig.savefig(os.path.join(out, "08_routing_benchmark.png"))
     plt.close(fig)
 
-    # GA route drawn along A* road paths
+    # van routes (simulated annealing) drawn along A* road paths
     routes = res["smart (NN+ACO+UCB)"]["last_routes"]
     op = "morning" if "morning" in routes else next(iter(routes))
     fig, ax = plt.subplots(figsize=(6.4, 6.4))
@@ -271,7 +271,7 @@ def fig_routing(city, summary, curves, res, out):
             bbox=dict(boxstyle="round,pad=0.25", fc=TEXT, ec="none"))
     ax.set_xlim(-0.5, city.size - 0.5)
     ax.set_ylim(city.size - 0.5, -0.5)
-    ax.set_title(f"GA routes ({op} rebalancing) along A* road paths\n+k = pick up, -k = drop off")
+    ax.set_title(f"Simulated-annealing routes ({op} rebalancing) along A* road paths\n+k = pick up, -k = drop off")
     ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1))
     clean(ax)
     fig.savefig(os.path.join(out, "09_ga_routes_on_map.png"))
