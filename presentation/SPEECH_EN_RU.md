@@ -4,12 +4,12 @@
 
 | Speaker / Кто | Part / Часть | Slides | Time |
 |---|---|---|---|
-| Bogdan Polyakh / Богдан Полях | intro, problem / введение, задача | 1–2 | 0:50 |
+| Bogdan Poliakh / Богдан Полях | intro, problem / введение, задача | 1–2 | 0:50 |
 | Liliia Shagidulinna / Лилия Шагидулинна | van routing, real time, broken roads, shared benchmark, **demo 1** / маршруты, реальное время, ДТП, общий бенчмарк, **демо 1** | 3–5 | 2:25 |
 | Rustam Gaynutdinov / Рустам Гайнутдинов | "we did not stop there": our living city, planning in it, what is missing / «на этом мы не остановились»: живой город, планирование в нём, чего не хватает | 6–7 | 1:35 |
 | Aleksandr Voronin / Александр Воронин | ACO, network, exploration, PSO, our benchmarks, **demo 2** / ACO, нейросеть, разведка, PSO, наши бенчмарки, **демо 2** | 8–10 | 2:05 |
 | Stanislav Saraev / Станислав Сараев | operator tools, API, scaling, product value, pros & cons / инструменты оператора, API, масштабирование, польза, плюсы и минусы | 11–13 | 1:55 |
-| Bogdan Polyakh / Богдан Полях | team, QR codes, bilingual repo / команда, QR-коды, репозиторий на 2 языках | 14 | 0:30 |
+| Bogdan Poliakh / Богдан Полях | team, QR codes, bilingual repo / команда, QR-коды, репозиторий на 2 языках | 14 | 0:30 |
 
 **Before the talk / Перед выступлением:**
 - Make the GitHub repository **public** after 08:50 (the QR codes lead there). / После 08:50 сделать репозиторий
@@ -27,7 +27,7 @@ All numbers are checked against the results in the repository. / Все цифр
 
 ---
 
-## 1 · Title — Bogdan Polyakh · 0:15
+## 1 · Title — Bogdan Poliakh · 0:15
 
 **EN.** Good afternoon, we are team Gusbugs. Imagine you open a scooter app before your commute. The city is
 full of scooters, but none is within walking distance. Our project makes sure there is one.
@@ -35,7 +35,7 @@ full of scooters, but none is within walking distance. Our project makes sure th
 **RU.** Добрый день, мы команда Gusbugs. Представьте: вы открываете приложение кикшеринга перед работой.
 Самокатов в городе полно, но ни одного рядом. Наш проект делает так, чтобы рядом самокат был.
 
-## 2 · The problem — Bogdan Polyakh · 0:35
+## 2 · The problem — Bogdan Poliakh · 0:35
 
 **EN.** In the morning people ride from home to the metro and offices; during the day to the centre, malls and
 parks; in the evening home or to bars. So scooters pile up where nobody needs them next. The operator moves
@@ -282,17 +282,17 @@ Pilot plan: two weeks in shadow mode, then an A/B test on half of the districts,
   сценариев; в самом простом городе статичная расстановка чуть лучше; после события в городе агент на
   medium восстанавливается медленнее.
 
-## 14 · Team, code, QR codes — Bogdan Polyakh · 0:30
+## 14 · Team, code, QR codes — Bogdan Poliakh · 0:30
 
 **EN.** This slide shows who did what. Scan the QR codes for our code on GitHub. The instructions are in English
 and in Russian, so that Russian operators, our potential partners, can adopt it more easily, and it starts with
-one command in Docker. We used the shared benchmark and visualizer from Всеmogущие, and LLM coding assistants as
-the rules allow. Thank you — we are happy to take your questions.
+one command in Docker. We used the shared benchmark from Всеmogущие and the shared visualizer from team SOS, and LLM coding
+assistants as the rules allow. Thank you — we are happy to take your questions.
 
 **RU.** На этом слайде — кто что сделал. По QR-кодам — наш код на GitHub. Инструкции на английском и на
 русском, чтобы российским компаниям, нашим потенциальным партнёрам, было проще его внедрить, а запускается
-он одной командой в Docker. Мы использовали общий бенчмарк и визуализатор команды «Всеmogущие» и, как разрешают
-правила, ИИ-ассистенты для кода. Спасибо, ждём ваших вопросов.
+он одной командой в Docker. Мы использовали общий бенчмарк команды «Всеmogущие», общий визуализатор команды SOS и, как
+разрешают правила, ИИ-ассистенты для кода. Спасибо, ждём ваших вопросов.
 
 ## 15 · Backup (outside the 10 minutes)
 
@@ -301,6 +301,15 @@ reaction the plan is rejected; with re-planning it is complete at 23.2 kilometre
 
 **RU.** Если живое демо не запустилось: это скриншоты тех же запусков. В общем бенчмарке без реакции план
 отклонён; с перепланированием он полный, 23,2 км, у жадного 61,2 км.
+
+## 16–17 · Demo videos (backup, outside the 10 minutes)
+
+**EN.** If the laptop or the server fails, play the video instead of the live demo: slide 16 instead of demo 1
+(slide 4), slide 17 instead of demo 2 (slide 10). Click the video to start it. The same files are in
+`presentation/demo/`.
+
+**RU.** Если ноутбук или сервер подвёл, вместо живого демо включаем видео: слайд 16 вместо демо 1 (слайд 4),
+слайд 17 вместо демо 2 (слайд 10). Видео запускается кликом. Те же файлы лежат в `presentation/demo/`.
 
 ---
 

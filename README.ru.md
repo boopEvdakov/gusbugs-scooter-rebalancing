@@ -294,8 +294,9 @@ start.bat, start.sh, Dockerfile, docker-compose.yml, requirements.txt
 
 ## 11. Авторство
 
-- Общий бенчмарк v2 (`benchmarks_v2/`, `shared/uniform_rules_for_everyone.txt`) и общий визуализатор
-  (`shared/vizualizator.html`, `shared/VIZUALIZATOR_GUIDE.md`) подготовила команда «Всеmogущие» для всех участников. Мы используем их без изменений. `docs/live.html` собирается из визуализатора
+- Общий бенчмарк v2 (`benchmarks_v2/`, `shared/uniform_rules_for_everyone.txt`) подготовила команда «Всеmogущие»,
+  а общий визуализатор (`shared/vizualizator.html`, `shared/VIZUALIZATOR_GUIDE.md`) — команда SOS, для всех участников.
+  Мы используем их без изменений. `docs/live.html` собирается из визуализатора
   скриптом `shared_bench/make_live_page.py` и только добавляет живой режим.
 - ИИ-ассистенты для кода использовались как инструмент, правила хакатона это разрешают.
 - Материалов курса (слайдов лекций) в репозитории нет.

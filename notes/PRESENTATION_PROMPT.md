@@ -5,7 +5,7 @@
 You are making a 16:9 slide deck and a speaker script for a 10-minute university hackathon defense
 (Innopolis University, "Introduction to AI", Fall 2026). Topic: **Smart rebalancing and routing of
 shared scooters**. Five speakers, about 2 minutes each, then 5 minutes of Q&A. The timing is strict.
-Planned total: **9:25** (Bogdan Polyakh 2:15, Rustam Gaynutdinov 1:20, Aleksandr Voronin 1:35, Liliia Shagidulinna 2:00 including a live demo,
+Planned total: **9:25** (Bogdan Poliakh 2:15, Rustam Gaynutdinov 1:20, Aleksandr Voronin 1:35, Liliia Shagidulinna 2:00 including a live demo,
 Stanislav Saraev 2:15), which leaves a 35-second buffer. Keep each script within its slide time.
 
 ## Style
@@ -28,13 +28,13 @@ Stanislav Saraev 2:15), which leaves a 35-second buffer. Keep each script within
 
 ## Slides
 
-### 1. Title — Bogdan Polyakh (0:15)
+### 1. Title — Bogdan Poliakh (0:15)
 - Title: **Smart rebalancing and routing of shared scooters**
-- Team: Gusbugs. Members: Bogdan Polyakh, Rustam Gaynutdinov, Aleksandr Voronin, Liliia Shagidulinna, Stanislav Saraev.
+- Team: Gusbugs. Members: Bogdan Poliakh, Rustam Gaynutdinov, Aleksandr Voronin, Liliia Shagidulinna, Stanislav Saraev.
 - Source code: [TODO GitLab link]
 - Small line: Introduction to AI, Fall 2026, Innopolis University
 
-### 2. The problem — Bogdan Polyakh (0:40)
+### 2. The problem — Bogdan Poliakh (0:40)
 - Title: "Scooters end up where nobody needs them"
 - Three short points with icons:
   - Morning: homes → metro and offices. Daytime: centre, malls, parks. Evening: back home and to bars.
@@ -45,7 +45,7 @@ Stanislav Saraev 2:15), which leaves a 35-second buffer. Keep each script within
 - Goal line: **resolve every imbalance with the least total van distance, report the time of the last
   van, re-plan when a road closes.**
 
-### 3. Our agent — Bogdan Polyakh (0:40)
+### 3. Our agent — Bogdan Poliakh (0:40)
 - Title: "A learning agent that observes, predicts, plans and re-plans"
 - Diagram (left to right, arrows), one box per step:
   1. **Observe:** scooters, rides, complaints, road closures
@@ -155,7 +155,7 @@ Stanislav Saraev 2:15), which leaves a 35-second buffer. Keep each script within
   - On the easiest city a static layout serves slightly more rides (81.5% vs 80.7%).
   - GA is weaker than simulated annealing on rebalancing.
 
-### 13. Future work — Bogdan Polyakh (0:25)
+### 13. Future work — Bogdan Poliakh (0:25)
 - Title: "Next steps"
 - Bullets:
   - Exact optimal solutions for small cases → measure our gap to the optimum.
@@ -163,10 +163,10 @@ Stanislav Saraev 2:15), which leaves a 35-second buffer. Keep each script within
   - Decide when an extra van pays off.
   - Weather and weekends.
 
-### 14. Team and responsibilities — Bogdan Polyakh (0:15)
+### 14. Team and responsibilities — Bogdan Poliakh (0:15)
 - Title: "Who did what"
 - Table, one row per member: name | area of responsibility | what they built [TODO: confirm per member]
-  - Bogdan Polyakh: introduction, problem, agent design
+  - Bogdan Poliakh: introduction, problem, agent design
   - Rustam Gaynutdinov: city environment (demand, events, traffic, incidents) and its limits
   - Aleksandr Voronin: ACO pheromones, demand neural network, exploration
   - Liliia Shagidulinna: van route planning and re-planning

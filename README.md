@@ -2,7 +2,7 @@
 
 **English** · [Русский](README.ru.md) · [How it works, in simple words (Russian)](HOW_IT_WORKS.ru.md)
 
-Hackathon project of team **Gusbugs** (Bogdan Polyakh, Rustam Gaynutdinov, Aleksandr Voronin, Liliia Shagidulinna, Stanislav Saraev) for *Introduction to AI*,
+Hackathon project of team **Gusbugs** (Bogdan Poliakh, Rustam Gaynutdinov, Aleksandr Voronin, Liliia Shagidulinna, Stanislav Saraev) for *Introduction to AI*,
 Innopolis University, Fall 2026.
 Repository: <https://github.com/boopEvdakov/gusbugs-scooter-rebalancing>
 
@@ -293,9 +293,9 @@ The full list is at http://127.0.0.1:8000/api.
 
 ## 11. Credits
 
-- The shared benchmark v2 (`benchmarks_v2/`, `shared/uniform_rules_for_everyone.txt`) and the shared visualizer
-  (`shared/vizualizator.html`, `shared/VIZUALIZATOR_GUIDE.md`) were made by Всеmogущие for all teams.
-  We use them unchanged. `docs/live.html` is built from the visualizer by `shared_bench/make_live_page.py`
+- The shared benchmark v2 (`benchmarks_v2/`, `shared/uniform_rules_for_everyone.txt`) was made by team
+  Всеmogущие, and the shared visualizer (`shared/vizualizator.html`, `shared/VIZUALIZATOR_GUIDE.md`) by team SOS,
+  for all teams. We use them unchanged. `docs/live.html` is built from the visualizer by `shared_bench/make_live_page.py`
   and only adds the live mode.
 - LLM coding assistants were used as a coding tool, which the hackathon rules allow.
 - Course materials (lecture slides) are not part of this repository.

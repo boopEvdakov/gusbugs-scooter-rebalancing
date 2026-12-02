@@ -18,13 +18,13 @@ Changes from the previous version, apply everywhere:
   the old link must not appear anywhere.
 - **Van routes are planned by simulated annealing**, not by the genetic algorithm. GA is mentioned only as a
   method we compared. **Remove PDDL** wherever it appears.
-- Credit Всеmogущие for the shared benchmark and visualizer. Keep "[TODO: confirm per member]" on the team slide.
+- Credit Всеmogущие for the shared benchmark and team SOS for the shared visualizer. Keep "[TODO: confirm per member]" on the team slide.
 
-## 1 · Title — Bogdan Polyakh (0:15)
-SMART REBALANCING AND ROUTING OF SHARED SCOOTERS · Team Gusbugs · Bogdan Polyakh, Rustam Gaynutdinov, Aleksandr Voronin, Liliia Shagidulinna, Stanislav Saraev ·
+## 1 · Title — Bogdan Poliakh (0:15)
+SMART REBALANCING AND ROUTING OF SHARED SCOOTERS · Team Gusbugs · Bogdan Poliakh, Rustam Gaynutdinov, Aleksandr Voronin, Liliia Shagidulinna, Stanislav Saraev ·
 Introduction to AI, Fall 2026, Innopolis University · Source code (GitHub): the link above.
 
-## 2 · The problem — Bogdan Polyakh (0:35)
+## 2 · The problem — Bogdan Poliakh (0:35)
 Title "Scooters end up where nobody needs them". Morning: homes → metro, offices · Daytime: centre, malls, parks ·
 Evening: homes, bars. "2–5 empty vans × 10 scooters". Goal: "Balance stock • minimise km • report the last van •
 re-plan when a road closes".
@@ -122,9 +122,9 @@ rider app. Future work: exact optima and lower bounds for large cities · demand
   - easy city: static 81.5% vs agent 81.2%;
   - slower recovery after events on medium (62.5% vs 65.3%).
 
-## 14 · Team, code, QR codes — Bogdan Polyakh (0:30)
+## 14 · Team, code, QR codes — Bogdan Poliakh (0:30)
 Title "Who did what". Table "Speaking part" per member:
-- Bogdan Polyakh — intro, problem, code & partners;
+- Bogdan Poliakh — intro, problem, code & partners;
 - Liliia Shagidulinna — routing, real time, shared benchmark, demo;
 - Rustam Gaynutdinov — living city, planning rules;
 - Aleksandr Voronin — demand network, ACO, exploration, PSO, our benchmarks, demo;
@@ -134,7 +134,7 @@ Column "What each member built" = [TODO: confirm per member]. Two QR codes from 
 (GitHub)" and "Инструкция на русском". Lines:
 - "Docs in English and Russian — for Russian partners";
 - "Runs with one command: docker compose up";
-- "Shared benchmark v2 and shared visualizer by Всеmogущие";
+- "Shared benchmark v2 by Всеmogущие · shared visualizer by SOS";
 - "LLM coding assistants used as permitted".
 
 ## 15 · Backup (not timed)
