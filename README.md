@@ -136,10 +136,16 @@ Every night the agent learns from the day's rides. Before each time slot it plan
 | Road graph with traffic | **UCS** for all travel times, **A\*** for the drawn paths (5–6) | `benchmark/bench.py` (`Roads`) |
 | Order of stops and quantities | **GA + PMX** with hard constraints: capacity, shift, quiet zones (9–10); compared with Ant System, SA and Tabu (6, 11) | `scooter_ai/routing.py` |
 | Re-planning after an accident | exact search (≤ 6 stops) or GA from where each van is | `scooter_ai/routing.py`, `benchmark/scooter_ai_policy.py` |
-| Hyperparameters | **PSO**, train / test split (11) | `scooter_ai/pso_tune.py` |
 | Depot placement | p-median by **simulated annealing**, checked by brute force (6) | `benchmark/run_fleet.py` |
-| Night shift as planning | **PDDL** model + BFS planner (12) | `scooter_ai/pddl/` |
 | What each feature is worth | Shapley values over all 128 on/off combinations | `benchmark/run_features.py` |
+
+Two more course algorithms were tried as **side experiments and are not part of the running agent**:
+- **PSO (11)**, `scooter_ai/pso_tune.py`, tuned 4 numbers of the agent: the scooters kept per expected ride,
+  the weight of the pheromones against the neural network, the pre-holiday boost at malls, and the share of
+  the fleet kept exploring. It was tuned on one demand seed and tested on others: +1.5 p.p. served, but
+  −0.4 thousand ₽ profit and +9 km, so the defaults were kept.
+- **PDDL / STRIPS (12)**, `scooter_ai/pddl/`, is a formal model of one night shift, with a BFS planner that
+  finds a plan. It is a teaching model; the agent plans its routes with the algorithms in the table above.
 
 The agent never sees the hidden truth of the scenario, future accidents or future complaints. It learns
 from observed rides only (demand is censored: lost customers are not visible).
