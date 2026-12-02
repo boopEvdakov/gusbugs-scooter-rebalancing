@@ -1,87 +1,127 @@
-# Update prompt for the deck (copy everything below the line, attach the deck and the 3 screenshots)
+# Update prompt for the deck (copy everything below the line, attach the deck and the screenshots)
+
+This replaces the earlier update prompt: it contains all changes at once.
 
 ---
 
-Update the attached deck **Scooter_rebalancing** and its speaker script. Keep the style, the layout, the
-timing (9:25 in total) and every number that is not mentioned below. **Use the new numbers exactly as
-given. Do not invent numbers.** Keep the `[TODO …]` placeholders visible.
+Update the attached deck **Scooter_rebalancing** and its speaker script. Keep the style, the layout and the
+timing (9:25 in total). **Use the numbers below exactly. Do not invent numbers.** Where this prompt gives a
+new number, it replaces the old one on the slide and in the script. Keep the remaining `[TODO …]`
+placeholder visible.
 
-Attached screenshots (from the live prototype):
-- `live_demo_riders.png` — phase 1: customers ride (purple trails), vans wait;
-- `live_demo_replan.png` — phase 2: vans drive in real time after a road was blocked and re-planned;
-- `shared_visualizer_our_solution.png` — our solution loaded into the visualizer shared by all teams.
+The main change: **our van routes are now planned by simulated annealing (SA), not by the genetic algorithm.**
+We tested both in the full city simulation, and annealing served more rides. GA is still mentioned, but only
+as a method we compared. Remove PDDL if it appears anywhere.
 
-## All slides — team name
+Attached screenshots:
+- `live_demo_riders.png` — customers ride, vans wait;
+- `live_demo_replan.png` — vans drive in real time after a road was blocked and re-planned;
+- `shared_visualizer_our_solution.png` — our solution in the visualizer shared by all teams.
 
-The team is called **Gusbugs**. Replace `[TODO team name]` with "Gusbugs" in the title, in the footer of
-every slide and in the script. Do **not** use it in "Shared benchmark v2 and shared visualizer by
-[TODO team name]": that placeholder is the team that made the shared benchmark, and it stays.
-
-## Slides 1 and 14 — source code link
-
-The instructors accept GitHub. **The repository is new**: the project moved to a new repository, and the
-old link (`scooter-rebalancing-ai`) must not appear anywhere. Replace `[TODO GitLab link]` (and any old
-link) with **<https://github.com/boopEvdakov/gusbugs-scooter-rebalancing>**, and the label
-"Source code (GitLab)" with "Source code (GitHub)" wherever it appears. The repository is private until
-the deadline and public after it.
+## All slides
+- Team name: **Gusbugs** (title, footer of every slide, script).
+- Source code: **https://github.com/boopEvdakov/gusbugs-scooter-rebalancing**, label "Source code (GitHub)".
+  This is a **new repository**: the old link must not appear anywhere. It is private until the deadline and
+  public after it.
+- The placeholder "Shared benchmark v2 and shared visualizer by [TODO team name]" stays: it is the other team.
 
 ## Slide 3 — Our agent
-- ROUTE box: "A* paths · GA / annealing" (A* replaces "A* / UCS").
-- Speaker script: add one sentence: "Road paths come from A* with a straight-line heuristic, which is
-  admissible here because no road is shorter than the straight line."
+- ROUTE box: "A* paths · simulated annealing".
+- Script: "Road paths come from A*. The order of stops comes from simulated annealing. We tried five
+  optimisers, and in the full city simulation annealing served the most rides."
 
-## Slide 9 — Road closed? (Liliia, 1:10, live demo)
+## Slide 6 — Neural network + exploration
+- Bars on unseen days: MLP correlation **0.80**, R² **0.37**; single-layer perceptron correlation **0.62**,
+  R² **0.06**.
+- Script: "On unseen days the network reached a correlation of 0.80 with simulated demand, compared with 0.62
+  for a single-layer perceptron."
+
+## Slide 7 — ACO pheromones + Shapley
+- Shapley chart (served share, p.p.), in this order:
+  - Exploration (UCB) **+6.36**
+  - ACO pheromones **+2.13**
+  - Annealing routes **+1.69** (replaces "GA routes")
+  - Neural network **+1.48**
+  - City events **+1.21**
+  - Rider bonuses **+0.11**
+  - Quiet zones **+0.06**
+- Takeaway: "All features on: **72.2%** of rides served; all off: **59.2%**."
+- Script: replace the numbers accordingly. Rider bonuses now have a small positive contribution (+0.11).
+
+## Slide 8 — Van routing (Liliia)
+- Title: "Five optimisers compared; annealing wins in the full city"
+- Bar chart "Rebalancing before a time slot, cost (lower is better)":
+  - Greedy **98.9**
+  - Ant System **69.0**
+  - GA (PMX) **48.5**
+  - Simulated annealing **47.8**
+  - Tabu Search **46.6**
+- Small table under the chart, "In the full city simulation (hard, 3 demand seeds), rides served":
+  - simulated annealing **68.3%**;
+  - Tabu **66.8%**;
+  - GA **66.6%**.
+- Script: "On a single task annealing, Tabu and GA are within a few percent of each other. So we chose by the
+  full simulation: with annealing the agent served the most rides, 68.3% against 66.6% with GA and 66.8% with
+  Tabu, with zero violations. That is why annealing plans our vans, and it re-plans them after an accident."
+
+## Slide 9 — Road closed? (Liliia, live demo)
 - Keep the three columns (248 rejected / 72.6 km / 67.7 km).
-- Change the label to **LIVE DEMO · real time**.
-- Add one line under the columns: "Live: click a road → every van on the road is re-planned in 1.5 s
-  (A* + genetic algorithm; at night 3× more time)."
-- New stage directions for the script. Keep them short and in italics:
+- Label: **LIVE DEMO · real time**.
+- Line under the columns: "Live: click a road → every van on the road is re-planned in 1.5 s (A* + simulated
+  annealing; at night 3× more time)."
+- Stage directions, short and in italics:
   - *Before the talk: run `start.bat` (or `docker compose up`), open
-    `http://127.0.0.1:8000/live.html?case=medium_daytime_s110`, choose "genetic algorithm", press
-    "🔴 Live: our agent". Customers ride for 14 s, then the vans start. Press "Pause" right away.*
-  - *On this slide: set the speed to 40x and press "Start". Click a road in front of a van (or press
-    "💥 Random accident"). Point at the planner badge (generations, 1.5 s) and the ⟳ marker. At the end
-    point at the official check: "complete · metric 1 · metric 2".*
-- New spoken text (about 25 s, after the three numbers): "This is the visualizer that all teams share,
-  with our agent plugged in. Time runs like a real clock. When I block a road now, the vans that are
-  already driving report where they are, and the genetic algorithm re-plans the rest in one and a half
-  seconds. At night it gets three times longer. At the end the official evaluator checks the whole trip."
+    `http://127.0.0.1:8000/live.html?case=medium_daytime_s110`, press "🔴 Live: our agent". Customers ride for
+    14 s, then the vans start. Press "Pause" right away.*
+  - *On this slide: set the speed to 40x and press "Start". Click a road in front of a van (or press "💥 Random
+    accident"). Point at the planner badge (iterations, 1.5 s) and the ⟳ marker. At the end point at the
+    official check: "complete · metric 1 · metric 2".*
+- Spoken text (about 25 s, after the three numbers): "This is the visualizer that all teams share, with our
+  agent plugged in. Time runs like a real clock. When I block a road now, the vans already driving report where
+  they are, and annealing re-plans the rest in one and a half seconds. At night it gets three times longer. At
+  the end the official evaluator checks the whole trip."
 
 ## Slide 10 — Shared benchmark results
-- Add a footer line: "Small cases, proven optimum (297 of 331 easy): our solver is 2.1% above the
-  optimum; greedy is 137.5% above."
-- Script: add one sentence: "On small cases an exact A* search proves the optimum, and our solver is
-  2.1% above it on average."
+- Numbers unchanged (18.39 → 8.12, 71.80 → 25.95, 216.46 → 71.88 km; 25.0 → 13.1, 61.8 → 29.0,
+  112.1 → 52.2 min).
+- Footer line: "Small cases, proven optimum (297 of 331 easy): our solver is 2.1% above the optimum; greedy is
+  137.5% above."
+- Script: add "On small cases an exact A* search proves the optimum, and our solver is 2.1% above it on average."
+
+## Slide 11 — Product value and scaling
+- Three big numbers (full-day city simulation, hard, 3 demand seeds):
+  - **+11.0 p.p.** rides served (**55.9% → 66.9%**);
+  - **+3.2k ₽ / day** profit (**+15%**);
+  - **0** constraint violations.
+- Depots line: "3 optimally placed depots: **−40%** van km and **+1.6k ₽** per day (p-median, simulated
+  annealing, checked by brute force)."
+- Script: replace the numbers accordingly.
 
 ## Slide 12 — Pros & Cons
 - PROS:
   - "1000 of 1000 complete";
   - "Live re-planning in real time";
   - "2.1% from the optimum on small cases";
-  - "Map, API, Docker, route sheets".
+  - "One method in both simulations: A* + annealing".
 - CONS:
   - "Hard runs: ±10 km";
   - "Optimum known only for small cases";
-  - "Easy city: static 81.5%, agent 80.7%";
-  - "GA trails annealing (hard: 9–14% more km)".
-- Script: replace the sentence about optimality with: "The optimum is proven only for small cases.
-  On hard cases the genetic algorithm drives 9 to 14 percent more than annealing in the same time, so the
-  benchmark tables use annealing, and the live demo lets you choose."
+  - "Easy city: static 81.5%, agent 81.2%";
+  - "Slower recovery after events on medium (62.5% vs 65.3%)".
+- Script: replace the GA sentence with: "After a city event ends, the agent on medium recovers more slowly than
+  an agent that ignores the announcements: 62.5 against 65.3 percent over the next three days. On the easiest
+  city a static layout is still slightly better, 81.5 against 81.2 percent."
 
 ## Slide 13 — Next steps
-- Replace "Exact small-case solutions · Optimality gap [TODO]" with "Exact optima for medium and hard
-  cases · Lower bounds for large graphs".
-- Script: "Next, we want lower bounds for the larger cities, …" (keep the rest).
+- "Exact optima for medium and hard cases · Lower bounds for large graphs" (instead of "Exact small-case
+  solutions").
 
 ## Slide 14 — Who did what
-- Change the line "Shared benchmark v2 by [TODO team name]." to
-  "Shared benchmark v2 and shared visualizer by [TODO team name]."
-- Add a line: "Runs with one command: docker compose up."
+- Line: "Shared benchmark v2 and shared visualizer by [TODO team name]."
+- Line: "Runs with one command: docker compose up."
+- Source code line: the new GitHub link above.
 
 ## Slide 15 — Live demo backup
-- Replace the screenshot with `live_demo_replan.png`, and add `live_demo_riders.png` as a smaller
-  second image.
+- Main image: `live_demo_replan.png`; smaller second image: `live_demo_riders.png`.
 - Caption: "Live: customers ride, then vans drive in real time; a closure re-plans every van on the road.
   medium_daytime_s110: without reaction rejected, re-planning 23.2 km, greedy 61.2 km."
-  (23.2 km is the reproducible benchmark run. The live GA is time-limited, so its km vary a little from
-  run to run; do not put a live number on the slide.)
