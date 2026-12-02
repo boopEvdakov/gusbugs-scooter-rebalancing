@@ -222,6 +222,9 @@ The table gives the served share of ride requests. Our agent had 0 violations in
 - **Depots:** 3 optimally placed depots give −40% van km and +1.6 thousand ₽ per day.
 - **Why annealing routes:** in the full simulation the agent with annealing serves more rides than with
   GA (+1.2–1.7 p.p.) or Tabu search (+0.4–1.4 p.p.) over 3 demand seeds, with 0 violations.
+- **How many scooters to buy** (`benchmark/run_fleet_size.py`): going from 150 to 225 scooters serves ~10 p.p.
+  more rides. With one corner depot the vans eat the gain (profit flat); with 3 depots near the centre profit
+  grows by 2.4 thousand ₽ a day, about 32 ₽ per added scooter per day.
 
 The tariffs are illustrative. Route sheets with paths and times are in
 [`benchmark/results/route_sheets.md`](benchmark/results/route_sheets.md) and

@@ -1,131 +1,143 @@
-# Update prompt for the deck (copy everything below the line, attach the deck and the screenshots)
+# Prompt for the deck (copy everything below the line)
 
-This replaces the earlier update prompt: it contains all changes at once.
+Attach: the current deck `Scooter_rebalancing.pptx`, the reference images for the style, the script
+`presentation/SPEECH_EN_RU.md`, and the images `presentation/live_demo_riders.png`,
+`presentation/live_demo_replan.png`, `presentation/shared_visualizer_our_solution.png`,
+`presentation/qr_repo.png`, `presentation/qr_readme_ru.png`.
 
 ---
 
-Update the attached deck **Scooter_rebalancing**. Keep the style and the layout. Timing: 9:30 in total
-(Bogdan 2:25, Rustam 1:20, Sasha 1:35, Liliia 2:00, Stas 2:10); slide 13 now takes 0:30, slide 14 0:20, slide 12
-0:30. The full speaker script in English and Russian is attached as `SPEECH_EN_RU.md`: use its text for the
-speaker notes of each slide. **Use the numbers below exactly. Do not invent numbers.** Where this prompt gives a
-new number, it replaces the old one on the slide and in the script. Keep the remaining `[TODO …]`
-placeholder visible.
+Rebuild the attached deck **Scooter_rebalancing** in the **new order of speakers** below. Keep its visual style.
+16:9, one idea per slide, big numbers, at most ~25 words of body text per slide, footer "Gusbugs" + slide number.
+**Use every number exactly as given; do not invent or round differently.** Put the speaker's text for each slide
+from the attached `SPEECH_EN_RU.md` (English part) into the slide's speaker notes. Total time 9:20.
 
-The main change: **our van routes are now planned by simulated annealing (SA), not by the genetic algorithm.**
-We tested both in the full city simulation, and annealing served more rides. GA is still mentioned, but only
-as a method we compared. Remove PDDL if it appears anywhere.
+Changes from the previous version, apply everywhere:
+- **Team name: Gusbugs.**
+- **Source code: https://github.com/boopEvdakov/gusbugs-scooter-rebalancing** (GitHub). It is a new repository;
+  the old link must not appear anywhere.
+- **Van routes are planned by simulated annealing**, not by the genetic algorithm. GA is mentioned only as a
+  method we compared. **Remove PDDL** wherever it appears.
+- Keep visible only one placeholder: "[TODO team name]" for the team that made the shared benchmark and
+  visualizer, and "[TODO: confirm per member]" on the team slide.
 
-Attached screenshots:
-- `live_demo_riders.png` — customers ride, vans wait;
-- `live_demo_replan.png` — vans drive in real time after a road was blocked and re-planned;
-- `shared_visualizer_our_solution.png` — our solution in the visualizer shared by all teams.
+## 1 · Title — Bogdan (0:15)
+SMART REBALANCING AND ROUTING OF SHARED SCOOTERS · Team Gusbugs · Bogdan, Rustam, Sasha, Liliia, Stas ·
+Introduction to AI, Fall 2026, Innopolis University · Source code (GitHub): the link above.
 
-## All slides
-- Team name: **Gusbugs** (title, footer of every slide, script).
-- Source code: **https://github.com/boopEvdakov/gusbugs-scooter-rebalancing**, label "Source code (GitHub)".
-  This is a **new repository**: the old link must not appear anywhere. It is private until the deadline and
-  public after it.
-- The placeholder "Shared benchmark v2 and shared visualizer by [TODO team name]" stays: it is the other team.
+## 2 · The problem — Bogdan (0:35)
+Title "Scooters end up where nobody needs them". Morning: homes → metro, offices · Daytime: centre, malls, parks ·
+Evening: homes, bars. "2–5 empty vans × 10 scooters". Goal: "Balance stock • minimise km • report the last van •
+re-plan when a road closes".
 
-## Slide 3 — Our agent
-- ROUTE box: "A* paths · simulated annealing".
-- Script: "Road paths come from A*. The order of stops comes from simulated annealing. We tried five
-  optimisers, and in the full city simulation annealing served the most rides."
+## 3 · Van routing on a road graph — Liliia (0:40)
+Title "Routes on a road graph: A* + simulated annealing". Left: "Shared benchmark of all teams: 1000 cities,
+stations with surplus or deficit, vans of 10". Middle: path between stations = **A\*** (straight-line heuristic,
+always the shortest path). Right: order of stops = **nearest neighbour → simulated annealing**. Small bar pair
+"Same computing time, hard cities, km (lower is better)": annealing **79.2** vs GA **91.7**.
 
-## Slide 6 — Neural network + exploration
-- Bars on unseen days: MLP correlation **0.80**, R² **0.37**; single-layer perceptron correlation **0.62**,
-  R² **0.06**.
-- Script: "On unseen days the network reached a correlation of 0.80 with simulated demand, compared with 0.62
-  for a single-layer perceptron."
+## 4 · A road closes during the trip — LIVE DEMO 1 — Liliia (1:10)
+Title "Road closed? The plan is rebuilt on the fly". Subtitle "Hard group · 330 cases · closures announced only
+when they happen". Three columns: **No reaction: 248 of 330 plans rejected** · **Detour only: 72.6 km, all
+complete** · **Re-plan the remaining stops: 67.7 km, all complete**. Line: "Live: click a road → every van on the
+road is re-planned in 1.5 s (A* + simulated annealing; at night 3× more time)". Label **LIVE DEMO · real time**.
 
-## Slide 7 — ACO pheromones + Shapley
-- Shapley chart (served share, p.p.), in this order:
-  - Exploration (UCB) **+6.36**
-  - ACO pheromones **+2.13**
-  - Annealing routes **+1.69** (replaces "GA routes")
-  - Neural network **+1.48**
-  - City events **+1.21**
-  - Rider bonuses **+0.11**
-  - Quiet zones **+0.06**
-- Takeaway: "All features on: **72.2%** of rides served; all off: **59.2%**."
-- Script: replace the numbers accordingly. Rider bonuses now have a small positive contribution (+0.11).
+## 5 · Shared benchmark results — Liliia (0:35)
+Title "On the shared benchmark we drive 54–66% less than the baseline". Subtitle "1000 cases · official evaluator ·
+explicit road paths". Grouped bars, distance km, greedy vs ours: easy (331) 18.39 vs **8.12** (−54%), medium (330)
+71.80 vs **25.95** (−63%), hard (330) 216.46 vs **71.88** (−66%). Small chart, last van (min): 25.0 vs **13.1**,
+61.8 vs **29.0**, 112.1 vs **52.2**. Footer: "1000 of 1000 complete · better on both metrics in 985 of 991 ordinary
+cases · small cases (297 proven optima): **2.1%** above the optimum, greedy 137.5%".
 
-## Slide 8 — Van routing (Liliia)
-- Title: "Five optimisers compared; annealing wins in the full city"
-- Bar chart "Rebalancing before a time slot, cost (lower is better)":
-  - Greedy **98.9**
-  - Ant System **69.0**
-  - GA (PMX) **48.5**
-  - Simulated annealing **47.8**
-  - Tabu Search **46.6**
-- Small table under the chart, "In the full city simulation (hard, 3 demand seeds, all 4 weeks), rides served":
-  - simulated annealing **68.3%**;
-  - Tabu **66.8%**;
-  - GA **66.6%**.
-- Script: "On a single task annealing, Tabu and GA are within a few percent of each other. So we chose by the
-  full simulation: with annealing the agent served the most rides, 68.3% against 66.6% with GA and 66.8% with
-  Tabu, with zero violations. That is why annealing plans our vans, and it re-plans them after an accident."
+## 6 · "But we did not stop there": a living city — Rustam (0:45)
+Title "Our own city behaves like a real one". Six tiles: Place × hour demand · Hidden local demand · Rush-hour
+offices, metro, bridges (up to 2× slower) · Repairs, construction, concerts · Accidents during the trip · Complaints.
+Bottom line: "The agent never sees the hidden demand or future accidents; it learns only from rides".
 
-## Slide 9 — Road closed? (Liliia, live demo)
-- Keep the three columns (248 rejected / 72.6 km / 67.7 km).
-- Label: **LIVE DEMO · real time**.
-- Line under the columns: "Live: click a road → every van on the road is re-planned in 1.5 s (A* + simulated
-  annealing; at night 3× more time)."
-- Stage directions, short and in italics:
-  - *Before the talk: run `start.bat` (or `docker compose up`), open
-    `http://127.0.0.1:8000/live.html?case=medium_daytime_s110`, press "🔴 Live: our agent". Customers ride for
-    14 s, then the vans start. Press "Pause" right away.*
-  - *On this slide: set the speed to 40x and press "Start". Click a road in front of a van (or press "💥 Random
-    accident"). Point at the planner badge (iterations, 1.5 s) and the ⟳ marker. At the end point at the
-    official check: "complete · metric 1 · metric 2".*
-- Spoken text (about 25 s, after the three numbers): "This is the visualizer that all teams share, with our
-  agent plugged in. Time runs like a real clock. When I block a road now, the vans already driving report where
-  they are, and annealing re-plans the rest in one and a half seconds. At night it gets three times longer. At
-  the end the official evaluator checks the whole trip."
+## 7 · Planning in a living city — Rustam (0:50)
+Title "More rules for the planner". Four icons:
+- Quiet zones: schools 0 scooters during lessons, hospital ≤ 2;
+- Construction: no parking in fenced blocks;
+- Announced closure: detour from the start;
+- Accident mid-trip: van stops at its block, the rest is re-planned.
 
-## Slide 10 — Shared benchmark results
-- Numbers unchanged (18.39 → 8.12, 71.80 → 25.95, 216.46 → 71.88 km; 25.0 → 13.1, 61.8 → 29.0,
-  112.1 → 52.2 min).
-- Footer line: "Small cases, proven optimum (297 of 331 easy): our solver is 2.1% above the optimum; greedy is
-  137.5% above."
-- Script: add "On small cases an exact A* search proves the optimum, and our solver is 2.1% above it on average."
+Small table "Five optimisers inside the whole city (hard, 3 demand seeds, all 4 weeks), rides served": simulated
+annealing **68.3%** · Tabu **66.8%** · GA **66.6%**. Strip at the bottom "Still missing: weather & seasons · demand
+we never see · real tariffs".
 
-## Slide 11 — Product value and scaling
-- Three big numbers (full-day city simulation, hard, 3 demand seeds):
-  - **+11.0 p.p.** rides served (**55.9% → 66.9%**);
-  - **+3.2k ₽ / day** profit (**+15%**);
-  - **0** constraint violations.
-- Depots line: "3 optimally placed depots: **−40%** van km and **+1.6k ₽** per day (p-median, simulated
-  annealing, checked by brute force)."
-- Script: replace the numbers accordingly.
+## 8 · Where demand is: neural network + exploration — Sasha (0:40)
+Title "A small neural network finds high- and low-demand zones". Bars on unseen days: correlation MLP **0.80** vs
+perceptron **0.62**; R² MLP **0.37** vs perceptron **0.06**. Right card "UCB1: send a few scooters to blocks we
+rarely observe".
 
-## Slide 12 — Pros & Cons
+## 9 · ACO pheromones + what each feature is worth — Sasha (0:35)
+Title "Rides leave pheromone trails". Small flow: Rides → Corridors → Evaporation → Targets. Shapley bars (served
+share, p.p.):
+- Exploration (UCB) **+6.36**
+- ACO pheromones **+2.13**
+- Annealing routes **+1.69**
+- Neural network **+1.48**
+- City events **+1.21**
+- Rider bonuses **+0.11**
+- Quiet zones **+0.06**
+
+Big figure "72.2% / 59.2% — all features on / all off".
+
+## 10 · Our benchmarks + LIVE DEMO 2 — Sasha (0:50)
+Title "In our city the agent serves up to 11 points more". Table, rides served (our 3 city benchmarks), columns
+"No rebalancing / Static layout / Our agent":
+- easy 77.8% / **81.5%** / 81.2%;
+- medium 59.7% / 60.6% / **71.1%**;
+- hard 56.5% / 58.5% / **67.6%**.
+
+"0 violations". Small line "PSO (side experiment): +1 p.p. rides, same profit → defaults kept". Label **LIVE DEMO 2 ·
+city map**.
+
+## 11 · Tools for the operator — Stas (0:45)
+Title "Beyond routes: depots, alerts, fleet size". Three cards:
+- **Depots** (p-median, simulated annealing, checked by brute force): 3 depots → **−40% van km, +1.6k ₽/day**.
+- **Shortage alert** example: "Day 16, morning: district A3 ran out of scooters in 86% of hours, ≈6 riders
+  missed".
+- **How many scooters to buy** (hard, 3 seeds), table 150 → 225 scooters:
+  - 1 corner depot: served 66.9% → 76.2%, profit 24,885 → 24,844 ₽/day (vans eat the gain);
+  - 3 depots: served 65.6% → 76.7%, profit 25,738 → **28,142 ₽/day**, ≈ **+32 ₽ per added scooter per day**.
+
+  Footnote "Payback in days = price of a scooter ÷ 32. Tariffs illustrative".
+
+## 12 · Scaling, API and future work — Stas (0:40)
+Title "From prototype to product". Big numbers (full-day city, hard, 3 seeds): **+11.0 p.p.** rides served (55.9% →
+66.9%) · **+3.2k ₽/day** (+15%) · **0** violations. API now: maps · complaints · telemetry · van plans · live
+re-planning. API next: authentication · webhooks · GBFS feed import · tasks to drivers' app · bonus offers to the
+rider app. Future work: exact optima and lower bounds for large cities · demand we never see. Pilot: 2 weeks shadow
+→ A/B on half the districts → launch.
+
+## 13 · Pros & Cons — Stas (0:30)
 - PROS:
-  - "1000 of 1000 complete";
-  - "Live re-planning in real time";
-  - "2.1% from the optimum on small cases";
-  - "One method in both simulations: A* + annealing".
+  - 1000 of 1000 complete;
+  - real-time re-planning;
+  - 2.1% from the optimum on small cases;
+  - one method in both simulations: A* + annealing.
 - CONS:
-  - "Hard runs: ±10 km";
-  - "Optimum known only for small cases";
-  - "Easy city: static 81.5%, agent 81.2%";
-  - "Slower recovery after events on medium (62.5% vs 65.3%)".
-- Script: replace the GA sentence with: "After a city event ends, the agent on medium recovers more slowly than
-  an agent that ignores the announcements: 62.5 against 65.3 percent over the next three days. On the easiest
-  city a static layout is still slightly better, 81.5 against 81.2 percent."
+  - hard runs differ by ±10 km;
+  - optimum known only for small cases;
+  - easy city: static 81.5% vs agent 81.2%;
+  - slower recovery after events on medium (62.5% vs 65.3%).
 
-## Slide 13 — Next steps
-- "Exact optima for medium and hard cases · Lower bounds for large graphs" (instead of "Exact small-case
-  solutions").
-- New row: "Open API for integrations · today: maps, complaints, telemetry, van plans, live re-planning; next:
-  authentication, webhooks, GBFS feed import, tasks to drivers' apps, bonus offers to the rider app".
+## 14 · Team, code, QR codes — Bogdan (0:30)
+Title "Who did what". Table "Speaking part" per member:
+- Bogdan — intro, problem, code & partners;
+- Liliia — routing, real time, shared benchmark, demo;
+- Rustam — living city, planning rules;
+- Sasha — demand network, ACO, exploration, PSO, our benchmarks, demo;
+- Stas — operator tools, API, scaling, pros & cons.
 
-## Slide 14 — Who did what
-- Line: "Shared benchmark v2 and shared visualizer by [TODO team name]."
-- Line: "Runs with one command: docker compose up. Instructions in English and Russian."
-- Source code line: the new GitHub link above.
+Column "What each member built" = [TODO: confirm per member]. Two QR codes from the attached images: "Code
+(GitHub)" and "Инструкция на русском". Lines:
+- "Docs in English and Russian — for Russian partners";
+- "Runs with one command: docker compose up";
+- "Shared benchmark v2 and shared visualizer by [TODO team name]";
+- "LLM coding assistants used as permitted".
 
-## Slide 15 — Live demo backup
-- Main image: `live_demo_replan.png`; smaller second image: `live_demo_riders.png`.
-- Caption: "Live: customers ride, then vans drive in real time; a closure re-plans every van on the road.
-  medium_daytime_s110: without reaction rejected, re-planning 23.2 km, greedy 61.2 km."
+## 15 · Backup (not timed)
+Title "Live demo backup". Main image `live_demo_replan.png`, smaller `live_demo_riders.png`. Caption
+"medium_daytime_s110: without reaction rejected · re-planning 23.2 km · greedy 61.2 km".

@@ -1,0 +1,96 @@
+[
+ {
+  "depots": "1 corner depot",
+  "scooters": 150,
+  "served": 66.91137585825986,
+  "served_sd": 1.172038571413937,
+  "profit": 24884.507936507936,
+  "lost": 111.12698412698413,
+  "van_km": 70.24920634920635,
+  "revenue": 31025.873015873018,
+  "van_cost": 6141.269841269841
+ },
+ {
+  "depots": "1 corner depot",
+  "scooters": 175,
+  "served": 69.35129566094766,
+  "served_sd": 0.8241837076467321,
+  "profit": 24856.761904761905,
+  "lost": 102.93650793650794,
+  "van_km": 81.82063492063492,
+  "revenue": 32126.873015873014,
+  "van_cost": 7270.0317460317465,
+  "extra_profit_per_scooter_day": -1.109841269841272
+ },
+ {
+  "depots": "1 corner depot",
+  "scooters": 200,
+  "served": 72.41377469343566,
+  "served_sd": 1.3947208855368816,
+  "profit": 24981.841269841272,
+  "lost": 92.66666666666667,
+  "van_km": 96.81269841269841,
+  "revenue": 33551.25396825397,
+  "van_cost": 8569.428571428572,
+  "extra_profit_per_scooter_day": 5.003174603174703
+ },
+ {
+  "depots": "1 corner depot",
+  "scooters": 225,
+  "served": 76.16664755839413,
+  "served_sd": 0.7396610562057531,
+  "profit": 24844.174603174604,
+  "lost": 80.04761904761905,
+  "van_km": 117.07460317460317,
+  "revenue": 35303.71428571428,
+  "van_cost": 10459.492063492064,
+  "extra_profit_per_scooter_day": -5.506666666666715
+ },
+ {
+  "depots": "3 optimal depots",
+  "scooters": 150,
+  "served": 65.64322102569986,
+  "served_sd": 2.1016319195559117,
+  "profit": 25738.285714285714,
+  "lost": 115.41269841269842,
+  "van_km": 39.7031746031746,
+  "revenue": 30315.14285714286,
+  "van_cost": 4576.9047619047615
+ },
+ {
+  "depots": "3 optimal depots",
+  "scooters": 175,
+  "served": 68.17843616630745,
+  "served_sd": 3.29341034838111,
+  "profit": 26430.396825396823,
+  "lost": 106.9047619047619,
+  "van_km": 41.12063492063492,
+  "revenue": 31450.666666666664,
+  "van_cost": 5020.174603174603,
+  "extra_profit_per_scooter_day": 27.68444444444438
+ },
+ {
+  "depots": "3 optimal depots",
+  "scooters": 200,
+  "served": 71.3345856611478,
+  "served_sd": 4.484184239322591,
+  "profit": 27061.968253968254,
+  "lost": 96.31746031746032,
+  "van_km": 48.20952380952381,
+  "revenue": 32977.98412698413,
+  "van_cost": 5915.952380952381,
+  "extra_profit_per_scooter_day": 25.262857142857246
+ },
+ {
+  "depots": "3 optimal depots",
+  "scooters": 225,
+  "served": 76.68736326984651,
+  "served_sd": 1.9194130915547845,
+  "profit": 28141.74603174603,
+  "lost": 78.31746031746032,
+  "van_km": 59.37460317460317,
+  "revenue": 35502.47619047619,
+  "van_cost": 7360.6349206349205,
+  "extra_profit_per_scooter_day": 43.1911111111111
+ }
+]
