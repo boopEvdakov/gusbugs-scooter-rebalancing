@@ -4,8 +4,10 @@ This replaces the earlier update prompt: it contains all changes at once.
 
 ---
 
-Update the attached deck **Scooter_rebalancing** and its speaker script. Keep the style, the layout and the
-timing (9:25 in total). **Use the numbers below exactly. Do not invent numbers.** Where this prompt gives a
+Update the attached deck **Scooter_rebalancing**. Keep the style and the layout. Timing: 9:30 in total
+(Bogdan 2:25, Rustam 1:20, Sasha 1:35, Liliia 2:00, Stas 2:10); slide 13 now takes 0:30, slide 14 0:20, slide 12
+0:30. The full speaker script in English and Russian is attached as `SPEECH_EN_RU.md`: use its text for the
+speaker notes of each slide. **Use the numbers below exactly. Do not invent numbers.** Where this prompt gives a
 new number, it replaces the old one on the slide and in the script. Keep the remaining `[TODO …]`
 placeholder visible.
 
@@ -56,7 +58,7 @@ Attached screenshots:
   - GA (PMX) **48.5**
   - Simulated annealing **47.8**
   - Tabu Search **46.6**
-- Small table under the chart, "In the full city simulation (hard, 3 demand seeds), rides served":
+- Small table under the chart, "In the full city simulation (hard, 3 demand seeds, all 4 weeks), rides served":
   - simulated annealing **68.3%**;
   - Tabu **66.8%**;
   - GA **66.6%**.
@@ -115,10 +117,12 @@ Attached screenshots:
 ## Slide 13 — Next steps
 - "Exact optima for medium and hard cases · Lower bounds for large graphs" (instead of "Exact small-case
   solutions").
+- New row: "Open API for integrations · today: maps, complaints, telemetry, van plans, live re-planning; next:
+  authentication, webhooks, GBFS feed import, tasks to drivers' apps, bonus offers to the rider app".
 
 ## Slide 14 — Who did what
 - Line: "Shared benchmark v2 and shared visualizer by [TODO team name]."
-- Line: "Runs with one command: docker compose up."
+- Line: "Runs with one command: docker compose up. Instructions in English and Russian."
 - Source code line: the new GitHub link above.
 
 ## Slide 15 — Live demo backup
