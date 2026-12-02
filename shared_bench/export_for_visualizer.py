@@ -6,7 +6,7 @@ For each case: the closures are announced only when they happen, and our solver 
 SA or GA order of stops). Writes three files to shared_bench/results/visualizer/:
 - <case>.case.json      the case as it is;
 - <case>.solution.json  our solution with explicit edge_ids, checked here by the official benchmark.py;
-- <case>.reroutes.json  {"reroutes": [...]} in the format of VIZUALIZATOR_GUIDE.md, section 6.1.
+- <case>.reroutes.json  {"reroutes": [...]} in the format of shared/VIZUALIZATOR_GUIDE.md, section 6.1.
 
 In the visualizer load them through "Case JSON", "Solution JSON" and "Reroute log".
 """

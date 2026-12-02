@@ -2,7 +2,7 @@
 
 Набор `benchmarks_v2/`: 1000 сценариев одной поездки фургонов на взвешенном графе дорог, официальный
 оценщик `benchmark.py` и базовый метод `greedy`. Правила сравнения описаны в
-[`uniform_rules_for_everyone.txt`](../uniform_rules_for_everyone.txt). Набор лежит в корне проекта как
+[`uniform_rules_for_everyone.txt`](../shared/uniform_rules_for_everyone.txt). Набор лежит в папке `benchmarks_v2/` как
 есть, мы его не меняли. Перед прогоном каждый сценарий сверяется с SHA-256 из `manifest.json`.
 
 ## Алгоритмы курса
@@ -107,7 +107,7 @@
 
 `start.bat` (или `docker compose up --build`) → http://127.0.0.1:8000/live.html.
 
-Страница — это **общий визуализатор всех команд** (`vizualizator.html`, см. `VIZUALIZATOR_GUIDE.md`)
+Страница — это **общий визуализатор всех команд** (`shared/vizualizator.html`, см. `shared/VIZUALIZATOR_GUIDE.md`)
 с добавленным живым режимом. Оригинал мы не меняли: `shared_bench/make_live_page.py` строит
 `docs/live.html` из него и подключает `docs/live_agent.js`. Нетронутая копия оригинала лежит в
 `docs/vizualizator.html`.

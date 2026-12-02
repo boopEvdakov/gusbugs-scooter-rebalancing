@@ -1,5 +1,7 @@
 # Gusbugs — smart rebalancing and routing of shared scooters
 
+**English** · [Русский](README.ru.md) · [How it works, in simple words (Russian)](HOW_IT_WORKS.ru.md)
+
 Hackathon project of team **Gusbugs** (Bogdan, Rustam, Sasha, Liliia, Stas) for *Introduction to AI*,
 Innopolis University, Fall 2026.
 Repository: <https://github.com/boopEvdakov/gusbugs-scooter-rebalancing>
@@ -104,8 +106,8 @@ Both are optimal and find the same paths.
 
 ### 3.2 Shared benchmark graphs (simulation 2)
 
-- 1000 cases in `benchmarks_v2/cases/`, the same for all teams (format: `VIZUALIZATOR_GUIDE.md`; rules for
-  comparison: `uniform_rules_for_everyone.txt`). Every case is checked against the SHA-256 in
+- 1000 cases in `benchmarks_v2/cases/`, the same for all teams (format: `shared/VIZUALIZATOR_GUIDE.md`; rules for
+  comparison: `shared/uniform_rules_for_everyone.txt`). Every case is checked against the SHA-256 in
   `manifest.json` before a run.
 
   | Group | Cases | Nodes | Vans of 10 | Road closures |
@@ -250,15 +252,19 @@ benchmark/          simulation 1: evaluator (bench.py), scenarios easy/medium/ha
 scooter_ai/         the agent: city model, demand MLP, planner (ACO, UCB, rules), van routing (GA, ACO, SA,
                     Tabu), PSO tuning, PDDL model; Russian README with all experiments
 benchmarks_v2/      simulation 2: the shared benchmark of all teams, unchanged (cases, official evaluator)
+shared/             files of another team, unchanged: shared visualizer, its guide, uniform rules
 shared_bench/       our solver for the shared benchmark, runs under the uniform rules, exact optimum,
                     route sheets, live-page builder, tests; Russian README
 server/             local server and test API (maps, complaints, telemetry, simulations, live modes)
 docs/               web pages: app.html (city), live.html + live_agent.js (shared benchmark live),
-                    city_live.js (city live trip), vizualizator.html (shared, unchanged), bench_v2.html,
+                    city_live.js (city live trip), vizualizator.html (copy of shared/), bench_v2.html,
                     index.html (story page)
 presentation/       slides, speaker script, screenshots
-HANDOFF.md          project map, decisions, open tasks, journal (Russian)
-DISCUSSION.md       proposals discussed between the assistants (Russian)
+notes/              working notes (Russian): project map and journal (HANDOFF), proposals discussion,
+                    defense notes, prompts for the slides
+README.ru.md        this README in Russian
+HOW_IT_WORKS.ru.md  how everything works, in simple words, with the terms (Russian)
+start.bat, start.sh, Dockerfile, docker-compose.yml, requirements.txt
 ```
 
 ## 10. API (short)
@@ -276,8 +282,8 @@ The full list is at http://127.0.0.1:8000/api.
 
 ## 11. Credits
 
-- The shared benchmark v2 (`benchmarks_v2/`, `uniform_rules_for_everyone.txt`) and the shared visualizer
-  (`vizualizator.html`, `VIZUALIZATOR_GUIDE.md`) were made by another team for all teams: [TODO team name].
+- The shared benchmark v2 (`benchmarks_v2/`, `shared/uniform_rules_for_everyone.txt`) and the shared visualizer
+  (`shared/vizualizator.html`, `shared/VIZUALIZATOR_GUIDE.md`) were made by another team for all teams: [TODO team name].
   We use them unchanged. `docs/live.html` is built from the visualizer by `shared_bench/make_live_page.py`
   and only adds the live mode.
 - LLM coding assistants were used as a coding tool, which the hackathon rules allow.

@@ -1,4 +1,4 @@
-"""Run our solver on the shared benchmark v2 under the uniform rules (uniform_rules_for_everyone.txt).
+"""Run our solver on the shared benchmark v2 under the uniform rules (shared/uniform_rules_for_everyone.txt).
 
 python shared_bench/run_v2.py [--bench benchmarks_v2] [--only hard] [--limit 50]
 
