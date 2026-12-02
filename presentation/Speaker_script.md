@@ -1,6 +1,6 @@
 # Smart rebalancing and routing of shared scooters
 
-**Team:** [TODO team name] · **Source code:** [TODO GitLab link]  
+**Team:** Gusbugs · **Source code (GitHub):** [https://github.com/boopEvdakov/gusbugs-scooter-rebalancing](https://github.com/boopEvdakov/gusbugs-scooter-rebalancing)  
 **Defense:** 9:25 including the live demo, with a 0:35 buffer before Q&A. Stage directions in italics are silent. The backup slide is outside the timed talk.
 
 | Speaker | Slides | Total |
@@ -21,7 +21,7 @@ Morning commuters take scooters from homes to metro stations and offices. During
 
 ### Slide 3 · Bogdan · 0:40 · 0:55–1:35
 
-Our city agent observes rides, scooter availability, complaints and announced closures. Each night it learns from completed rides. A neural network forecasts departures by zone and hour. Trip history helps us anticipate where scooters will arrive, and exploration sends some to places where our observations are thin. The planner converts a shortage into pickups and deliveries, then routes the vans. The shared routing benchmark supplies station targets directly, so there we start at the routing step. If a road closes, we revisit the unfinished work.
+Our agent observes rides, stock, complaints and closures. Each night a neural network learns departures by zone and hour. Trip history predicts arrivals, and exploration samples rarely observed zones. The shared benchmark supplies targets directly. Road paths come from A* with a straight-line heuristic, which is admissible here because no road is shorter than the straight line. The optimiser orders pickups and deliveries. If a road closes, we preserve completed work and re-plan the remaining stops.
 
 ### Slide 4 · Rustam · 0:50 · 1:35–2:25
 
@@ -45,17 +45,17 @@ Routing has two parts. On the road graph we use A* or uniform-cost search to con
 
 ### Slide 9 · Liliia · 1:10 including demo · 5:20–6:30
 
-*Before the talk, run `start.bat`. Open the following route in the local browser and let it finish solving: `http://127.0.0.1:8000/bench_v2.html?case=medium_daytime_s110&solve=1&run=replan`. Leave the player paused before the closure. If the tab is unavailable during the talk, use slide 15 and return to slide 10.*
+*Before the talk: run `start.bat` (or `docker compose up`). Open `http://127.0.0.1:8000/live.html?case=medium_daytime_s110`, choose “genetic algorithm”, press “🔴 Live: our agent”, wait 14 s while customers ride, then press “Pause” as soon as the vans start.*
 
 Across 330 hard cases, freezing the original routes led to 248 rejected plans. Keeping the stops and taking a detour completed every case at 72.6 kilometres on average. Re-planning the remaining stops also completed every case and reduced that average to 67.7 kilometres.
 
-*Switch to the preloaded medium example. Start playback, pause just after the road turns red, and point to the moving vans. Select the frozen plan, then the re-planned version. Allow 25 seconds for these actions.*
+*On this slide: set speed to 40x and press “Start”. Click a road ahead of a van or press “💥 Random accident”. Point to generations and 1.5 s on the planner badge and to the ⟳ marker. Finish on the official check: “complete · metric 1 · metric 2”. Slide 15 is the offline backup.*
 
-Here is the distinction on the map. The van can finish a road it already entered. Once the closure is announced, a fresh entry is forbidden. We keep the work already done and update what the vans do next. The route sheet shows which roads they actually took.
+This is the visualizer that all teams share, with our agent plugged in. Time runs like a real clock. When I block a road now, the vans that are already driving report where they are, and the genetic algorithm re-plans the rest in one and a half seconds. At night it gets three times longer. At the end the official evaluator checks the whole trip.
 
 ### Slide 10 · Stas · 1:00 · 6:30–7:30
 
-Every leg in the main comparison has an explicit road path. The official evaluator checks it and verifies that the final stocks match the targets. All 1000 of our solutions are complete. On easy cases the average distance falls from 18.39 to 8.12 kilometres, on medium from 71.80 to 25.95, and on hard from 216.46 to 71.88. The smaller chart shows the time when the last van finishes. On hard it falls from 112.1 to 52.2 minutes. Looking at individual cases, our solver improves both measures in 985 of the 991 ordinary scenarios. The remaining cases in the full set are controls. Greedy gives us a reproducible baseline; the comparison does not establish a global optimum.
+The official evaluator checks each road path and final stock. All 1000 of our solutions are complete. On easy cases the average distance falls from 18.39 to 8.12 kilometres, on medium from 71.80 to 25.95, and on hard from 216.46 to 71.88. The smaller chart shows when the last van finishes. On hard that falls from 112.1 to 52.2 minutes. Our solver improves both measures in 985 of the 991 ordinary scenarios. On small cases an exact A* search proves the optimum, and our solver is 2.1% above it on average. That comparison covers 297 of 331 easy cases. Greedy is 137.5% above the optimum on the same cases.
 
 ### Slide 11 · Stas · 0:40 · 7:30–8:10
 
@@ -63,18 +63,18 @@ Now switch from a single dispatch to the full-day city experiment. On hard, acro
 
 ### Slide 12 · Stas · 0:35 · 8:10–8:45
 
-The prototype has an interactive map, an API and route sheets that an evaluator can replay. The full benchmark checks feasibility, and the algorithm comparisons show where our choices help. On the easiest city, the static layout serves 81.5% against our 80.7%. GA also lost to annealing on the daytime routing task. On hard cases, annealing runs can differ by about ±10 kilometres. We have strong feasible solutions, with room to improve and no proof of optimality.
+We have live re-planning, Docker and replayable route sheets. In the easy city, a static layout serves 81.5% against our 80.7%. Hard annealing runs vary by about ±10 kilometres. The optimum is proven only for small cases. On hard cases the genetic algorithm drives 9 to 14 percent more than annealing in the same time, so the benchmark tables use annealing, and the live demo lets you choose.
 
 ### Slide 13 · Bogdan · 0:25 · 8:45–9:10
 
-We are checking small cases against exact solutions to measure the gap to optimality. Next, we want to estimate what happens after a station runs out midway through an hour, learn when an extra van pays for itself, and validate weather and weekend patterns against observations.
+Next, we want lower bounds for the larger cities, so we can judge the gap to optimality on medium and hard cases. We also want to estimate demand after a station runs out midway through an hour, learn when an extra van pays for itself, and validate weather and weekend patterns against observations.
 
 ### Slide 14 · Bogdan · 0:15 · 9:10–9:25
 
-These are our speaking areas and responsibilities. The shared benchmark credit and source repository belong on this slide. We used LLM coding assistants as permitted. Thank you. We welcome your questions.
+We’re Gusbugs. The slide credits the team behind the shared benchmark and visualizer. Our source is on GitHub, and Docker Compose starts the prototype. We used LLM coding assistants as permitted. Thank you.
 
-*Before submission, replace [TODO team name] in the footer and title, identify the shared-benchmark team separately, fill [TODO GitLab link], and complete [TODO: confirm per member] from the actual contribution of each person.*
+*Credits to confirm: Shared benchmark v2 and shared visualizer by [TODO team name]. Complete [TODO: confirm per member] with each person’s actual contribution. The Gusbugs repository is private until the deadline and public afterwards.*
 
 ### Slide 15 · Liliia · Backup only · Outside the timed talk
 
-This is the prototype replay for medium_daytime_s110. The frozen plan attempts to enter a closed road and is rejected. Re-planning finishes the deliveries in 23.2 kilometres, compared with 61.2 kilometres for greedy.
+Customers ride first, then vans drive in real time. A closure triggers re-planning for every van on the road. In the reproducible medium_daytime_s110 benchmark, the frozen plan is rejected. Re-planning completes the trip in 23.2 kilometres, compared with 61.2 kilometres for greedy. The time-limited live genetic algorithm can produce a slightly different distance each run.
