@@ -1,80 +1,154 @@
-# Smart rebalancing and routing of shared scooters
+# Gusbugs — English speaker script
 
-**Team:** Gusbugs · **Source code (GitHub):** [https://github.com/boopEvdakov/gusbugs-scooter-rebalancing](https://github.com/boopEvdakov/gusbugs-scooter-rebalancing)  
-**Defense:** 9:25 including the live demo, with a 0:35 buffer before Q&A. Stage directions in italics are silent. The backup slide is outside the timed talk.
+Planned talk: 9:30. Slide 15 is the backup. [Bilingual script and Q&A](SPEECH_EN_RU.md).
 
-| Speaker | Slides | Total |
-|---|---|---|
-| Bogdan | 1–3, 13–14 | 2:15 |
-| Rustam | 4–5 | 1:20 |
-| Sasha | 6–7 | 1:35 |
-| Liliia | 8–9 | 2:00 |
-| Stas | 10–12 | 2:15 |
+1. Run `start.bat` (or `docker compose up`).
+2. Open http://127.0.0.1:8000/live.html?case=medium_daytime_s110 and press "🔴 Live: our agent".
+3. When the vans start (about 14 s), press "Pause".
+4. Keep slide 15 (backup) ready in case the demo fails.
 
-### Slide 1 · Bogdan · 0:15 · 0:00–0:15
+### Slide 1 · Title — Bogdan · 0:15
 
-Imagine opening a scooter app before your commute. The city has plenty of scooters, but none are within walking distance. How can an operator change that before the next rush?
+**EN.** Good afternoon. We are team Gusbugs. Imagine you open a scooter app before your commute. The city
+is full of scooters, but none is within walking distance. Our project makes sure there is one.
 
-### Slide 2 · Bogdan · 0:40 · 0:15–0:55
+### Slide 2 · The problem — Bogdan · 0:40
 
-Morning commuters take scooters from homes to metro stations and offices. During the day, activity moves toward the centre, malls and parks. In the evening people head home or out to bars. The operator has 2–5 vans, each starting empty and carrying up to 10 scooters. Before the next time slot, we need to move the surplus to the places that will need it. We minimise total driving distance, track when the last van finishes, and respond if a road closes in transit.
+**EN.** Every morning people ride from home to metro stations and offices. During the day they go to the
+centre, malls and parks; in the evening they go home or to bars. So scooters pile up where nobody needs them
+next. The operator moves them with two to five vans of ten scooters each, and the vans start empty. All of it
+must happen before the next time slot. Our goal has three parts:
+- resolve every imbalance with the least driving;
+- report when the last van finishes;
+- re-plan immediately when a road is blocked during the trip.
 
-### Slide 3 · Bogdan · 0:40 · 0:55–1:35
+### Slide 3 · Our agent — Bogdan · 0:40
 
-Our agent observes rides, stock, complaints and closures. Each night a neural network learns departures by zone and hour. Trip history predicts arrivals, and exploration samples rarely observed zones. The shared benchmark supplies targets directly. Road paths come from A*. The order of stops comes from simulated annealing. We tried five optimisers, and in the full city simulation annealing served the most rides. If a road closes, we preserve completed work and re-plan the remaining stops.
+**EN.** Our agent works in five steps:
+1. It observes rides, stock, complaints and road closures.
+2. A neural network predicts how many rides each zone will have in each hour.
+3. Pheromone trails of past rides and UCB exploration turn that into a target number of scooters per zone.
+4. A star finds the road paths, and simulated annealing finds the order of stops. We compared five
+   optimisers, and annealing served the most rides in the full simulation.
+5. When a road closes, the agent re-plans the rest of each van's route.
 
-### Slide 4 · Rustam · 0:50 · 1:35–2:25
+Every night it learns from the day's rides.
 
-Consider a residential street near a metro station. Its morning departures can be very different from those of a park, even when both have the same number of scooters. Our simulator combines place type and hour with local demand patterns hidden from the operator. Rush-hour traffic can double travel time in offices and on bridges. We distinguish a scheduled bridge repair or a concert from an accident that a driver learns about during a trip. Schools and hospitals have parking limits. Customers can report problems. The demand model learns from rides; the dispatcher can also use those reports.
+### Slide 4 · A living city — Rustam · 0:50
 
-### Slide 5 · Rustam · 0:30 · 2:25–2:55
+**EN.** Our simulator behaves like a real city:
+- demand depends on the type of the block and the hour, plus local demand that is not visible on the map;
+- rush hours make offices, metro blocks and bridges up to twice as slow;
+- there are announced events, like a bridge repair, construction or a concert;
+- there are accidents that the driver learns about only during the trip;
+- schools and the hospital have parking limits;
+- customers send complaints.
 
-These are synthetic cities. The shared benchmark covers weekdays. Our separate city experiment also has weekends and holidays. Weather and seasonal effects remain outside the model. A customer who finds an empty station may leave without recording a ride, which makes the observed demand incomplete. Charging is automatic, as the brief allows. Fares and van costs illustrate trade-offs rather than actual operator earnings.
+The agent never sees the hidden demand or future accidents. It learns from rides, as a real operator would.
 
-### Slide 6 · Sasha · 0:50 · 2:55–3:45
+### Slide 5 · Honest limits — Rustam · 0:30
 
-The network answers a practical question: how many rides should we expect in this zone at this hour? It uses local features, time, weekday and holiday information. On unseen days its predictions reached a correlation of 0.80 with simulated demand, compared with 0.62 for a single-layer perceptron. R² rose from 0.06 to 0.37. The model still needs evidence. If an empty street records no rides, demand there is unknown. UCB1 gives rarely observed zones a chance to receive a scooter, so tomorrow's training data includes places the operator might otherwise overlook.
+**EN.** The cities are synthetic. Weather and seasons are not modelled, as the brief allows. We see only rides
+that happened, so a customer who found no scooter is invisible to us: demand is censored. Charging is
+automatic, and the tariffs are illustrative.
 
-### Slide 7 · Sasha · 0:45 · 3:45–4:30
+### Slide 6 · Neural network + exploration — Sasha · 0:50
 
-A ride gives us a direction as well as a departure. Frequent trips strengthen a corridor; evaporation each night reduces the influence of older trips. This lets the planner anticipate incoming scooters before asking a van to visit. The chart measures each feature's average contribution across combinations on a medium city scenario. Exploration contributed +6.36 percentage points of served demand and pheromones +2.13. Rider bonuses had a small positive contribution of +0.11 points. With all features enabled, 72.2% of requests were served, compared with 59.2% with them all disabled.
+**EN.** The network answers one question: how many rides should we expect in this zone at this hour? It uses
+the zone's features, the time, the weekday and holidays. On unseen days its prediction correlates with real
+demand at 0.80, against 0.62 for a single-layer perceptron. But a model needs evidence: if a street had no
+scooters, zero rides there tell us nothing. So UCB1 sends a few scooters to zones we rarely observe, and
+tomorrow's training data covers them too.
 
-### Slide 8 · Liliia · 0:50 · 4:30–5:20
+### Slide 7 · ACO pheromones + Shapley — Sasha · 0:45
 
-Routing has two parts. On the road graph we use A* to connect stops, accounting for the applicable traffic conditions. The other part chooses the order of visits and how many scooters to move. A van must have room before a pickup and stock before a delivery. Our city planner also checks the shift. On a single task annealing, Tabu and GA are within a few percent of each other. So we chose by the full simulation: with annealing the agent served the most rides, 68.3% against 66.6% with GA and 66.8% with Tabu, with zero violations. That is why annealing plans our vans, and it re-plans them after an accident.
+**EN.** A ride tells us where scooters will go. Frequent trips strengthen a corridor, and every night the trail
+evaporates, so old habits fade. We switched every feature on and off in all 128 combinations and measured each
+one's fair share with Shapley values:
+- exploration adds 6.4 percentage points of served rides;
+- pheromones add 2.1;
+- annealing routes add 1.7;
+- the network adds 1.5.
 
-### Slide 9 · Liliia · 1:10 including demo · 5:20–6:30
+All on, we serve 72.2 percent of requests; all off, 59.2.
 
-*Before the talk: run `start.bat` (or `docker compose up`). Open `http://127.0.0.1:8000/live.html?case=medium_daytime_s110`, press “🔴 Live: our agent”, wait 14 s while customers ride, then press “Pause” as soon as the vans start.*
+### Slide 8 · Van routing — Liliia · 0:50
 
-Across 330 hard cases, freezing the original routes led to 248 rejected plans. Keeping the stops and taking a detour completed every case at 72.6 kilometres on average. Re-planning the remaining stops also completed every case and reduced that average to 67.7 kilometres.
+**EN.** Routing has two parts.
+1. A star finds the path between two stops on the road graph. The weight of a road is its travel time, which
+   depends on the hour.
+2. The order of stops and the number of scooters per stop must respect hard constraints: ten scooters per
+   van, a two-hour shift and the quiet zones.
 
-*On this slide: set speed to 40x and press “Start”. Click a road ahead of a van or press “💥 Random accident”. Point to iterations and 1.5 s on the planner badge and to the ⟳ marker. Finish on the official check: “complete · metric 1 · metric 2”. Slide 15 is the offline backup.*
+We compared five optimisers on the same tasks. Annealing, Tabu and GA were within a few percent, while greedy
+and Ant System were clearly worse. So we chose by the full city: over all four weeks with annealing the agent
+served 68.3 percent of rides, against 66.8 with Tabu and 66.6 with GA, with zero violations.
 
-This is the visualizer that all teams share, with our agent plugged in. Time runs like a real clock. When I block a road now, the vans that are already driving report where they are, and annealing re-plans the rest in one and a half seconds. At night it gets three times longer. At the end the official evaluator checks the whole trip.
+### Slide 9 · Road closed — live demo — Liliia · 1:10
 
-### Slide 10 · Stas · 1:00 · 6:30–7:30
+**EN (first part, ~20 s).** On the shared benchmark the closures were not told to our solver in advance.
+- Without any reaction, 248 of 330 hard plans were rejected: a van drove into a closed road.
+- A detour alone completed every plan, at 72.6 kilometres on average.
+- Re-planning the remaining stops completed every plan too, and cut that to 67.7.
 
-The official evaluator checks each road path and final stock. All 1000 of our solutions are complete. On easy cases the average distance falls from 18.39 to 8.12 kilometres, on medium from 71.80 to 25.95, and on hard from 216.46 to 71.88. The smaller chart shows when the last van finishes. On hard that falls from 112.1 to 52.2 minutes. Our solver improves both measures in 985 of the 991 ordinary scenarios. On small cases an exact A* search proves the optimum, and our solver is 2.1% above it on average. That comparison covers 297 of 331 easy cases. Greedy is 137.5% above the optimum on the same cases.
+*Switch to the browser: speed 40x, press "Start". Click a road in front of a van. Point at the planner badge
+and the ⟳ marker. About 25 seconds.*
 
-### Slide 11 · Stas · 0:40 · 7:30–8:10
+**EN (during the demo).** This is the visualizer all teams share, with our agent plugged in, and time runs like
+a real clock. I block a road now. The vans already driving report where they are, and annealing re-plans the
+rest in one and a half seconds; at night it gets three times longer. At the end the official evaluator checks
+the whole trip.
 
-Now switch from a single dispatch to the full-day city experiment. On hard, across 3 demand seeds, the share of requests served increased from 55.9% to 66.9%. That is +11.0 percentage points, with 0 constraint violations for our agent. At illustrative tariffs, profit rose by +3.2k roubles per day, or +15%. In a separate depot-placement experiment, 3 optimally placed depots reduced van distance by 40% and added 1.6k roubles per day before extra site costs. We checked the placement objective by brute force.
+### Slide 10 · Shared benchmark results — Stas · 1:00
 
-### Slide 12 · Stas · 0:35 · 8:10–8:45
+**EN.** Every leg of our solutions has an explicit road path, and the official evaluator checks it. All 1000
+of our solutions are complete. Compared with the greedy baseline, the average distance falls:
+- on easy, from 18.4 to 8.1 kilometres;
+- on medium, from 71.8 to 26.0;
+- on hard, from 216.5 to 71.9.
 
-We have live re-planning, Docker and replayable route sheets. Hard annealing runs vary by about ±10 kilometres. The optimum is proven only for small cases. After a city event ends, the agent on medium recovers more slowly than an agent that ignores the announcements: 62.5 against 65.3 percent over the next three days. On the easiest city a static layout is still slightly better, 81.5 against 81.2 percent.
+On hard the last van finishes at 52 minutes instead of 112. We are better on both metrics in 985 of 991
+cases. And how far are we from perfect? On small cases an exact A star search proves the optimum, and our
+solver is on average 2.1 percent above it.
 
-### Slide 13 · Bogdan · 0:25 · 8:45–9:10
+### Slide 11 · Product value — Stas · 0:40
 
-Next, we want lower bounds for the larger cities, so we can judge the gap to optimality on medium and hard cases. We also want to estimate demand after a station runs out midway through an hour, learn when an extra van pays for itself, and validate weather and weekend patterns against observations.
+**EN.** Back to the full-day city, hard scenario, three demand seeds. The share of rides served grows from 55.9
+to 66.9 percent. That is plus 11 percentage points, with zero constraint violations, and plus 3.2 thousand
+roubles of profit per day, or 15 percent, at illustrative tariffs. A separate experiment places the van depots:
+three well-placed depots cut van kilometres by 40 percent and add 1.6 thousand roubles a day.
 
-### Slide 14 · Bogdan · 0:15 · 9:10–9:25
+### Slide 12 · Pros & Cons — Stas · 0:30
 
-We’re Gusbugs. The slide credits the team behind the shared benchmark and visualizer. Our source is on GitHub, and Docker Compose starts the prototype. We used LLM coding assistants as permitted. Thank you.
+**EN.**
+- **Pros:** complete solutions in all 1000 cases, real-time re-planning, 2.1 percent from the optimum on small
+  cases, and one method in both simulations: A star plus annealing.
+- **Cons:** on hard cases annealing runs can differ by about ten kilometres; we know the optimum only for small
+  cases; on the easiest city a static layout is slightly better, 81.5 against 81.2 percent; and after a city
+  event ends, the agent on medium recovers more slowly.
 
-*Credits to confirm: Shared benchmark v2 and shared visualizer by [TODO team name]. The Gusbugs repository is private until the deadline and public afterwards.*
+### Slide 13 · Future work — Bogdan · 0:30
 
-### Slide 15 · Liliia · Backup only · Outside the timed talk
+**EN.** Next steps:
+- exact optima and lower bounds for the larger cities;
+- estimating the demand we never see, when a station runs empty in the middle of an hour.
 
-Customers ride first, then vans drive in real time. A closure triggers re-planning for every van on the road. In the reproducible medium_daytime_s110 benchmark, the frozen plan is rejected. Re-planning completes the trip in 23.2 kilometres, compared with 61.2 kilometres for greedy. The time-limited live annealing solver can produce a slightly different distance each run.
+We also plan to grow our API for integrations. Today it already accepts maps, user complaints and scooter
+telemetry, returns van plans and re-plans live. Next come:
+- authentication and webhooks;
+- importing the standard GBFS feed of scooter positions;
+- sending tasks straight to drivers' apps and bonus offers to the rider app.
+
+### Slide 14 · Team and code — Bogdan · 0:20
+
+*While showing the repository / показывая репозиторий:*
+
+**EN.** This slide shows who did what. The code is on GitHub, with instructions in English and in Russian,
+so that Russian operators can adopt it more easily, and it starts with one command in Docker. We used the
+shared benchmark and visualizer of another team, and LLM coding assistants as the rules allow. Thank you —
+we are happy to take your questions.
+
+### Slide 15 · Backup (outside the 10 minutes) — Liliia
+
+**EN.** If the live demo fails: this is a recording of the same case. Without any reaction the plan is rejected;
+with re-planning the trip is complete at 23.2 kilometres, against 61.2 for greedy.
