@@ -30,7 +30,7 @@ All four start the same local server on port 8000 and open these pages:
 
 | Page | Address | What it is |
 |---|---|---|
-| **City map** | http://127.0.0.1:8000/app.html | Simulation 1 (below): map editor, every setting, full-day simulation, results, **live van trip** with road blocks |
+| **City map** | http://127.0.0.1:8000/app.html | Simulation 1 (below): map editor, every setting, full-day simulation, results, **live van trip** with road blocks. The **EN / RU** button in the top bar switches the language |
 | **Live shared benchmark** | http://127.0.0.1:8000/live.html | Simulation 2 (below): the visualizer of all teams with our agent plugged in; vans drive in real time, a click blocks a road |
 | Shared visualizer | http://127.0.0.1:8000/vizualizator.html | The visualizer of all teams, unchanged: load any case, any team's solution and a reroute log |
 | Shared benchmark replay | http://127.0.0.1:8000/bench_v2.html | Solve a case and compare greedy, ours, re-plan, detour-only and no-reaction side by side |
@@ -55,7 +55,7 @@ The project has **two simulations**. They answer different questions and use dif
 | Order of stops | Simulated annealing (in the full simulation it served the most rides; GA+PMX, Ant System and Tabu were compared) | Simulated annealing (best on hard; GA selectable in live mode) |
 | Road closed during the trip | Vans on the road stop at the block they are in. The rest is re-planned: exact search for ≤ 6 stops, annealing otherwise | A van on an edge drives to the next node. The rest is re-planned by annealing (or GA) within a time limit |
 | More thinking time at night | live mode: annealing gets 3× more iterations | live mode: 4.5 s instead of 1.5 s per re-plan |
-| Live mode | `app.html` → panel "🔴 Живой рейс" | `live.html` |
+| Live mode | `app.html` → panel "🔴 Live trip" ("🔴 Живой рейс" in Russian) | `live.html` |
 | Code | `scooter_ai/` (agent), `benchmark/` (evaluator, scenarios, experiments) | `shared_bench/` (our solver), `benchmarks_v2/` (shared set) |
 
 Why UCS in simulation 1 and A\* in simulation 2:
@@ -167,7 +167,7 @@ still deliver, so the capacity of 10 is never broken.
 ## 6. Showing the live modes
 
 **City (simulation 1).**
-1. Open `app.html`, choose a template (for example `easy`) and open the panel "🔴 Живой рейс".
+1. Open `app.html`, press **EN** in the top bar for English, choose a template (for example `easy`) and open the panel "🔴 Live trip".
 2. Choose a day and an operation (05:00, 08:00, 15:00, 20:00) and press "▶ Начать живой рейс". The full
    simulation with every feature runs to that moment (1–2 s) and freezes.
 3. The vans leave. 1x is real time.
@@ -268,7 +268,7 @@ shared_bench/       our solver for the shared benchmark, runs under the uniform 
                     route sheets, live-page builder, tests; Russian README
 server/             local server and test API (maps, complaints, telemetry, simulations, live modes)
 docs/               web pages: app.html (city), live.html + live_agent.js (shared benchmark live),
-                    city_live.js (city live trip), vizualizator.html (copy of shared/), bench_v2.html,
+                    city_live.js (city live trip), i18n.js (EN/RU switch of app.html), vizualizator.html (copy of shared/), bench_v2.html,
                     index.html (story page)
 presentation/       slides, speaker script, screenshots
 notes/              working notes (Russian): project map and journal (HANDOFF), proposals discussion,

@@ -152,8 +152,8 @@
   <details open><summary>🔴 Живой рейс (реальное время)</summary><div class="sec">
     <div class="hint">Полная симуляция города со всеми фичами идёт до выбранной операции и замирает: фургоны выезжают,
       часы идут как настоящие (×1). Клик по кварталу на карте = ДТП прямо сейчас: фургоны в пути останавливаются в своём
-      квартале, агент перестраивает остаток маршрута (пути A*/UCS по новому графу, порядок — точный перебор или GA; ночью
-      у GA в 3 раза больше поколений). ДТП, нарисованные кистью 💥 на этот день и час, объявляются в свою минуту: до этого агент о них не знает и едет
+      квартале, агент перестраивает остаток маршрута (пути A*/UCS по новому графу, порядок — точный перебор или отжиг; ночью
+      у отжига в 3 раза больше итераций). ДТП, нарисованные кистью 💥 на этот день и час, объявляются в свою минуту: до этого агент о них не знает и едет
       по старому плану (на карте ⏳ и время), в эту минуту маршруты перестраиваются (на карте красный 💥).</div>
     <div class="row"><label>День</label><select id="lvDay"></select>
       <select id="lvOp"><option value="5">05:00 развозка</option><option value="8" selected>08:00</option><option value="15">15:00</option><option value="20">20:00 ночь пт/сб</option></select></div>
@@ -718,5 +718,6 @@ buildPanel();
 <div id="lvBadge" style="display:none;position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:30;background:#c92a2a;color:#fff;
   padding:6px 14px;border-radius:99px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px rgba(0,0,0,.25)"><span id="lvBadgeTxt">🔴 LIVE</span></div>
 <script src="city_live.js"></script>
+<script src="i18n.js"></script>
 </body>
 </html>
