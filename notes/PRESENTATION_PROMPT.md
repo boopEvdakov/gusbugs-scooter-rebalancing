@@ -5,7 +5,7 @@
 You are making a 16:9 slide deck and a speaker script for a 10-minute university hackathon defense
 (Innopolis University, "Introduction to AI", Fall 2026). Topic: **Smart rebalancing and routing of
 shared scooters**. Five speakers, about 2 minutes each, then 5 minutes of Q&A. The timing is strict.
-Planned total: **9:25** (Bogdan Poliakh 2:15, Rustam Gaynutdinov 1:20, Aleksandr Voronin 1:35, Liliia Shagidulinna 2:00 including a live demo,
+Planned total: **9:25** (Bogdan Poliakh 2:15, Rustam Gaynutdinov 1:20, Aleksandr Voronin 1:35, Lilia Shagidullina 2:00 including a live demo,
 Stanislav Saraev 2:15), which leaves a 35-second buffer. Keep each script within its slide time.
 
 ## Style
@@ -30,7 +30,7 @@ Stanislav Saraev 2:15), which leaves a 35-second buffer. Keep each script within
 
 ### 1. Title — Bogdan Poliakh (0:15)
 - Title: **Smart rebalancing and routing of shared scooters**
-- Team: Gusbugs. Members: Bogdan Poliakh, Rustam Gaynutdinov, Aleksandr Voronin, Liliia Shagidulinna, Stanislav Saraev.
+- Team: Gusbugs. Members: Bogdan Poliakh, Rustam Gaynutdinov, Aleksandr Voronin, Lilia Shagidullina, Stanislav Saraev.
 - Source code: [TODO GitLab link]
 - Small line: Introduction to AI, Fall 2026, Innopolis University
 
@@ -97,7 +97,7 @@ Stanislav Saraev 2:15), which leaves a 35-second buffer. Keep each script within
   - Rider bonuses **−0.16**
 - Takeaway line: "All features on: 70.8% of rides served; all off: 59.2%."
 
-### 8. Van routing — Liliia Shagidulinna (0:50)
+### 8. Van routing — Lilia Shagidullina (0:50)
 - Title: "Routes on a road graph with traffic"
 - Left: the road graph; **A\*** / **Uniform-Cost Search** gives the path between stops, and every leg's
   travel time uses the traffic of the minute the van drives it.
@@ -111,7 +111,7 @@ Stanislav Saraev 2:15), which leaves a 35-second buffer. Keep each script within
   - Simulated annealing **49.2**
 - Line: "We compared five optimisers on the same tasks; simulated annealing wins on rebalancing."
 
-### 9. A road closes during the trip — Liliia Shagidulinna (1:10, includes the live demo)
+### 9. A road closes during the trip — Lilia Shagidullina (1:10, includes the live demo)
 - Title: "Road closed? The plan is rebuilt on the fly"
 - Three columns (shared benchmark, hard group, 330 cases; the solver is not told about the closure in
   advance):
@@ -169,7 +169,7 @@ Stanislav Saraev 2:15), which leaves a 35-second buffer. Keep each script within
   - Bogdan Poliakh: introduction, problem, agent design
   - Rustam Gaynutdinov: city environment (demand, events, traffic, incidents) and its limits
   - Aleksandr Voronin: ACO pheromones, demand neural network, exploration
-  - Liliia Shagidulinna: van route planning and re-planning
+  - Lilia Shagidullina: van route planning and re-planning
   - Stanislav Saraev: benchmarks, scaling, product value
 - Line: "Extra functionality of other teams used: shared benchmark v2 by Всеmogущие."
 - Line: "Source code: [TODO GitLab link]." Line: "LLM coding assistants were used, as the rules allow."

@@ -5,7 +5,7 @@
 | Speaker / Кто | Part / Часть | Slides | Time |
 |---|---|---|---|
 | Bogdan Poliakh / Богдан Полях | intro, problem / введение, задача | 1–2 | 0:50 |
-| Liliia Shagidulinna / Лилия Шагидулинна | van routing, real time, broken roads, shared benchmark, **demo 1** / маршруты, реальное время, ДТП, общий бенчмарк, **демо 1** | 3–5 | 2:25 |
+| Lilia Shagidullina / Лилия Шагидуллина | van routing, real time, broken roads, shared benchmark, **demo 1** / маршруты, реальное время, ДТП, общий бенчмарк, **демо 1** | 3–5 | 2:25 |
 | Rustam Gaynutdinov / Рустам Гайнутдинов | "we did not stop there": our living city, planning in it, what is missing / «на этом мы не остановились»: живой город, планирование в нём, чего не хватает | 6–7 | 1:35 |
 | Aleksandr Voronin / Александр Воронин | ACO, network, exploration, PSO, our benchmarks, **demo 2** / ACO, нейросеть, разведка, PSO, наши бенчмарки, **демо 2** | 8–10 | 2:05 |
 | Stanislav Saraev / Станислав Сараев | operator tools, API, scaling, product value, pros & cons / инструменты оператора, API, масштабирование, польза, плюсы и минусы | 11–13 | 1:55 |
@@ -52,7 +52,7 @@ Our goal has three parts:
 - сообщить, когда закончит последний фургон;
 - сразу перестроить маршрут, если дорогу перекрыли во время рейса.
 
-## 3 · Van routing on a road graph — Liliia Shagidulinna · 0:40
+## 3 · Van routing on a road graph — Lilia Shagidullina · 0:40
 
 **EN.** We start with the shared benchmark that all teams use: 1000 cities as road graphs, stations with too
 many or too few scooters, and vans of ten. Routing has two parts.
@@ -74,7 +74,7 @@ hard cities, so annealing is our choice.
 Мы пробовали и генетический алгоритм, но при том же времени расчёта отжиг на сложных городах проезжал
 на 9–14% меньше. Поэтому выбрали отжиг.
 
-## 4 · A road closes during the trip — live demo 1 — Liliia Shagidulinna · 1:10
+## 4 · A road closes during the trip — live demo 1 — Lilia Shagidullina · 1:10
 
 **EN (~20 s).** The hardest part of the brief: a road closes while the vans are already driving, and the solver
 was not told in advance.
@@ -104,7 +104,7 @@ the whole trip.
 секунды, чтобы перестроить остаток, ночью у него в три раза больше времени. В конце официальный оценщик проверяет всю
 поездку.
 
-## 5 · Shared benchmark results — Liliia Shagidulinna · 0:35
+## 5 · Shared benchmark results — Lilia Shagidullina · 0:35
 
 **EN.** All 1000 of our solutions are complete, with explicit road paths that the official evaluator checks.
 Against the greedy baseline we drive 54 percent less on easy, 63 on medium and 66 on hard, and on hard the

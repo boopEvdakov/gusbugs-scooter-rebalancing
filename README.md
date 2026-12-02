@@ -2,7 +2,7 @@
 
 **English** · [Русский](README.ru.md) · [How it works, in simple words (Russian)](HOW_IT_WORKS.ru.md)
 
-Hackathon project of team **Gusbugs** (Bogdan Poliakh, Rustam Gaynutdinov, Aleksandr Voronin, Liliia Shagidulinna, Stanislav Saraev) for *Introduction to AI*,
+Hackathon project of team **Gusbugs** (Bogdan Poliakh, Rustam Gaynutdinov, Aleksandr Voronin, Lilia Shagidullina, Stanislav Saraev) for *Introduction to AI*,
 Innopolis University, Fall 2026.
 Repository: <https://github.com/boopEvdakov/gusbugs-scooter-rebalancing>
 

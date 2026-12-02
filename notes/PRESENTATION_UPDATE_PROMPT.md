@@ -18,10 +18,10 @@ Changes from the previous version, apply everywhere:
   the old link must not appear anywhere.
 - **Van routes are planned by simulated annealing**, not by the genetic algorithm. GA is mentioned only as a
   method we compared. **Remove PDDL** wherever it appears.
-- Credit Всеmogущие for the shared benchmark and team SOS for the shared visualizer. Keep "[TODO: confirm per member]" on the team slide.
+- Credit Всеmogущие for the shared benchmark and team SOS for the shared visualizer.
 
 ## 1 · Title — Bogdan Poliakh (0:15)
-SMART REBALANCING AND ROUTING OF SHARED SCOOTERS · Team Gusbugs · Bogdan Poliakh, Rustam Gaynutdinov, Aleksandr Voronin, Liliia Shagidulinna, Stanislav Saraev ·
+SMART REBALANCING AND ROUTING OF SHARED SCOOTERS · Team Gusbugs · Bogdan Poliakh, Rustam Gaynutdinov, Aleksandr Voronin, Lilia Shagidullina, Stanislav Saraev ·
 Introduction to AI, Fall 2026, Innopolis University · Source code (GitHub): the link above.
 
 ## 2 · The problem — Bogdan Poliakh (0:35)
@@ -29,19 +29,19 @@ Title "Scooters end up where nobody needs them". Morning: homes → metro, offic
 Evening: homes, bars. "2–5 empty vans × 10 scooters". Goal: "Balance stock • minimise km • report the last van •
 re-plan when a road closes".
 
-## 3 · Van routing on a road graph — Liliia Shagidulinna (0:40)
+## 3 · Van routing on a road graph — Lilia Shagidullina (0:40)
 Title "Routes on a road graph: A* + simulated annealing". Left: "Shared benchmark of all teams: 1000 cities,
 stations with surplus or deficit, vans of 10". Middle: path between stations = **A\*** (straight-line heuristic,
 always the shortest path). Right: order of stops = **nearest neighbour → simulated annealing**. Small bar pair
 "Same computing time, hard cities, km (lower is better)": annealing **79.2** vs GA **91.7**.
 
-## 4 · A road closes during the trip — LIVE DEMO 1 — Liliia Shagidulinna (1:10)
+## 4 · A road closes during the trip — LIVE DEMO 1 — Lilia Shagidullina (1:10)
 Title "Road closed? The plan is rebuilt on the fly". Subtitle "Hard group · 330 cases · closures announced only
 when they happen". Three columns: **No reaction: 248 of 330 plans rejected** · **Detour only: 72.6 km, all
 complete** · **Re-plan the remaining stops: 67.7 km, all complete**. Line: "Live: click a road → every van on the
 road is re-planned in 1.5 s (A* + simulated annealing; at night 3× more time)". Label **LIVE DEMO · real time**.
 
-## 5 · Shared benchmark results — Liliia Shagidulinna (0:35)
+## 5 · Shared benchmark results — Lilia Shagidullina (0:35)
 Title "On the shared benchmark we drive 54–66% less than the baseline". Subtitle "1000 cases · official evaluator ·
 explicit road paths". Grouped bars, distance km, greedy vs ours: easy (331) 18.39 vs **8.12** (−54%), medium (330)
 71.80 vs **25.95** (−63%), hard (330) 216.46 vs **71.88** (−66%). Small chart, last van (min): 25.0 vs **13.1**,
@@ -125,12 +125,19 @@ rider app. Future work: exact optima and lower bounds for large cities · demand
 ## 14 · Team, code, QR codes — Bogdan Poliakh (0:30)
 Title "Who did what". Table "Speaking part" per member:
 - Bogdan Poliakh — intro, problem, code & partners;
-- Liliia Shagidulinna — routing, real time, shared benchmark, demo;
+- Lilia Shagidullina — routing, real time, shared benchmark, demo;
 - Rustam Gaynutdinov — living city, planning rules;
 - Aleksandr Voronin — demand network, ACO, exploration, PSO, our benchmarks, demo;
 - Stanislav Saraev — operator tools, API, scaling, pros & cons.
 
-Column "What each member built" = [TODO: confirm per member]. Two QR codes from the attached images: "Code
+Column "What each member built":
+- Bogdan Poliakh — presentation, demo recording, architecture & code, visualization;
+- Lilia Shagidullina — search methods for the shared benchmark, route re-planning;
+- Rustam Gaynutdinov — idea of the live map and a more realistic city, ideas to improve the algorithms, presentation review;
+- Aleksandr Voronin — demand network (MLP vs perceptron), ACO pheromones, UCB exploration, PSO tuning, Shapley feature
+  analysis, our city benchmarks and runs, testing, result checks;
+- Stanislav Saraev — business value, operator features, team organisation, solution ideas, API, scaling.
+ Two QR codes from the attached images: "Code
 (GitHub)" and "Инструкция на русском". Lines:
 - "Docs in English and Russian — for Russian partners";
 - "Runs with one command: docker compose up";
