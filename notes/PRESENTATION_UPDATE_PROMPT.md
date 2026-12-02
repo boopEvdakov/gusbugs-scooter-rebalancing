@@ -122,7 +122,7 @@ rider app. Future work: exact optima and lower bounds for large cities · demand
   - easy city: static 81.5% vs agent 81.2%;
   - slower recovery after events on medium (62.5% vs 65.3%).
 
-## 14 · Team, code, QR codes — Bogdan Poliakh (0:30)
+## 14 · Team, code, QR code — Bogdan Poliakh (0:30)
 Title "Who did what". Table "Speaking part" per member:
 - Bogdan Poliakh — intro, problem, code & partners;
 - Lilia Shagidullina — routing, real time, shared benchmark, demo;
@@ -137,8 +137,7 @@ Column "What each member built":
 - Aleksandr Voronin — demand network (MLP vs perceptron), ACO pheromones, UCB exploration, PSO tuning, Shapley feature
   analysis, our city benchmarks and runs, testing, result checks;
 - Stanislav Saraev — business value, operator features, team organisation, solution ideas, API, scaling.
- Two QR codes from the attached images: "Code
-(GitHub)" and "Инструкция на русском". Lines:
+ One QR code from the attached image: "Code (GitHub)". Lines:
 - "Docs in English and Russian — for Russian partners";
 - "Runs with one command: docker compose up";
 - "Shared benchmark v2 by Всеmogущие · shared visualizer by SOS";

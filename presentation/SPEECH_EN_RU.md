@@ -9,11 +9,11 @@
 | Rustam Gaynutdinov / Рустам Гайнутдинов | "we did not stop there": our living city, planning in it, what is missing / «на этом мы не остановились»: живой город, планирование в нём, чего не хватает | 6–7 | 1:35 |
 | Aleksandr Voronin / Александр Воронин | ACO, network, exploration, PSO, our benchmarks, **demo 2** / ACO, нейросеть, разведка, PSO, наши бенчмарки, **демо 2** | 8–10 | 2:05 |
 | Stanislav Saraev / Станислав Сараев | operator tools, API, scaling, product value, pros & cons / инструменты оператора, API, масштабирование, польза, плюсы и минусы | 11–13 | 1:55 |
-| Bogdan Poliakh / Богдан Полях | team, QR codes, bilingual repo / команда, QR-коды, репозиторий на 2 языках | 14 | 0:30 |
+| Bogdan Poliakh / Богдан Полях | team, QR code, bilingual repo / команда, QR-код, репозиторий на 2 языках | 14 | 0:30 |
 
 **Before the talk / Перед выступлением:**
-- Make the GitHub repository **public** after 08:50 (the QR codes lead there). / После 08:50 сделать репозиторий
-  **публичным**, иначе QR-коды ведут в никуда.
+- Make the GitHub repository **public** after 08:50 (the QR code leads there). / После 08:50 сделать репозиторий
+  **публичным**, иначе QR-код ведёт в никуда.
 - Run `start.bat` (or `docker compose up`). / Запустить `start.bat` или `docker compose up`.
 - **Demo 1 tab:** http://127.0.0.1:8000/live.html?case=medium_daytime_s110 → "🔴 Live: our agent" → when the
   vans start (~14 s) press "Pause". / **Вкладка демо 1:** открыть ссылку, нажать «🔴 Live: our agent», когда фургоны
@@ -282,14 +282,14 @@ Pilot plan: two weeks in shadow mode, then an A/B test on half of the districts,
   сценариев; в самом простом городе статичная расстановка чуть лучше; после события в городе агент на
   medium восстанавливается медленнее.
 
-## 14 · Team, code, QR codes — Bogdan Poliakh · 0:30
+## 14 · Team, code, QR code — Bogdan Poliakh · 0:30
 
-**EN.** This slide shows who did what. Scan the QR codes for our code on GitHub. The instructions are in English
+**EN.** This slide shows who did what. Scan the QR code for our code on GitHub. The instructions are in English
 and in Russian, so that Russian operators, our potential partners, can adopt it more easily, and it starts with
 one command in Docker. We used the shared benchmark from Всеmogущие and the shared visualizer from team SOS, and LLM coding
 assistants as the rules allow. Thank you — we are happy to take your questions.
 
-**RU.** На этом слайде — кто что сделал. По QR-кодам — наш код на GitHub. Инструкции на английском и на
+**RU.** На этом слайде — кто что сделал. По QR-коду — наш код на GitHub. Инструкции на английском и на
 русском, чтобы российским компаниям, нашим потенциальным партнёрам, было проще его внедрить, а запускается
 он одной командой в Docker. Мы использовали общий бенчмарк команды «Всеmogущие», общий визуализатор команды SOS и, как
 разрешают правила, ИИ-ассистенты для кода. Спасибо, ждём ваших вопросов.
