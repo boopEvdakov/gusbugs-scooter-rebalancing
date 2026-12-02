@@ -12,6 +12,13 @@ Introduction to AI (Innopolis University, Fall 2026) — hackathon project.
 | [`server/`](server/) | Test API: maps, user complaints, scooter telemetry, simulation jobs, "dispatch now" plan. `python server/app.py` → http://127.0.0.1:8000/app.html |
 | [`HANDOFF.md`](HANDOFF.md), [`DISCUSSION.md`](DISCUSSION.md) | Project map and open tasks; proposals discussion between assistants. |
 
+**Live mode on the shared benchmark (the demo):** http://127.0.0.1:8000/live.html. This is the visualizer shared by all
+teams with our agent plugged in. Customers ride first. Then the vans drive in real time, and a click on a road
+closes it now: the agent re-plans every van on the road (A* paths, GA order of stops; at night 3x more time).
+At the end the official evaluator checks the whole trip.
+
+**Docker:** `docker compose up --build`, then the same addresses (app, live mode, shared visualizer).
+
 **Map app (full screen):** Windows: double-click `start.bat`; macOS / Linux: `sh start.sh`. It installs numpy if needed, starts the local server and opens http://127.0.0.1:8000/app.html. `docs/app.html` does not work as a plain file without the server. `docs/index.html` works as a plain file.
 
 ```bash

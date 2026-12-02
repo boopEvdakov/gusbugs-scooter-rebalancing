@@ -1,0 +1,15 @@
+.git
+**/__pycache__
+**/*.pyc
+*.zip
+*.pdf
+*.pptx
+presentation/
+conversation-*.txt
+server/data/
+shared_bench/results/solutions/
+shared_bench/results/optimal/
+shared_bench/results/*.running/
+benchmarks_v2/results/
+.vscode/
+.idea/

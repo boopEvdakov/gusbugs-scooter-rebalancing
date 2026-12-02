@@ -1,0 +1,34 @@
+{
+ "reroutes": [
+  {
+   "at_minute": 2,
+   "truck_id": "v0",
+   "node_id": "n000",
+   "station_id": "s004",
+   "closed_edge_ids": [],
+   "old_edge_ids": [
+    "n000_n001",
+    "n001_n002",
+    "n002_n003"
+   ],
+   "new_edge_ids": [
+    "n000_n004"
+   ]
+  },
+  {
+   "at_minute": 2,
+   "truck_id": "v1",
+   "node_id": "n005",
+   "station_id": "s005",
+   "closed_edge_ids": [
+    "n004_n005",
+    "n005_n004"
+   ],
+   "old_edge_ids": [
+    "n005_n004",
+    "n004_n005"
+   ],
+   "new_edge_ids": []
+  }
+ ]
+}

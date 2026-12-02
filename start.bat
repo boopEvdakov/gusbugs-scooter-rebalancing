@@ -15,7 +15,8 @@ if errorlevel 1 (
 )
 if "%PORT%"=="" set PORT=8000
 echo.
-echo Открываю http://127.0.0.1:%PORT%/app.html  ^(закройте это окно, чтобы остановить сервер^)
+echo Открываю http://127.0.0.1:%PORT%/live.html и app.html  ^(закройте это окно, чтобы остановить сервер^)
+start "" "http://127.0.0.1:%PORT%/live.html"
 start "" "http://127.0.0.1:%PORT%/app.html"
 python server\app.py
 pause

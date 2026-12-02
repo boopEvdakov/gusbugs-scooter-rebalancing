@@ -1,0 +1,13 @@
+# docker compose up --build
+#   map app:         http://127.0.0.1:8000/app.html
+#   live mode:       http://127.0.0.1:8000/live.html        (shared benchmark v2, our agent re-plans in real time)
+#   shared viewer:   http://127.0.0.1:8000/vizualizator.html (the visualizer of all teams, unchanged)
+services:
+  scooter:
+    build: .
+    image: scooter-rebalancing
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./server/data:/app/server/data     # user maps, complaints, telemetry survive restarts
+    restart: unless-stopped

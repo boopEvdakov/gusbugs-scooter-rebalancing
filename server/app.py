@@ -42,6 +42,10 @@ API_DOC = {
     "POST /api/plan": "{map_id, op: morning|day|night|deploy, hour, vans, shift_min, crew} -> van routes for the latest telemetry",
     "GET /api/v2/cases": "shared benchmark v2: list of the 1000 cases (manifest)",
     "GET /api/v2/cases/{id}": "one case of the shared benchmark",
+    "POST /api/live/start": "{case_id | case, planner: ga|sa} -> live session: current solution (driven part + plan), re-planning budget (night: 3x)",
+    "POST /api/live/{id}/close": "{edge_ids, at_minute} -> a road closes now: vans on the road are re-planned (A* paths + GA/SA order)",
+    "GET /api/live/{id}": "current solution, closures, reroute log (format of the shared visualizer)",
+    "POST /api/live/{id}/finish": "drive the rest; official benchmark.py check with the real closure times; solution + reroute log for vizualizator.html",
     "POST /api/v2/solve": "{case_id | case (v2 JSON), seed} -> {job_id}; greedy, our solver, live closures with / without re-planning, all checked by the official benchmark.py",
 }
 
@@ -117,6 +121,15 @@ class Handler(SimpleHTTPRequestHandler):
                 if method == "DELETE" and len(p) == 2:
                     engine.delete_map(p[1])
                     return self._send(200, dict(deleted=p[1]))
+            if p[0] == "live":
+                if method == "POST" and p[1:] == ["start"]:
+                    return self._send(200, engine.live_start(self._body()))
+                if method == "POST" and len(p) == 3 and p[2] == "close":
+                    return self._send(200, engine.live_close(p[1], self._body()))
+                if method == "POST" and len(p) == 3 and p[2] == "finish":
+                    return self._send(200, engine.live_finish(p[1]))
+                if method == "GET" and len(p) == 2:
+                    return self._send(200, engine.live_state(p[1]))
             if p[0] == "v2" and method == "GET" and p[1:] == ["cases"]:
                 return self._send(200, engine.v2_cases())
             if p[0] == "v2" and method == "GET" and len(p) == 3 and p[1] == "cases":

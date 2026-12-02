@@ -383,3 +383,85 @@ def v2_solve(payload):
         out["reroute"] = _v2_eval(B, case, reroute)
     out["seconds"] = round(time.time() - t, 1)
     return out
+
+
+# ---------------------------------------------------------------- live mode (shared benchmark v2)
+# One session = one case driven in real time in the browser. The browser keeps the clock; when a road
+# closes (a click, or a closure of the case reaching its minute) it calls live_close with that minute,
+# and the vans still on the road are re-planned. The browser replays current_solution with the
+# closures so far through the visualizer's own copy of the official evaluator.
+import threading                                        # noqa: E402
+
+_LIVE = {}
+_LIVE_LOCK = threading.Lock()
+LIVE_BUDGET_S = {"morning": 1.5, "daytime": 1.5, "evening": 1.5, "night": 4.5}   # at night: 3x longer
+
+
+def _live_reply(sess, extra=None):
+    run = sess["run"]
+    return {"session_id": sess["id"], "solution": run.current_solution(), "closures": run.closures,
+            "reroutes": run.reroutes, "stats": run.stats, "log": run.log, "planner": sess["planner"],
+            "budget_s": sess["budget_s"], "vans_on_road": len(run.active), **(extra or {})}
+
+
+def live_start(payload):
+    _, S = _v2()
+    case = payload.get("case") or v2_case(payload["case_id"])
+    _V2["B"].validate_case(case)
+    planner = payload.get("planner", "ga")
+    if planner not in ("ga", "sa"):
+        raise ValueError("planner must be ga or sa")
+    budget = LIVE_BUDGET_S.get(case["period"], 1.5) * float(payload.get("budget_scale", 1.0))
+    run = S.DynamicRun(case, seed=int(payload.get("seed", case.get("seed", 0))), planner=planner,
+                       time_limit=budget, first_time_limit=2 * budget)
+    sid = uuid.uuid4().hex[:10]
+    sess = {"id": sid, "run": run, "case": case, "planner": planner, "budget_s": budget,
+            "lock": threading.Lock(), "created": time.time()}
+    with _LIVE_LOCK:
+        _LIVE[sid] = sess
+        for old in sorted(_LIVE, key=lambda k: _LIVE[k]["created"])[:-20]:   # keep the 20 newest
+            _LIVE.pop(old, None)
+    return _live_reply(sess)
+
+
+def _live(sid):
+    sess = _LIVE.get(sid)
+    if not sess:
+        raise KeyError("no such live session")
+    return sess
+
+
+def live_close(sid, payload):
+    sess = _live(sid)
+    edge_ids = list(dict.fromkeys(payload["edge_ids"]))
+    known = {e["id"] for e in sess["case"]["edges"]}
+    if not edge_ids or any(e not in known for e in edge_ids):
+        raise ValueError("unknown edge id")
+    minute = float(payload["at_minute"])
+    with sess["lock"]:
+        run = sess["run"]
+        if run.closures and minute < run.closures[-1]["at_minute"] - 1e-9:
+            raise ValueError("closures must come in time order")
+        new = run.announce(edge_ids, max(minute, 1e-3))
+        return _live_reply(sess, {"new_reroutes": new})
+
+
+def live_state(sid):
+    sess = _live(sid)
+    with sess["lock"]:
+        return _live_reply(sess)
+
+
+def live_finish(sid):
+    """Drive the rest, then check the whole trip with the official benchmark.py and the real closure times."""
+    sess = _live(sid)
+    with sess["lock"]:
+        run = sess["run"]
+        sol = run.finish()
+        case = sess["case"]
+        events = [{"at_minute": c["at_minute"], "edge_ids": c["edge_ids"]} for c in run.closures
+                  if 0 < c["at_minute"] < case["deadline_minutes"]]
+        res = _v2_eval(_V2["B"], {**case, "events": events}, sol)
+        res.pop("routes", None)
+        return {"session_id": sid, "solution": sol, "reroutes": {"reroutes": run.reroutes},
+                "closures": run.closures, "evaluation": res, "log": run.log}
