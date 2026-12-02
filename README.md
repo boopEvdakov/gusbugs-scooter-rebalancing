@@ -1,6 +1,7 @@
 # Smart rebalancing & routing of shared scooters
 
-Introduction to AI (Innopolis University, Fall 2026) — hackathon project.
+Introduction to AI (Innopolis University, Fall 2026) — hackathon project of team **Gusbugs**.
+Repository: https://github.com/boopEvdakov/gusbugs-scooter-rebalancing
 
 | Folder | What is inside |
 |---|---|
