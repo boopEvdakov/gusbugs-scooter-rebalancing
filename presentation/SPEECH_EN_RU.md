@@ -4,12 +4,12 @@
 
 | Speaker / Кто | Part / Часть | Slides | Time |
 |---|---|---|---|
-| Bogdan / Богдан | intro, problem / введение, задача | 1–2 | 0:50 |
-| Liliia / Лилия | van routing, real time, broken roads, shared benchmark, **demo 1** / маршруты, реальное время, ДТП, общий бенчмарк, **демо 1** | 3–5 | 2:25 |
-| Rustam / Рустам | "we did not stop there": our living city, planning in it, what is missing / «на этом мы не остановились»: живой город, планирование в нём, чего не хватает | 6–7 | 1:35 |
-| Sasha / Саша | ACO, network, exploration, PSO, our benchmarks, **demo 2** / ACO, нейросеть, разведка, PSO, наши бенчмарки, **демо 2** | 8–10 | 2:05 |
-| Stas / Стас | operator tools, API, scaling, product value, pros & cons / инструменты оператора, API, масштабирование, польза, плюсы и минусы | 11–13 | 1:55 |
-| Bogdan / Богдан | team, QR codes, bilingual repo / команда, QR-коды, репозиторий на 2 языках | 14 | 0:30 |
+| Bogdan Polyakh / Богдан Полях | intro, problem / введение, задача | 1–2 | 0:50 |
+| Liliia Shagidulinna / Лилия Шагидулинна | van routing, real time, broken roads, shared benchmark, **demo 1** / маршруты, реальное время, ДТП, общий бенчмарк, **демо 1** | 3–5 | 2:25 |
+| Rustam Gaynutdinov / Рустам Гайнутдинов | "we did not stop there": our living city, planning in it, what is missing / «на этом мы не остановились»: живой город, планирование в нём, чего не хватает | 6–7 | 1:35 |
+| Aleksandr Voronin / Александр Воронин | ACO, network, exploration, PSO, our benchmarks, **demo 2** / ACO, нейросеть, разведка, PSO, наши бенчмарки, **демо 2** | 8–10 | 2:05 |
+| Stanislav Saraev / Станислав Сараев | operator tools, API, scaling, product value, pros & cons / инструменты оператора, API, масштабирование, польза, плюсы и минусы | 11–13 | 1:55 |
+| Bogdan Polyakh / Богдан Полях | team, QR codes, bilingual repo / команда, QR-коды, репозиторий на 2 языках | 14 | 0:30 |
 
 **Before the talk / Перед выступлением:**
 - Make the GitHub repository **public** after 08:50 (the QR codes lead there). / После 08:50 сделать репозиторий
@@ -27,7 +27,7 @@ All numbers are checked against the results in the repository. / Все цифр
 
 ---
 
-## 1 · Title — Bogdan · 0:15
+## 1 · Title — Bogdan Polyakh · 0:15
 
 **EN.** Good afternoon, we are team Gusbugs. Imagine you open a scooter app before your commute. The city is
 full of scooters, but none is within walking distance. Our project makes sure there is one.
@@ -35,7 +35,7 @@ full of scooters, but none is within walking distance. Our project makes sure th
 **RU.** Добрый день, мы команда Gusbugs. Представьте: вы открываете приложение кикшеринга перед работой.
 Самокатов в городе полно, но ни одного рядом. Наш проект делает так, чтобы рядом самокат был.
 
-## 2 · The problem — Bogdan · 0:35
+## 2 · The problem — Bogdan Polyakh · 0:35
 
 **EN.** In the morning people ride from home to the metro and offices; during the day to the centre, malls and
 parks; in the evening home or to bars. So scooters pile up where nobody needs them next. The operator moves
@@ -52,7 +52,7 @@ Our goal has three parts:
 - сообщить, когда закончит последний фургон;
 - сразу перестроить маршрут, если дорогу перекрыли во время рейса.
 
-## 3 · Van routing on a road graph — Liliia · 0:40
+## 3 · Van routing on a road graph — Liliia Shagidulinna · 0:40
 
 **EN.** We start with the shared benchmark that all teams use: 1000 cities as road graphs, stations with too
 many or too few scooters, and vans of ten. Routing has two parts.
@@ -74,7 +74,7 @@ hard cities, so annealing is our choice.
 Мы пробовали и генетический алгоритм, но при том же времени расчёта отжиг на сложных городах проезжал
 на 9–14% меньше. Поэтому выбрали отжиг.
 
-## 4 · A road closes during the trip — live demo 1 — Liliia · 1:10
+## 4 · A road closes during the trip — live demo 1 — Liliia Shagidulinna · 1:10
 
 **EN (~20 s).** The hardest part of the brief: a road closes while the vans are already driving, and the solver
 was not told in advance.
@@ -104,7 +104,7 @@ the whole trip.
 секунды, чтобы перестроить остаток, ночью у него в три раза больше времени. В конце официальный оценщик проверяет всю
 поездку.
 
-## 5 · Shared benchmark results — Liliia · 0:35
+## 5 · Shared benchmark results — Liliia Shagidulinna · 0:35
 
 **EN.** All 1000 of our solutions are complete, with explicit road paths that the official evaluator checks.
 Against the greedy baseline we drive 54 percent less on easy, 63 on medium and 66 on hard, and on hard the
@@ -118,7 +118,7 @@ hard последний фургон заканчивает на 52-й мину�
 сценариях точный поиск A* доказывает минимум среди планов нашего класса — фургон забирает только там, где
 излишек, и отвозит только туда, где недостача, без ожидания, — и мы в среднем всего на 2,1% длиннее.
 
-## 6 · "But we did not stop there": a living city — Rustam · 0:45
+## 6 · "But we did not stop there": a living city — Rustam Gaynutdinov · 0:45
 
 **EN.** But we decided not to stop there. A real operator does not get a list of surpluses: it has to guess
 them. So we built our own city, a twelve-by-twelve grid with a river and three bridges:
@@ -140,7 +140,7 @@ The agent never sees the hidden demand or future accidents. It learns only from 
 
 Скрытый спрос и будущие ДТП агент не видит, он учится только по поездкам.
 
-## 7 · Planning in a living city — Rustam · 0:50
+## 7 · Planning in a living city — Rustam Gaynutdinov · 0:50
 
 **EN.** In this city the planner has more rules to respect:
 - **quiet zones:** no scooters at schools during lessons, at most two at the hospital;
@@ -164,7 +164,7 @@ see, when a customer finds no scooter; and real tariffs.
 город: с отжигом агент обслужил больше всего поездок — 68,3%, с табу 66,8%, с GA 66,6%. Чего ещё не хватает: погоды и сезонов, спроса, которого мы не видим, когда клиент
 не нашёл самокат, и реальных тарифов.
 
-## 8 · Where demand is: neural network + exploration — Sasha · 0:40
+## 8 · Where demand is: neural network + exploration — Aleksandr Voronin · 0:40
 
 **EN.** First we predict demand. A small neural network takes the block, the hour, the weekday and holidays
 and says how many rides to expect. On a held-out Monday, over all blocks and 24 hours, it correlates with true
@@ -178,7 +178,7 @@ night the network learns from them too.
 разведки из поиска по дереву Монте-Карло, отправляет часть самокатов в редко наблюдаемые кварталы, и
 следующей ночью нейросеть учится и на них.
 
-## 9 · ACO pheromones + what each feature is worth — Sasha · 0:35
+## 9 · ACO pheromones + what each feature is worth — Aleksandr Voronin · 0:35
 
 **EN.** Rides also tell us where scooters will go: like ants, every ride leaves a pheromone trail on its
 corridor, and every night it evaporates. We switched seven features on and off in all 128 combinations and
@@ -200,7 +200,7 @@ All on: 72 percent served; all off: 59.
 
 Всё включено — обслуживаем 72%, всё выключено — 59%.
 
-## 10 · Our benchmarks + live demo 2 — Sasha · 0:50
+## 10 · Our benchmarks + live demo 2 — Aleksandr Voronin · 0:50
 
 **EN (~25 s).** On our three city benchmarks the agent serves 71 percent of rides on medium and 68 on hard,
 against 61 and 59 for a static layout, with zero violations by the evaluator's count. On the easy city, where the map explains
@@ -224,7 +224,7 @@ second.
 Перекрываю квартал. Фургоны встают там, где их застала новость, и агент за доли секунды перестраивает
 маршрут в обход.
 
-## 11 · Tools for the operator — Stas · 0:45
+## 11 · Tools for the operator — Stanislav Saraev · 0:45
 
 **EN.** Now, what the operator gets beyond routes.
 - **Where to put depots:** a p-median problem, solved by annealing and checked by brute force. Three
@@ -244,7 +244,7 @@ second.
   одной угловой базой выигрыш съедают фургоны, и прибыль не растёт. С тремя базами работает: +2,4 тыс. ₽ в день,
   около 32 ₽ в день на каждый добавленный самокат. Делим цену самоката на это число — получаем окупаемость.
 
-## 12 · Scaling, API and future work — Stas · 0:40
+## 12 · Scaling, API and future work — Stanislav Saraev · 0:40
 
 **EN.** For the business: in the full-day city, hard scenario, the agent serves 66.9 percent of rides instead of
 55.9, plus 11 points, and earns 3.2 thousand roubles more per day, plus 15 percent, at illustrative tariffs.
@@ -266,7 +266,7 @@ Pilot plan: two weeks in shadow mode, then an A/B test on half of the districts,
 
 План пилота: две недели в теневом режиме, потом A/B-тест на половине районов, потом полный запуск.
 
-## 13 · Pros & Cons — Stas · 0:30
+## 13 · Pros & Cons — Stanislav Saraev · 0:30
 
 **EN.**
 - **Pros:** complete solutions in all 1000 shared cases, real-time re-planning, 2.1 percent from the optimum on
@@ -282,16 +282,16 @@ Pilot plan: two weeks in shadow mode, then an A/B test on half of the districts,
   сценариев; в самом простом городе статичная расстановка чуть лучше; после события в городе агент на
   medium восстанавливается медленнее.
 
-## 14 · Team, code, QR codes — Bogdan · 0:30
+## 14 · Team, code, QR codes — Bogdan Polyakh · 0:30
 
 **EN.** This slide shows who did what. Scan the QR codes for our code on GitHub. The instructions are in English
 and in Russian, so that Russian operators, our potential partners, can adopt it more easily, and it starts with
-one command in Docker. We used the shared benchmark and visualizer of another team, and LLM coding assistants as
+one command in Docker. We used the shared benchmark and visualizer from Всеmogущие, and LLM coding assistants as
 the rules allow. Thank you — we are happy to take your questions.
 
 **RU.** На этом слайде — кто что сделал. По QR-кодам — наш код на GitHub. Инструкции на английском и на
 русском, чтобы российским компаниям, нашим потенциальным партнёрам, было проще его внедрить, а запускается
-он одной командой в Docker. Мы использовали общий бенчмарк и визуализатор другой команды и, как разрешают
+он одной командой в Docker. Мы использовали общий бенчмарк и визуализатор команды «Всеmogущие» и, как разрешают
 правила, ИИ-ассистенты для кода. Спасибо, ждём ваших вопросов.
 
 ## 15 · Backup (outside the 10 minutes)

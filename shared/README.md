@@ -1,7 +1,7 @@
 # Shared files from another team / Общие файлы другой команды
 
-These files were made by another team for all teams of the hackathon and are kept here **unchanged**.
-Эти файлы сделала другая команда для всех команд хакатона, здесь они лежат **без изменений**.
+These files were made by Всеmogущие for all teams of the hackathon and are kept here **unchanged**.
+Эти файлы подготовила команда «Всеmogущие» для всех команд хакатона, здесь они лежат **без изменений**.
 
 | File | What it is / Что это |
 |---|---|

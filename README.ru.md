@@ -2,7 +2,7 @@
 
 [English](README.md) · **Русский** · [Как всё работает простыми словами](HOW_IT_WORKS.ru.md)
 
-Хакатон-проект команды **Gusbugs** (Богдан, Рустам, Саша, Лилия, Стас) по курсу *Introduction to AI*,
+Хакатон-проект команды **Gusbugs** (Богдан Полях, Рустам Гайнутдинов, Александр Воронин, Лилия Шагидулинна, Станислав Сараев) по курсу *Introduction to AI*,
 Университет Иннополис, осень 2026.
 Репозиторий: <https://github.com/boopEvdakov/gusbugs-scooter-rebalancing>
 
@@ -295,8 +295,7 @@ start.bat, start.sh, Dockerfile, docker-compose.yml, requirements.txt
 ## 11. Авторство
 
 - Общий бенчмарк v2 (`benchmarks_v2/`, `shared/uniform_rules_for_everyone.txt`) и общий визуализатор
-  (`shared/vizualizator.html`, `shared/VIZUALIZATOR_GUIDE.md`) сделала для всех команд другая команда:
-  [TODO название команды]. Мы используем их без изменений. `docs/live.html` собирается из визуализатора
+  (`shared/vizualizator.html`, `shared/VIZUALIZATOR_GUIDE.md`) подготовила команда «Всеmogущие» для всех участников. Мы используем их без изменений. `docs/live.html` собирается из визуализатора
   скриптом `shared_bench/make_live_page.py` и только добавляет живой режим.
 - ИИ-ассистенты для кода использовались как инструмент, правила хакатона это разрешают.
 - Материалов курса (слайдов лекций) в репозитории нет.
