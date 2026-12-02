@@ -86,8 +86,8 @@ was not told in advance.
 the ⟳ marker (~25 s).*
 
 **EN (during the demo).** This is the visualizer all teams share, with our agent plugged in, and time runs like a
-real clock. I block this road now. The vans already driving report where they are, and annealing re-plans the
-rest in one and a half seconds; at night it gets three times longer. At the end the official evaluator checks
+real clock. I block this road now. The vans already driving report where they are, and we give annealing one and a
+half seconds to re-plan the rest; at night it gets three times longer. At the end the official evaluator checks
 the whole trip.
 
 **RU (~20 с).** Самое сложное в брифе: дорогу перекрывают, когда фургоны уже едут, и решатель заранее об этом
@@ -100,8 +100,8 @@ the whole trip.
 планировщика и маркер ⟳ (около 25 с).*
 
 **RU (во время демо).** Это общий визуализатор всех команд с подключённым нашим агентом, время идёт как
-настоящее. Сейчас я перекрываю эту дорогу. Фургоны в пути сообщают, где они, и отжиг перестраивает остаток
-за полторы секунды, ночью у него в три раза больше времени. В конце официальный оценщик проверяет всю
+настоящее. Сейчас я перекрываю эту дорогу. Фургоны в пути сообщают, где они, и мы даём отжигу полторы
+секунды, чтобы перестроить остаток, ночью у него в три раза больше времени. В конце официальный оценщик проверяет всю
 поездку.
 
 ## 5 · Shared benchmark results — Liliia · 0:35
@@ -109,12 +109,14 @@ the whole trip.
 **EN.** All 1000 of our solutions are complete, with explicit road paths that the official evaluator checks.
 Against the greedy baseline we drive 54 percent less on easy, 63 on medium and 66 on hard, and on hard the
 last van finishes at 52 minutes instead of 112. How far from perfect are we? On small cases an exact A star
-search proves the optimum, and we are on average only 2.1 percent above it.
+search proves the minimum among plans of our kind — vans pick up only where there is a surplus and drop only where
+there is a deficit, without waiting — and we are on average only 2.1 percent above it.
 
 **RU.** Все 1000 наших решений полные, у каждого явный путь по дорогам, который проверяет официальный
 оценщик. По сравнению с жадным методом пробег меньше на 54% на easy, на 63% на medium и на 66% на hard, а на
 hard последний фургон заканчивает на 52-й минуте вместо 112-й. Насколько мы далеки от идеала? На маленьких
-сценариях точный поиск A* доказывает оптимум, и мы в среднем всего на 2,1% длиннее.
+сценариях точный поиск A* доказывает минимум среди планов нашего класса — фургон забирает только там, где
+излишек, и отвозит только туда, где недостача, без ожидания, — и мы в среднем всего на 2,1% длиннее.
 
 ## 6 · "But we did not stop there": a living city — Rustam · 0:45
 
@@ -147,8 +149,8 @@ The agent never sees the hidden demand or future accidents. It learns only from 
 - **an accident in the middle of a trip:** the van stops at the block where the news reaches it, and the rest
   is re-planned.
 
-We compared five optimisers inside the whole city. With annealing the agent served the most rides: 68.3
-percent, against 66.8 with Tabu and 66.6 with GA. What is still missing: weather and seasons; demand we never
+We compared five optimisers on the same routing tasks, then put the three best into the whole city. With
+annealing the agent served the most rides: 68.3 percent, against 66.8 with Tabu and 66.6 with GA. What is still missing: weather and seasons; demand we never
 see, when a customer finds no scooter; and real tariffs.
 
 **RU.** В этом городе у планировщика больше правил:
@@ -158,21 +160,21 @@ see, when a customer finds no scooter; and real tariffs.
 - **ДТП посреди рейса:** фургон останавливается в квартале, где его застала новость, и остаток
   перепланируется.
 
-Мы сравнили пять оптимизаторов на целом городе: с отжигом агент обслужил больше всего поездок — 68,3%,
-с табу 66,8%, с GA 66,6%. Чего ещё не хватает: погоды и сезонов, спроса, которого мы не видим, когда клиент
+Мы сравнили пять оптимизаторов на одних и тех же задачах маршрутизации, а три лучших поставили в целый
+город: с отжигом агент обслужил больше всего поездок — 68,3%, с табу 66,8%, с GA 66,6%. Чего ещё не хватает: погоды и сезонов, спроса, которого мы не видим, когда клиент
 не нашёл самокат, и реальных тарифов.
 
 ## 8 · Where demand is: neural network + exploration — Sasha · 0:40
 
 **EN.** First we predict demand. A small neural network takes the block, the hour, the weekday and holidays
-and says how many rides to expect. On unseen days it correlates with true demand at 0.80; a single-layer
-perceptron gets 0.62. But a street with no scooters shows zero rides even if people wanted them. So UCB1, the
+and says how many rides to expect. On a held-out Monday, over all blocks and 24 hours, it correlates with true
+demand at 0.80; a single-layer perceptron gets 0.62. But a street with no scooters shows zero rides even if people wanted them. So UCB1, the
 exploration rule from Monte Carlo tree search, sends a few scooters to blocks we rarely observe, and the next
 night the network learns from them too.
 
 **RU.** Сначала прогнозируем спрос. Небольшая нейросеть берёт квартал, час, день недели и праздники и
-говорит, сколько поездок ждать. На невиданных днях корреляция с истинным спросом 0,80, у однослойного
-перцептрона 0,62. Но на улице без самокатов поездок ноль, даже если люди хотели ехать. Поэтому UCB1, правило
+говорит, сколько поездок ждать. На отложенном понедельнике, по всем кварталам и 24 часам, корреляция с
+истинным спросом 0,80, у однослойного перцептрона 0,62. Но на улице без самокатов поездок ноль, даже если люди хотели ехать. Поэтому UCB1, правило
 разведки из поиска по дереву Монте-Карло, отправляет часть самокатов в редко наблюдаемые кварталы, и
 следующей ночью нейросеть учится и на них.
 
@@ -201,7 +203,7 @@ All on: 72 percent served; all off: 59.
 ## 10 · Our benchmarks + live demo 2 — Sasha · 0:50
 
 **EN (~25 s).** On our three city benchmarks the agent serves 71 percent of rides on medium and 68 on hard,
-against 61 and 59 for a static layout, with zero violations. On the easy city, where the map explains
+against 61 and 59 for a static layout, with zero violations by the evaluator's count. On the easy city, where the map explains
 everything, a static layout is about as good. We also tuned the agent with particle swarm optimisation, PSO:
 it found one more point of served rides but no more profit, so we kept our defaults.
 
@@ -212,7 +214,7 @@ trip. I block this block now; the vans stop where they are, and the agent re-pla
 second.
 
 **RU (~25 с).** На наших трёх бенчмарках города агент обслуживает 71% поездок на medium и 68% на hard,
-против 61% и 59% у статичной расстановки, без нарушений. На easy, где карта объясняет всё, статичная
+против 61% и 59% у статичной расстановки, нарушений по счётчику оценщика ноль. На easy, где карта объясняет всё, статичная
 расстановка почти так же хороша. Ещё мы подбирали настройки агента роем частиц, PSO: он нашёл ещё один
 пункт обслуженных поездок, но не прибыль, поэтому оставили значения по умолчанию.
 
@@ -226,18 +228,18 @@ second.
 
 **EN.** Now, what the operator gets beyond routes.
 - **Where to put depots:** a p-median problem, solved by annealing and checked by brute force. Three
-  depots closer to the centre cut van kilometres by 40 percent and add 1.6 thousand roubles a day.
-- **Shortage alerts:** for example, "day 16, morning: district A3 ran out of scooters in 86 percent of hours,
-  about 6 riders missed".
+  depots closer to the centre cut van kilometres by 40 percent and add 1.6 thousand roubles a day, on one demand seed.
+- **Shortage alerts:** for example, "day 16, morning: district A3 ran out of scooters in 86 percent of the hours
+  that started with stock; the agent estimates it was about 6 scooters short".
 - **How many scooters to buy:** going from 150 to 225 scooters serves 9 more points of rides. But with one corner
   depot the vans eat the gain, and profit stays flat. With the three depots it works: plus 2.4 thousand roubles
   a day, about 32 roubles per added scooter per day. Divide the scooter's price by that, and you have the payback.
 
 **RU.** Что получает оператор помимо маршрутов.
 - **Где ставить базы:** задача p-медианы, решаем отжигом и проверяем полным перебором. Три базы ближе к
-  центру сокращают пробег фургонов на 40% и дают +1,6 тыс. ₽ в день.
-- **Оповещения о нехватке:** например, «день 16, утро: в районе A3 самокаты кончались в 86% часов, не хватило
-  примерно 6».
+  центру сокращают пробег фургонов на 40% и дают +1,6 тыс. ₽ в день (на одном сиде спроса).
+- **Оповещения о нехватке:** например, «день 16, утро: в районе A3 самокаты кончались в 86% часов, когда они там были;
+  по оценке агента, не хватило примерно 6».
 - **Сколько самокатов докупить:** со 150 до 225 самокатов обслуживаем на 9 пунктов больше поездок. Но с
   одной угловой базой выигрыш съедают фургоны, и прибыль не растёт. С тремя базами работает: +2,4 тыс. ₽ в день,
   около 32 ₽ в день на каждый добавленный самокат. Делим цену самоката на это число — получаем окупаемость.
@@ -294,10 +296,10 @@ the rules allow. Thank you — we are happy to take your questions.
 
 ## 15 · Backup (outside the 10 minutes)
 
-**EN.** If a live demo fails: these are recordings of the same cases. In the shared benchmark, without any
+**EN.** If a live demo fails: these are screenshots of the same runs. In the shared benchmark, without any
 reaction the plan is rejected; with re-planning it is complete at 23.2 kilometres, against 61.2 for greedy.
 
-**RU.** Если живое демо не запустилось: это записи тех же сценариев. В общем бенчмарке без реакции план
+**RU.** Если живое демо не запустилось: это скриншоты тех же запусков. В общем бенчмарке без реакции план
 отклонён; с перепланированием он полный, 23,2 км, у жадного 61,2 км.
 
 ---
@@ -314,4 +316,6 @@ reaction the plan is rejected; with re-planning it is complete at 23.2 kilometre
 | Why 66.9% on slide 12 but 68.3% on slide 7? / Почему 66,9% и 68,3%? | Slide 12 counts days 8–28 (after the first learning week), slide 7 counts all four weeks. Same agent. | Слайд 12 — дни 8–28, после первой недели обучения; слайд 7 — все 4 недели. Агент тот же. |
 | Why does buying scooters not pay with one depot? / Почему без баз докупка не окупается? | Three vans from one corner depot drive 70 → 117 km a day to keep 225 scooters in place; that costs as much as the extra rides earn. Depots near the centre keep it at 40 → 59 km. | Три фургона из одной угловой базы, чтобы обслуживать 225 самокатов, ездят 117 км в день вместо 70, и это стоит столько же, сколько приносят новые поездки. С базами у центра — 59 км вместо 40. |
 | PSO? | A side experiment: it tuned four numbers of the agent; on test seeds +1 p.p. rides, the same profit and +5 km, so we kept the defaults. | Дополнительный эксперимент: подбирал 4 числа агента; на тестовых сидах +1 п.п., прибыль та же и +5 км, поэтому оставили значения по умолчанию. |
+| Zero violations — and the quiet zones? / А тихие зоны? | "Zero" is the evaluator's violation counter: a van never dropped a scooter above a limit. Scooter-hours above the limits are counted separately (scooters already standing there when a limit starts, including ones the 05:00 delivery left before a school opens): 0 / 21.6 / 19.1 per day on easy / medium / hard. | «Ноль» — счётчик нарушений оценщика: фургон ни разу не поставил самокат сверх лимита. Самокато-часы сверх лимитов считаются отдельно (самокаты, которые уже стояли в зоне к началу запрета, в том числе оставленные развозкой в 05:00 до открытия школы): 0 / 21,6 / 19,1 в день на easy / medium / hard. |
+| Is 2.1% from the true optimum? / 2,1% — от настоящего оптимума? | From the proven minimum among plans of our kind: pick up only at surpluses, drop only at deficits, no waiting, no relaying. | От доказанного минимума среди планов нашего класса: забор только из излишка, доставка только в недостачу, без ожидания и перевалки. |
 | What is not modelled? / Что не моделируете? | Weather, seasons, real tariffs; the cities are synthetic. | Погоду, сезоны, реальные тарифы; города синтетические. |

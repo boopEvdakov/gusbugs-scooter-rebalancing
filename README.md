@@ -142,8 +142,8 @@ Every night the agent learns from the day's rides. Before each time slot it plan
 One more course algorithm was tried as a **side experiment and is not part of the running agent**:
 - **PSO (11)**, `scooter_ai/pso_tune.py`, tuned 4 numbers of the agent: the scooters kept per expected ride,
   the weight of the pheromones against the neural network, the pre-holiday boost at malls, and the share of
-  the fleet kept exploring. It was tuned on one demand seed and tested on others: +1.5 p.p. served, but
-  −0.4 thousand ₽ profit and +9 km, so the defaults were kept.
+  the fleet kept exploring. It was tuned on one demand seed and tested on three others: +1.0 p.p. served, but
+  the same profit (−58 ₽ a day) and +5.4 km a day, so the defaults were kept.
 
 The agent never sees the hidden truth of the scenario, future accidents or future complaints. It learns
 from observed rides only (demand is censored: lost customers are not visible).
