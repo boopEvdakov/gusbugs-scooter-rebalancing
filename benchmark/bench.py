@@ -67,6 +67,7 @@ class Roads:
             for r, cc in c.get("bridges", []):
                 self.cong[r, cc] = float(tr.get("bridge_congestion", 1.0))
         self.levels = sorted(set(self.hour_factor))
+        self.index = {cell: i for i, cell in enumerate(self.cells)}
         self._fast = {}
         self.key = (self.R, self.C, self.cell_km, self.free_kmh, tuple(map(tuple, c["water"])),
                     tuple(map(tuple, c.get("bridges", []))), tuple(self.cells), tuple(self.hour_factor),
@@ -339,6 +340,106 @@ class World:
             self.charging[:] = False
         return res
 
+    def run_op_live(self, op, routes, hour, policy=None, incidents=(), obs=None):
+        """Live mode of the map app: any number of unannounced road incidents during one operation.
+
+        The routes are first checked on the announced network exactly as in run_op. Then the vans drive
+        until the first incident; a van on a leg stops at the block it is in (cut_legs). Every van reports
+        where it is, the policy re-plans the rest (policy.replan), the vans drive on until the next incident,
+        and so on. Used only by the live mode of the app; the benchmark uses run_op."""
+        incidents = sorted(incidents or [], key=lambda inc: float(inc["minute"]))
+        if not incidents:
+            return self.run_op(op, routes, hour, policy=policy, obs=obs)
+        V, E = self.vans, self.sc.get("economics", {})
+        cap = V["capacity"]
+        crew = int(op.get("crew", V.get("crew", 1)))
+        mk_pools = lambda: {d: [int(i) for i in np.flatnonzero(self.charging & (self.pos == d))] for d in self.depots} \
+            if op["name"] == "deploy" else {d: [] for d in self.depots}
+        pools = mk_pools()
+        res = dict(km=0.0, violations=[], moved=0, vans_used=0, routes=[], shift_min=op["shift_min"], shift_cost=0.0,
+                   sheets=[], makespan_min=0.0, incidents=[])
+        taken = set()
+        caps = self.quiet_caps(hour)
+        parked = self.parked()
+        start = hour * 60
+        shared = {}
+        accepted = []
+        for v, route in enumerate(routes or []):
+            dep, stops = (int(route.get("depot", self.depot)), route.get("stops", [])) if isinstance(route, dict) \
+                else (self.depot, route)
+            if v >= op["vans"] or dep not in self.depots:
+                res["violations"].append(f"van {v}: not available")
+                continue
+            dry = _VanRun(self, op, dep, list(pools[dep]), set(taken), cap, crew, caps, parked, start, dict(shared))
+            ok, why, _ = dry.run(stops)
+            if ok:
+                ok, why = dry.finish()
+            if not ok:
+                res["violations"].append(f"van {v}: {why}")
+                continue
+            moved = {i for i, _ in dry.moves}
+            pools[dep][:] = [i for i in pools[dep] if i not in moved]
+            taken |= dry.touched
+            shared.clear()
+            shared.update(dry.shared)
+            accepted.append((v, dep, list(stops)))
+        pools = mk_pools()
+        taken, shared, runs = set(), {}, []
+        for v, dep, stops in accepted:
+            run = _VanRun(self, op, dep, pools[dep], taken, cap, crew, caps, parked, start, shared,
+                          incidents=incidents, cut_legs=True)
+            run.lenient = True
+            runs.append([v, dep, run, stops])
+        known = []
+        for inc in incidents:
+            m = float(inc["minute"])
+            for item in runs:                              # drive until the news arrives
+                v, dep, run, rest = item
+                _, _, item[3] = run.run(rest, split_at=m)
+                taken |= run.touched
+            known.append(inc)
+            cells = [tuple(c) for k in known for c in k["cells"]]
+            info = [dict(van=v, depot=dep, zone=int(r.cur), minute=round(r.t, 1), onboard=len(r.onboard),
+                         remaining=rest) for v, dep, r, rest in runs]
+            replanned = False
+            if hasattr(policy, "replan") and any(i["remaining"] for i in info):
+                T, K = self.tables(hour + int(m) // 60, cells)
+                o = dict(obs or {}, minute=start + int(m), incident=dict(inc),
+                         blocked_cells=[list(c) for c in self.blocked] + [list(c) for c in cells],
+                         travel_min=T, travel_km=K)
+                new = policy.replan(o, info, op)
+                replanned = isinstance(new, list) and len(new) == len(runs)
+                if replanned:
+                    for item, plan in zip(runs, new):
+                        if isinstance(plan, list):
+                            item[3] = plan
+            res["incidents"].append(dict(name=inc.get("name", "incident"), minute=m, cells=[list(c) for c in inc["cells"]],
+                                         replanned=replanned, vans_on_road=sum(1 for i in info if i["remaining"]),
+                                         where=[dict(van=i["van"], zone=i["zone"], minute=i["minute"]) for i in info]))
+        for v, dep, r, rest in runs:
+            r.run(rest)
+            r.finish()
+            taken |= r.touched
+            if r.overtime > 1e-6:
+                res["violations"].append(f"van {v}: back {r.t:.0f} min > shift {op['shift_min']} min after the incidents")
+        for v, dep, run, _ in runs:                        # commit
+            for i, z in run.moves:
+                parked[self.pos[i]] -= 0 if self.charging[i] else 1
+                self.pos[i] = z
+                parked[z] += 1
+                if op["name"] == "deploy":
+                    self.charging[i] = False
+            res["km"] += run.km
+            res["moved"] += len(run.moves)
+            res["vans_used"] += 1
+            res["shift_cost"] += E.get("van_per_shift", 1500) + (crew - 1) * E.get("crew_extra_per_shift", 1000)
+            res["sheets"].append(dict(van=v, depot=dep, start_min=start, finish_min=round(run.t, 1),
+                                      km=round(run.km, 2), skipped=run.skipped, legs=run.sheet))
+            res["makespan_min"] = max(res["makespan_min"], round(run.t, 1))
+        if op["name"] == "deploy":
+            self.charging[:] = False
+        return res
+
     # ------------------------------------------------------------------ riders
     def serve_hour(self, requests, hour, bonus=None, rng=None):
         """requests: rows [hour, minute, zone, dest, walk]. Returns trips, lost, left, outcome
@@ -406,7 +507,8 @@ class _VanRun:
     roads closed at that moment. strict mode (default) = the plan as submitted must be feasible;
     lenient mode (after an unforeseen incident) = the van does what is still physically possible."""
 
-    def __init__(self, world, op, depot, pool, taken, cap, crew, caps, parked, start, shared, incident=None):
+    def __init__(self, world, op, depot, pool, taken, cap, crew, caps, parked, start, shared, incident=None,
+                 incidents=None, cut_legs=False):
         V = world.vans
         self.w, self.op, self.depot, self.pool, self.taken = world, op, depot, pool, taken
         self.cap, self.caps, self.parked, self.start = cap, caps, parked, start
@@ -414,6 +516,8 @@ class _VanRun:
         self.stop_min = V["stop_min"] * CREW_STOP.get(crew, 0.75)
         self.reload_min = V["reload_min"]
         self.incident = incident
+        self.incidents = list(incidents) if incidents is not None else ([incident] if incident is not None else [])
+        self.cut_legs = cut_legs                 # live mode: a van on a leg stops at the block it is in
         self.cur, self.t, self.km = depot, 0.0, 0.0
         self.onboard, self.moves, self.touched, self.events, self.sheet = [], [], set(), [], []
         self.shared = shared                 # net drops per zone by all vans of this operation so far
@@ -422,12 +526,50 @@ class _VanRun:
             self.onboard = self.pool[:cap]
             del self.pool[:cap]
 
+    def _active_cells(self, t=None):
+        t = self.t if t is None else t
+        cells = []
+        for inc in self.incidents:
+            if t >= float(inc["minute"]):
+                cells += [tuple(c) for c in inc["cells"]]
+        return tuple(cells)
+
     def _leg(self, a, b):
-        extra = ()
-        if self.incident is not None and self.t >= float(self.incident["minute"]):
-            extra = self.incident["cells"]
-        T, K = self.w.tables((self.start + int(self.t)) // 60, extra)
+        T, K = self.w.tables((self.start + int(self.t)) // 60, self._active_cells())
         return float(T[a, b]), float(K[a, b])
+
+    def _cut(self, a, b, lt, split_at):
+        """Live mode: the van left a before split_at and arrives after it. Return (zone, minutes, km) of the
+        first block on its A* path that it reaches at or after split_at, or None (it is already arriving)."""
+        roads, hour = self.w.roads, (self.start + int(self.t)) // 60
+        cells = roads.path(a, b, hour, tuple(self.w.blocked) + self._active_cells())
+        if len(cells) < 3:
+            return None
+        f = roads.hour_factor[int(hour) % 24]
+        cum_t, cum_k = [0.0], [0.0]
+        for (r1, c1), (r2, c2) in zip(cells, cells[1:]):
+            step = roads.cell_km * (1.4 if r1 != r2 and c1 != c2 else 1.0)
+            cum_t.append(cum_t[-1] + roads._edge_min((r1, c1), (r2, c2), step, f))
+            cum_k.append(cum_k[-1] + step)
+        scale = lt / cum_t[-1] if cum_t[-1] > 0 else 1.0
+        closed = set(self._active_cells(split_at))      # including the block announced right now
+        zone_at = lambda j: roads.index.get(tuple(cells[j]))
+
+        def back_from(j):                                # last open block before index j (not the start)
+            for k in range(j - 1, 0, -1):
+                if tuple(cells[k]) not in closed and zone_at(k) is not None:
+                    return zone_at(k), cum_t[k] * scale, cum_k[k]
+            return None
+        for i in range(1, len(cells) - 1):
+            if self.t + cum_t[i] * scale < split_at - 1e-9:
+                continue
+            for j in range(i, len(cells) - 1):           # the next block ahead where the van can stop
+                if tuple(cells[j]) in closed:
+                    return back_from(j)                  # an accident ahead: stop before it
+                if zone_at(j) is not None:
+                    return zone_at(j), cum_t[j] * scale, cum_k[j]
+            return None
+        return None
 
     def _fail(self, why):
         if self.lenient:
@@ -454,6 +596,17 @@ class _VanRun:
                 if why:
                     return False, why, []
                 continue
+            if self.cut_legs and split_at is not None and self.t < split_at < self.t + lt:
+                cut = self._cut(self.cur, z, lt, split_at)
+                if cut is not None:                       # on the road when the news comes: stop at this block
+                    zc, ct, ck = cut
+                    self.sheet.append(dict(zone=int(zc), action="pass", qty=0, depart_min=round(self.t, 1),
+                                           arrive_min=round(self.t + ct, 1), leave_min=round(self.t + ct, 1),
+                                           leg_min=round(ct, 1), leg_km=round(ck, 2), from_zone=int(self.cur)))
+                    self.km += ck
+                    self.t += ct
+                    self.cur = zc
+                    return True, "", list(stops[idx:])
             depart = self.t
             self.km += lk
             self.t += lt

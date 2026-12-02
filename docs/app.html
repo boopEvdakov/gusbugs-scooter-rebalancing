@@ -149,6 +149,20 @@
     <div class="hint" style="margin-top:6px">API: <a href="/api" target="_blank">/api</a> — список эндпоинтов. Проверка: <code>python server/test_api.py</code></div>
   </div></details>
 
+  <details open><summary>🔴 Живой рейс (реальное время)</summary><div class="sec">
+    <div class="hint">Полная симуляция города со всеми фичами идёт до выбранной операции и замирает: фургоны выезжают,
+      часы идут как настоящие (×1). Клик по кварталу на карте = ДТП прямо сейчас: фургоны в пути останавливаются в своём
+      квартале, агент перестраивает остаток маршрута (пути A*/UCS по новому графу, порядок — точный перебор или GA; ночью
+      у GA в 3 раза больше поколений). ДТП, нарисованные кистью 💥 на этот день и час, объявляются в свою минуту.</div>
+    <div class="row"><label>День</label><select id="lvDay"></select>
+      <select id="lvOp"><option value="5">05:00 развозка</option><option value="8" selected>08:00</option><option value="15">15:00</option><option value="20">20:00 ночь пт/сб</option></select></div>
+    <div class="row"><label>Скорость</label><select id="lvSpeed"><option value="1" selected>×1 (реальное время)</option><option value="5">×5</option><option value="15">×15</option><option value="40">×40</option></select></div>
+    <div class="row"><button class="btn primary" id="lvStart">▶ Начать живой рейс</button><button class="btn" id="lvPause">⏯</button>
+      <button class="btn" id="lvAccident">💥 Случайное ДТП</button><button class="btn" id="lvStop">■</button></div>
+    <div class="hint" id="lvStatus"></div>
+    <div class="list" id="lvLog" style="max-height:200px;padding:6px 8px"></div>
+  </div></details>
+
   <details><summary>📊 Результат симуляции</summary><div class="sec" id="resBox"><div class="hint">Нажмите «▶ Симулировать».</div></div></details>
 </aside>
 
@@ -699,5 +713,8 @@ buildPanel();
   else { M = blankMap(12, "river"); $("mapName").textContent = "офлайн: редактор без API"; drawMap(); fit(); toast("API не запущен: редактор работает, симуляция — после python server/app.py", 6000); }
 })();
 </script>
+<div id="lvBadge" style="display:none;position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:30;background:#c92a2a;color:#fff;
+  padding:6px 14px;border-radius:99px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px rgba(0,0,0,.25)"><span id="lvBadgeTxt">🔴 LIVE</span></div>
+<script src="city_live.js"></script>
 </body>
 </html>

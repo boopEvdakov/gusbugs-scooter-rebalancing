@@ -465,3 +465,168 @@ def live_finish(sid):
         res.pop("routes", None)
         return {"session_id": sid, "solution": sol, "reroutes": {"reroutes": run.reroutes},
                 "closures": run.closures, "evaluation": res, "log": run.log}
+
+
+# ---------------------------------------------------------------- live van operation on the city map (app.html)
+# The full city simulation (all agent features) runs up to the chosen operation (day, hour) and is frozen
+# there: the world and the agent are copied at the moment the vans leave. The browser then drives that
+# operation in real time. When a road block is announced (a click, the random-accident button, or an
+# incident of the map reaching its minute), the operation is replayed from the frozen state with all
+# announcements so far: the vans drive until each announcement, the ones on the road stop at the block
+# they are in, and the agent re-plans the rest (A*/UCS paths on the new graph, exact search or GA for the
+# order; at night the GA gets 3x more generations). The replay is deterministic, so what has already been
+# driven does not change.
+import copy                                             # noqa: E402
+
+_CITY_LIVE = {}
+_CAPTURE_LOCK = threading.Lock()
+
+
+class _Frozen(Exception):
+    pass
+
+
+def _freeze_op(sc, agent, day, hour):
+    """Run the city simulation until the van operation of (day, hour) and return copies of the world,
+    the agent and that operation's inputs."""
+    box = {}
+    orig = bench.World.run_op
+
+    def hook(self, op, routes, h, policy=None, incident=None, obs=None):
+        if policy is not None and obs is not None and int(obs.get("day", -1)) == day and int(h) == hour:
+            box.update(world=copy.deepcopy(self), policy=copy.deepcopy(policy), op=dict(op),
+                       routes=copy.deepcopy(routes), hour=int(h), obs=obs, incident=incident)
+            raise _Frozen
+        return orig(self, op, routes, h, policy=policy, incident=incident, obs=obs)
+
+    with _CAPTURE_LOCK:
+        bench.World.run_op = hook
+        try:
+            bench.evaluate(dict(sc, days=day + 1), agent, verbose=False)
+        except _Frozen:
+            pass
+        finally:
+            bench.World.run_op = orig
+    if not box:
+        raise ValueError(f"no van operation at {hour:02d}:00 on day {day} (night trips run on Fri/Sat only)")
+    return box
+
+
+def _leg_cells(roads, blocked, leg, start_min):
+    """A* path of one leg and the minute the van enters each block (scaled to the leg's time)."""
+    a, b = int(leg["from_zone"]), int(leg["zone"])
+    if a == b:
+        cell = list(roads.cells[a])
+        return [cell, cell], [leg["depart_min"], leg["arrive_min"]]
+    hour = (start_min + int(leg["depart_min"])) // 60
+    cells = roads.path(a, b, hour, tuple(blocked))
+    if not cells:
+        return [list(roads.cells[a]), list(roads.cells[b])], [leg["depart_min"], leg["arrive_min"]]
+    f = roads.hour_factor[int(hour) % 24]
+    cum = [0.0]
+    for (r1, c1), (r2, c2) in zip(cells, cells[1:]):
+        step = roads.cell_km * (1.4 if r1 != r2 and c1 != c2 else 1.0)
+        cum.append(cum[-1] + roads._edge_min((r1, c1), (r2, c2), step, f))
+    span = leg["arrive_min"] - leg["depart_min"]
+    k = span / cum[-1] if cum[-1] > 0 else 0.0
+    return cells, [round(leg["depart_min"] + x * k, 2) for x in cum]
+
+
+def _city_live_compute(sess):
+    w = copy.deepcopy(sess["world"])
+    p = copy.deepcopy(sess["policy"])
+    p.night_boost = True
+    p.replans = []
+    t0 = time.time()
+    res = w.run_op_live(sess["op"], copy.deepcopy(sess["routes"]), sess["hour"], policy=p,
+                        incidents=sess["incidents"], obs=sess["obs"])
+    seconds = round(time.time() - t0, 2)
+    start = sess["hour"] * 60
+    base_blocked = [tuple(c) for c in sess["world"].blocked]
+    for sh in res["sheets"]:
+        for leg in sh["legs"]:
+            active = base_blocked + [tuple(c) for inc in sess["incidents"] if float(inc["minute"]) <= leg["depart_min"]
+                                     for c in inc["cells"]]
+            leg["cells"], leg["times"] = _leg_cells(w.roads, active, leg, start)
+    return jsonable(dict(session_id=sess["id"], day=sess["day"], hour=sess["hour"], op=sess["op"],
+                         sheets=res["sheets"], km=round(res["km"], 2), moved=res["moved"],
+                         makespan_min=res["makespan_min"], violations=res["violations"],
+                         incidents=res.get("incidents", []), announced=sess["incidents"],
+                         replans=p.replans, compute_s=seconds, scheduled=sess["scheduled"],
+                         blocked=[list(c) for c in base_blocked], zones=[list(c) for c in w.roads.cells],
+                         depots=list(w.depots), date=sess["date"]))
+
+
+def city_live_start(payload):
+    """payload = the /api/simulate payload + {day, hour}: freeze the simulation at that van operation."""
+    map_id = payload.get("map_id")
+    spec = payload.get("map") or get_map(map_id)
+    errs = ms.validate_map(spec)
+    if errs:
+        raise ValueError("; ".join(errs))
+    spec = _spec_with_feedback(spec, map_id if map_id and map_id not in BUILTIN else None)
+    sc = ms.build_custom(spec, seed=int(payload.get("seed", 1)), overrides=payload.get("settings", {}))
+    day, hour = int(payload.get("day", 0)), int(payload.get("hour", 8))
+    if not 0 <= day < sc["days"]:
+        raise ValueError(f"day must be 0..{sc['days'] - 1}")
+    agent = _agent(payload.get("features", {}), payload.get("policy_kwargs", {}), payload.get("params", {}))
+    t0 = time.time()
+    box = _freeze_op(sc, agent, day, hour)
+    inc = box["incident"]
+    sid = uuid.uuid4().hex[:10]
+    sess = dict(id=sid, day=day, hour=hour, op=box["op"], routes=box["routes"], world=box["world"],
+                policy=box["policy"], obs=box["obs"], incidents=[], created=time.time(),
+                scheduled=[dict(minute=int(inc["minute"]), cells=inc["cells"], name=inc.get("name", "ДТП"))] if inc else [],
+                date=sc["calendar"][day]["date"], lock=threading.Lock())
+    with _LIVE_LOCK:
+        _CITY_LIVE[sid] = sess
+        for old in sorted(_CITY_LIVE, key=lambda k: _CITY_LIVE[k]["created"])[:-10]:
+            _CITY_LIVE.pop(old, None)
+    out = _city_live_compute(sess)
+    sess["last"] = out
+    out["prepare_s"] = round(time.time() - t0, 1)
+    return out
+
+
+def _van_cells(last, minute):
+    """Blocks a van occupies at this minute (standing at a stop, or the block it is driving through)."""
+    out = set()
+    for sh in (last or {}).get("sheets", []):
+        for leg in sh["legs"]:
+            if leg["depart_min"] <= minute <= leg["leave_min"]:
+                ts, cs = leg["times"], leg["cells"]
+                if minute >= leg["arrive_min"]:
+                    out.add(tuple(cs[-1]))
+                else:
+                    for i in range(1, len(ts)):
+                        if minute <= ts[i]:
+                            out.update({tuple(cs[i - 1]), tuple(cs[i])})
+                            break
+    return out
+
+
+def city_live_block(sid, payload):
+    sess = _CITY_LIVE.get(sid)
+    if not sess:
+        raise KeyError("no such live session")
+    cells = [[int(c[0]), int(c[1])] for c in payload["cells"]]
+    roads = sess["world"].roads
+    for r, c in cells:
+        if not (0 <= r < roads.R and 0 <= c < roads.C) or not roads.passable[r, c]:
+            raise ValueError(f"({r},{c}) is not a road")
+        z = roads.index.get((r, c))
+        if z is not None and z in sess["world"].depots:
+            raise ValueError("a depot cannot be blocked")
+    minute = float(payload["minute"])
+    with sess["lock"]:
+        busy = _van_cells(sess.get("last"), minute)
+        for r, c in cells:
+            if (r, c) in busy:
+                raise ValueError(f"в квартале ({r},{c}) сейчас фургон — выберите другой")
+        if sess["incidents"] and minute < sess["incidents"][-1]["minute"] - 1e-9:
+            raise ValueError("announcements must come in time order")
+        if not 0 <= minute <= sess["op"]["shift_min"]:
+            raise ValueError("the minute must be within the shift")
+        sess["incidents"].append(dict(minute=round(minute, 2), cells=cells, name=payload.get("name", "ДТП")))
+        sess["last"] = _city_live_compute(sess)
+        return sess["last"]

@@ -42,6 +42,8 @@ API_DOC = {
     "POST /api/plan": "{map_id, op: morning|day|night|deploy, hour, vans, shift_min, crew} -> van routes for the latest telemetry",
     "GET /api/v2/cases": "shared benchmark v2: list of the 1000 cases (manifest)",
     "GET /api/v2/cases/{id}": "one case of the shared benchmark",
+    "POST /api/city/live/start": "simulate payload + {day, hour}: the city simulation runs to that van operation and freezes; returns the plan with A* paths per leg",
+    "POST /api/city/live/{id}/block": "{cells: [[r, c]], minute}: a road block announced now; the vans on the road stop at their block and the agent re-plans",
     "POST /api/live/start": "{case_id | case, planner: ga|sa} -> live session: current solution (driven part + plan), re-planning budget (night: 3x)",
     "POST /api/live/{id}/close": "{edge_ids, at_minute} -> a road closes now: vans on the road are re-planned (A* paths + GA/SA order)",
     "GET /api/live/{id}": "current solution, closures, reroute log (format of the shared visualizer)",
@@ -121,6 +123,11 @@ class Handler(SimpleHTTPRequestHandler):
                 if method == "DELETE" and len(p) == 2:
                     engine.delete_map(p[1])
                     return self._send(200, dict(deleted=p[1]))
+            if p[0] == "city" and len(p) >= 3 and p[1] == "live" and method == "POST":
+                if p[2] == "start":
+                    return self._send(200, engine.city_live_start(self._body()))
+                if len(p) == 4 and p[3] == "block":
+                    return self._send(200, engine.city_live_block(p[2], self._body()))
             if p[0] == "live":
                 if method == "POST" and p[1:] == ["start"]:
                     return self._send(200, engine.live_start(self._body()))

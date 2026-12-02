@@ -7,6 +7,7 @@ The agent only sees the observations the evaluator gives it (no 'truth' block).
 """
 import os
 import sys
+import time
 
 import numpy as np
 
@@ -249,6 +250,9 @@ class SmartAgent:
         remainders, GA otherwise); unreachable stops and stops that no longer fit the shift are dropped."""
         clock = bench.Clock(self.roads, op["hour"], [tuple(c) for c in obs["blocked_cells"]])
         t = self._timing(op)
+        # live mode (night_boost): at night there is more time to think, so the GA gets 3x more generations
+        night = op["name"] in ("deploy", "night") or not 7 <= op["hour"] < 22
+        gens = 120 if getattr(self, "night_boost", False) and night else 40
         out = []
         for v in vans:
             if not v["remaining"]:
@@ -256,10 +260,13 @@ class SmartAgent:
                 continue
             prob = ResumeProblem(clock, v["depot"], v["zone"], v["minute"], v["onboard"], self.cap, op["shift_min"],
                                  v["remaining"], op["name"] == "deploy", **t)
-            new = replan_route(prob, self.rng)
-            out.append(new)
+            t0 = time.perf_counter()
+            new = replan_route(prob, self.rng, gens=gens)
             self.replans.append(dict(day=obs["day"], hour=op["hour"], minute=v["minute"], van=v["van"],
-                                     before=v["remaining"], after=new))
+                                     before=v["remaining"], after=new, stops=prob.n,
+                                     method="exact search" if prob.n <= 6 else f"GA {gens} generations",
+                                     seconds=round(time.perf_counter() - t0, 3)))
+            out.append(new)
         return out
 
     def _pd_stops(self, prob, op, queues, room=None):

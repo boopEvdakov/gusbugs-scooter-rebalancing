@@ -211,15 +211,15 @@ class ResumeProblem:
         return km + PENALTY_KM * max(0, self.want - delivered)
 
 
-def replan_route(prob, rng, exact_up_to=6):
-    """Exhaustive search for short remainders (optimal), GA + PMX otherwise."""
+def replan_route(prob, rng, exact_up_to=6, gens=40):
+    """Exhaustive search for short remainders (optimal), GA + PMX otherwise (``gens`` generations)."""
     import itertools
     if prob.n == 0:
         return []
     if prob.n <= exact_up_to:
         best = min(itertools.permutations(range(prob.n)), key=prob.cost)
     else:
-        best = genetic(prob, rng, pop=30, gens=40)[0]
+        best = genetic(prob, rng, pop=30, gens=gens)[0]
     return prob.decode(list(best))[0]
 
 
