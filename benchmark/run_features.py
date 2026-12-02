@@ -1,7 +1,7 @@
 """Feature "constructor": run our agent with every combination of its 7 features switched
 on/off (2^7 = 128 runs) on the medium scenario and measure what each feature contributes.
 
-Features: nn (demand network), aco (pheromone flows), explore (UCB explorers), ga (GA van
+Features: nn (demand network), aco (pheromone flows), explore (UCB explorers), sa (annealing van
 routes vs greedy), events (uses city announcements), quiet (respects quiet zones), bonus
 (discounts for parking in short zones).
 
@@ -58,7 +58,7 @@ def shapley(rows, metric):
 
 def main():
     masks = list(itertools.product([0, 1], repeat=len(FEATURES)))
-    masks.sort(key=lambda m: -m[FEATURES.index("ga")])           # slow GA runs first
+    masks.sort(key=lambda m: -m[FEATURES.index("sa")])           # slow annealing runs first
     with ProcessPoolExecutor(min(10, os.cpu_count() or 2)) as ex:
         rows = list(ex.map(job, masks, chunksize=1))
     rows.sort(key=lambda r: r["mask"])
@@ -68,7 +68,7 @@ def main():
     os.makedirs(os.path.join(HERE, "results"), exist_ok=True)
     json.dump(dict(level=LEVEL, seed=SEED, features=FEATURES, rows=rows, shapley=sh),
               open(os.path.join(HERE, "results", "features.json"), "w"), indent=1, default=float)
-    names = dict(nn="нейросеть спроса", aco="феромоны ACO", explore="разведка UCB", ga="маршруты GA",
+    names = dict(nn="нейросеть спроса", aco="феромоны ACO", explore="разведка UCB", sa="маршруты (отжиг)",
                  events="учёт событий города", quiet="тихие зоны", bonus="бонусы клиентам")
     L = [f"# Feature constructor: 128 runs on `{LEVEL}` (seed {SEED})\n",
          f"All on: served {100 * all_on['served_rate']:.1f}%, profit {all_on['profit_per_day']:,.0f} ₽/day, "

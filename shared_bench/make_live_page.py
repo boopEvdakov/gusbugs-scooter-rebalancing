@@ -37,14 +37,14 @@ def main():
             '    <div class="badge">Planner: <b id="lbl-compute">—</b></div>')
     s = rep(s, '  <div class="card">\n    <h3>1 · Benchmark input</h3>',
             '  <div class="card">\n'
-            '    <h3>0 · Live: our agent (A* + GA)</h3>\n'
+            '    <h3>0 · Live: our agent (A* + annealing)</h3>\n'
             '    <div class="file-row"><select id="sel-case" style="flex:1;min-width:0"><option>loading cases…</option></select></div>\n'
             '    <div class="file-row">Order of stops: <select id="sel-planner">'
-            '<option value="ga" selected>genetic algorithm</option><option value="sa">simulated annealing</option></select></div>\n'
+            '<option value="sa" selected>simulated annealing</option><option value="ga">genetic algorithm</option></select></div>\n'
             '    <div class="empty-note" id="live-status">Connecting to the server…</div>\n'
             '    <div class="empty-note">1) Customers ride (accelerated) and create the imbalance. 2) The vans drive in real time '
-            '(speed 1x = real time). Click a road to block it now: the vans on the road are re-planned (A* paths, GA order; '
-            'at night the GA gets 3x more time). Closures of the case are announced when their minute comes. '
+            '(speed 1x = real time). Click a road to block it now: the vans on the road are re-planned (A* paths, annealing '
+            'or GA for the order; at night 3x more time). Closures of the case are announced when their minute comes. '
             '3) At the end the official benchmark.py checks the whole trip.</div>\n'
             '    <div id="live-log" style="margin-top:6px"></div>\n'
             '    <div id="live-result" style="margin-top:6px"></div>\n'

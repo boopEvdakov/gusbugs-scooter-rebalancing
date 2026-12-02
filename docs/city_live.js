@@ -18,7 +18,7 @@
     return { map: { ...M, name: $("mapTitle").value || M.name },
       map_id: mapId && !["easy", "medium", "hard"].includes(mapId) ? mapId : undefined,
       settings: settings(), seed: +$("seed").value,
-      features: { nn: feat("nn"), aco: feat("aco"), explore: feat("explore"), ga: feat("ga"), events: feat("events"), quiet: feat("quiet"), bonus: feat("bonus") },
+      features: { nn: feat("nn"), aco: feat("aco"), explore: feat("explore"), sa: feat("sa"), events: feat("events"), quiet: feat("quiet"), bonus: feat("bonus") },
       policy_kwargs: { holiday_rules: !!feat("holiday"), use_feedback: !!feat("feedback") }, params: { bonus_rub: +$("bonusRub").value },
       day, hour };
   }

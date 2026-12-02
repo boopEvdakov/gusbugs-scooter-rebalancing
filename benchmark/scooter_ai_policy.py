@@ -21,7 +21,7 @@ from routing import OPTIMIZERS, ResumeProblem, VanProblem, replan_route   # noqa
 
 CREW_HANDLING = {1: 1.0, 2: 0.6}
 CREW_STOP = {1: 1.0, 2: 0.75}
-FEATURES = ["nn", "aco", "explore", "ga", "events", "quiet", "bonus"]
+FEATURES = ["nn", "aco", "explore", "sa", "events", "quiet", "bonus"]
 
 HOUR_OF = {"morning": 6, "day": None, "night": 21}
 
@@ -59,7 +59,7 @@ class Mirror:
 
 
 class SmartAgent:
-    method = "GA+PMX"
+    method = "Sim. Annealing"            # van routes (GA+PMX, Ant System and Tabu were compared)
     event_aware = True
     params = {}                     # hyper-parameter overrides (PSO), e.g. {"k_cov": 1.6, "pre_boost": 1.3}
     policy_kwargs = {}              # constructor switches, e.g. {"explore": False}
@@ -80,7 +80,7 @@ class SmartAgent:
             kw.update(use_nn=F["nn"], use_aco=F["aco"], explore=F["explore"], quiet_aware=F["quiet"],
                       incentives=F["bonus"])
             self.event_aware = F["events"]
-            self.method = "GA+PMX" if F["ga"] else "greedy"
+            self.method = "Sim. Annealing" if F["sa"] else "greedy"
         self.pol = SmartPolicy(self.city, DemandModel(self.city), event_aware=self.event_aware, **kw)
         self.pol.quiet = list(scenario.get("sensitive", []))
         if self.pol.use_feedback:                        # complaints known before the start (no date)
@@ -247,12 +247,13 @@ class SmartAgent:
     def replan(self, obs, vans, op):
         """An accident blocked roads while the vans are driving. For every van: A*/UCS distances on the
         new road graph, then re-sequence its remaining stops from where it is now (exact search for short
-        remainders, GA otherwise); unreachable stops and stops that no longer fit the shift are dropped."""
+        remainders, simulated annealing otherwise); unreachable stops and stops that no longer fit the shift
+        are dropped."""
         clock = bench.Clock(self.roads, op["hour"], [tuple(c) for c in obs["blocked_cells"]])
         t = self._timing(op)
-        # live mode (night_boost): at night there is more time to think, so the GA gets 3x more generations
+        # live mode (night_boost): at night there is more time to think, so annealing gets 3x more iterations
         night = op["name"] in ("deploy", "night") or not 7 <= op["hour"] < 22
-        gens = 120 if getattr(self, "night_boost", False) and night else 40
+        iters = 3600 if getattr(self, "night_boost", False) and night else 1200
         out = []
         for v in vans:
             if not v["remaining"]:
@@ -261,10 +262,10 @@ class SmartAgent:
             prob = ResumeProblem(clock, v["depot"], v["zone"], v["minute"], v["onboard"], self.cap, op["shift_min"],
                                  v["remaining"], op["name"] == "deploy", **t)
             t0 = time.perf_counter()
-            new = replan_route(prob, self.rng, gens=gens)
+            new = replan_route(prob, self.rng, iters=iters)
             self.replans.append(dict(day=obs["day"], hour=op["hour"], minute=v["minute"], van=v["van"],
                                      before=v["remaining"], after=new, stops=prob.n,
-                                     method="exact search" if prob.n <= 6 else f"GA {gens} generations",
+                                     method="exact search" if prob.n <= 6 else f"SA {iters} iterations",
                                      seconds=round(time.perf_counter() - t0, 3)))
             out.append(new)
         return out

@@ -215,11 +215,11 @@
 
 <div id="sidebar">
   <div class="card">
-    <h3>0 · Live: our agent (A* + GA)</h3>
+    <h3>0 · Live: our agent (A* + annealing)</h3>
     <div class="file-row"><select id="sel-case" style="flex:1;min-width:0"><option>loading cases…</option></select></div>
-    <div class="file-row">Order of stops: <select id="sel-planner"><option value="ga" selected>genetic algorithm</option><option value="sa">simulated annealing</option></select></div>
+    <div class="file-row">Order of stops: <select id="sel-planner"><option value="sa" selected>simulated annealing</option><option value="ga">genetic algorithm</option></select></div>
     <div class="empty-note" id="live-status">Connecting to the server…</div>
-    <div class="empty-note">1) Customers ride (accelerated) and create the imbalance. 2) The vans drive in real time (speed 1x = real time). Click a road to block it now: the vans on the road are re-planned (A* paths, GA order; at night the GA gets 3x more time). Closures of the case are announced when their minute comes. 3) At the end the official benchmark.py checks the whole trip.</div>
+    <div class="empty-note">1) Customers ride (accelerated) and create the imbalance. 2) The vans drive in real time (speed 1x = real time). Click a road to block it now: the vans on the road are re-planned (A* paths, annealing or GA for the order; at night 3x more time). Closures of the case are announced when their minute comes. 3) At the end the official benchmark.py checks the whole trip.</div>
     <div id="live-log" style="margin-top:6px"></div>
     <div id="live-result" style="margin-top:6px"></div>
   </div>

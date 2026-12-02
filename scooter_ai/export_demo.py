@@ -17,7 +17,7 @@ import bench                                                        # noqa: E402
 import make_scenarios                                               # noqa: E402
 from city import SLOT_HOURS, effective_dow                          # noqa: E402
 from main import HOTSPOT_DAY, HOTSPOTS, LEVEL, make_policy          # noqa: E402
-from routing import OPTIMIZERS, genetic                             # noqa: E402
+from routing import OPTIMIZERS, simulated_annealing                 # noqa: E402
 
 SEED = 301
 OUT = os.path.join(os.path.dirname(HERE), "docs", "data.json")
@@ -90,10 +90,10 @@ def pack_policy(city, sc, per_day, log, pol, cache):
 
 
 def ga_demo(city, problems, cache):
-    """Re-run the GA on the biggest rebalancing task (pick-up & delivery) and keep every improvement."""
+    """Re-run simulated annealing on the biggest rebalancing task (pick-up & delivery) and keep every improvement."""
     prob = problems.get("morning") or problems["day"]
     trace = []
-    genetic(prob, np.random.default_rng(3), pop=40, gens=80, trace=trace)
+    simulated_annealing(prob, np.random.default_rng(3), iters=3200, trace=trace)
     frames, last = [], None
 
     def pack(perm):
@@ -116,7 +116,7 @@ def ga_demo(city, problems, cache):
             frames.append(dict(gen=gen, fit=round(best, 1), mean=round(mean, 1), km=km, unserved=un, routes=rs))
             last = best
     others = {n: round(float(OPTIMIZERS[n](prob, np.random.default_rng(3))[1]), 1)
-              for n in ["Ant System", "Sim. Annealing", "Tabu"]}
+              for n in ["GA+PMX", "Ant System", "Tabu"]}
     return dict(tasks=[[int(z), int(q)] for z, q in zip(prob.zone, prob.qty)], cap=prob.cap, vans=prob.n_vans,
                 shift=prob.shift, frames=frames, curve=curve, greedy=round(float(g_cost), 1), others=others)
 

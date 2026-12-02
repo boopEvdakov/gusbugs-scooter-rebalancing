@@ -2,12 +2,12 @@
  {
   "scenario": "easy",
   "summary": {
-   "served_rate": 0.807,
-   "van_km_per_day": 148.5,
+   "served_rate": 0.8118,
+   "van_km_per_day": 133.1,
    "violations": 0,
-   "score": 77.73,
-   "makespan_mean_min": 107.6,
-   "makespan_max_min": 118.7,
+   "score": 78.52,
+   "makespan_mean_min": 111.2,
+   "makespan_max_min": 118.5,
    "incidents": 2,
    "incidents_replanned": 2,
    "incident_overtime_min": 0.0
@@ -23,22 +23,22 @@
      ]
     ],
     "replanned": true,
-    "vans_notified": 2,
+    "vans_notified": 3,
     "skipped_stops": 0,
     "overtime_min": 0.0,
-    "makespan_min": 117.7,
-    "km": 34.0,
-    "moved": 14,
+    "makespan_min": 114.4,
+    "km": 43.8,
+    "moved": 17,
     "violations": 0,
     "day": 2,
     "hour": 8,
     "op": "day",
     "without_replan": {
-     "makespan_min": 126.1,
-     "km": 36.0,
-     "moved": 16,
+     "makespan_min": 128.0,
+     "km": 48.6,
+     "moved": 19,
      "violations": 2,
-     "overtime_min": 6.7,
+     "overtime_min": 15.0,
      "skipped_stops": 0
     }
    },
@@ -52,20 +52,20 @@
      ]
     ],
     "replanned": true,
-    "vans_notified": 4,
+    "vans_notified": 5,
     "skipped_stops": 0,
     "overtime_min": 0.0,
-    "makespan_min": 81.0,
-    "km": 62.6,
-    "moved": 35,
+    "makespan_min": 107.2,
+    "km": 79.3,
+    "moved": 54,
     "violations": 0,
     "day": 5,
     "hour": 5,
     "op": "deploy",
     "without_replan": {
-     "makespan_min": 81.0,
-     "km": 62.6,
-     "moved": 35,
+     "makespan_min": 107.2,
+     "km": 79.3,
+     "moved": 54,
      "violations": 0,
      "overtime_min": 0.0,
      "skipped_stops": 0
@@ -80,8 +80,8 @@
   "shift_min": 120,
   "n_vans": 5,
   "capacity": 10,
-  "makespan_min": 117.7,
-  "km": 34.0,
+  "makespan_min": 114.4,
+  "km": 43.8,
   "incident": {
    "name": "ДТП на центральном мосту",
    "minute": 20,
@@ -92,22 +92,22 @@
     ]
    ],
    "replanned": true,
-   "vans_notified": 2,
+   "vans_notified": 3,
    "skipped_stops": 0,
    "overtime_min": 0.0,
-   "makespan_min": 117.7,
-   "km": 34.0,
-   "moved": 14,
+   "makespan_min": 114.4,
+   "km": 43.8,
+   "moved": 17,
    "violations": 0,
    "day": 2,
    "hour": 8,
    "op": "day",
    "without_replan": {
-    "makespan_min": 126.1,
-    "km": 36.0,
-    "moved": 16,
+    "makespan_min": 128.0,
+    "km": 48.6,
+    "moved": 19,
     "violations": 2,
-    "overtime_min": 6.7,
+    "overtime_min": 15.0,
     "skipped_stops": 0
    }
   },
@@ -118,28 +118,28 @@
      11,
      0
     ],
-    "finish": "09:58",
-    "minutes": 117.7,
-    "km": 16.0,
+    "finish": "09:54",
+    "minutes": 114.4,
+    "km": 16.6,
     "replanned": true,
     "legs": [
      {
-      "zone": 122,
+      "zone": 112,
       "action": "pick",
-      "qty": 1,
+      "qty": 3,
       "depart_min": 0.0,
-      "arrive_min": 2.0,
-      "leave_min": 7.5,
-      "leg_min": 2.0,
-      "leg_km": 0.5,
+      "arrive_min": 4.5,
+      "leave_min": 13.0,
+      "leg_min": 4.5,
+      "leg_km": 1.2,
       "from_zone": 121,
       "frm": [
        11,
        0
       ],
       "to": [
-       11,
-       1
+       10,
+       2
       ],
       "path": [
        [
@@ -149,58 +149,31 @@
        [
         11,
         1
-       ]
-      ],
-      "depart": "08:00",
-      "arrive": "08:02"
-     },
-     {
-      "zone": 112,
-      "action": "pick",
-      "qty": 1,
-      "depart_min": 7.5,
-      "arrive_min": 10.0,
-      "leave_min": 15.5,
-      "leg_min": 2.5,
-      "leg_km": 0.7,
-      "from_zone": 122,
-      "frm": [
-       11,
-       1
-      ],
-      "to": [
-       10,
-       2
-      ],
-      "path": [
-       [
-        11,
-        1
        ],
        [
         10,
         2
        ]
       ],
-      "depart": "08:08",
-      "arrive": "08:10"
+      "depart": "08:00",
+      "arrive": "08:04"
      },
      {
-      "zone": 114,
+      "zone": 103,
       "action": "pick",
       "qty": 1,
-      "depart_min": 15.5,
-      "arrive_min": 18.9,
-      "leave_min": 24.4,
-      "leg_min": 3.5,
-      "leg_km": 1.0,
+      "depart_min": 13.0,
+      "arrive_min": 17.8,
+      "leave_min": 23.3,
+      "leg_min": 4.8,
+      "leg_km": 1.2,
       "from_zone": 112,
       "frm": [
        10,
        2
       ],
       "to": [
-       10,
+       9,
        4
       ],
       "path": [
@@ -213,102 +186,39 @@
         3
        ],
        [
-        10,
+        9,
         4
        ]
       ],
-      "depart": "08:16",
-      "arrive": "08:19"
+      "depart": "08:13",
+      "arrive": "08:18"
      },
      {
-      "zone": 107,
-      "action": "drop",
-      "qty": 3,
-      "depart_min": 24.4,
-      "arrive_min": 36.0,
-      "leave_min": 44.5,
-      "leg_min": 11.6,
-      "leg_km": 2.7,
-      "from_zone": 114,
+      "zone": 49,
+      "action": "pick",
+      "qty": 2,
+      "depart_min": 23.3,
+      "arrive_min": 36.1,
+      "leave_min": 43.1,
+      "leg_min": 12.8,
+      "leg_km": 3.1,
+      "from_zone": 103,
       "frm": [
-       10,
+       9,
        4
       ],
       "to": [
-       9,
-       9
+       4,
+       5
       ],
       "path": [
        [
-        10,
+        9,
         4
        ],
        [
-        10,
-        5
-       ],
-       [
-        10,
-        6
-       ],
-       [
-        10,
-        7
-       ],
-       [
-        10,
-        8
-       ],
-       [
-        9,
-        9
-       ]
-      ],
-      "depart": "08:24",
-      "arrive": "08:36"
-     },
-     {
-      "zone": 61,
-      "action": "pick",
-      "qty": 1,
-      "depart_min": 44.5,
-      "arrive_min": 60.7,
-      "leave_min": 66.2,
-      "leg_min": 16.2,
-      "leg_km": 4.2,
-      "from_zone": 107,
-      "frm": [
-       9,
-       9
-      ],
-      "to": [
-       5,
-       6
-      ],
-      "path": [
-       [
-        9,
-        9
-       ],
-       [
-        10,
-        8
-       ],
-       [
-        10,
-        7
-       ],
-       [
-        10,
-        6
-       ],
-       [
-        9,
-        6
-       ],
-       [
         8,
-        6
+        5
        ],
        [
         7,
@@ -321,55 +231,28 @@
        [
         5,
         6
-       ]
-      ],
-      "depart": "08:44",
-      "arrive": "09:01"
-     },
-     {
-      "zone": 51,
-      "action": "pick",
-      "qty": 2,
-      "depart_min": 66.2,
-      "arrive_min": 68.8,
-      "leave_min": 75.8,
-      "leg_min": 2.5,
-      "leg_km": 0.7,
-      "from_zone": 61,
-      "frm": [
-       5,
-       6
-      ],
-      "to": [
-       4,
-       7
-      ],
-      "path": [
-       [
-        5,
-        6
        ],
        [
         4,
-        7
+        5
        ]
       ],
-      "depart": "09:06",
-      "arrive": "09:09"
+      "depart": "08:23",
+      "arrive": "08:36"
      },
      {
       "zone": 38,
       "action": "drop",
-      "qty": 3,
-      "depart_min": 75.8,
-      "arrive_min": 80.7,
-      "leave_min": 89.2,
-      "leg_min": 5.0,
-      "leg_km": 1.2,
-      "from_zone": 51,
+      "qty": 5,
+      "depart_min": 43.1,
+      "arrive_min": 45.7,
+      "leave_min": 57.2,
+      "leg_min": 2.6,
+      "leg_km": 0.5,
+      "from_zone": 49,
       "frm": [
        4,
-       7
+       5
       ],
       "to": [
        3,
@@ -378,28 +261,24 @@
       "path": [
        [
         4,
-        7
-       ],
-       [
-        3,
-        6
+        5
        ],
        [
         3,
         5
        ]
       ],
-      "depart": "09:16",
-      "arrive": "09:21"
+      "depart": "08:43",
+      "arrive": "08:46"
      },
      {
-      "zone": 49,
+      "zone": 39,
       "action": "pick",
-      "qty": 1,
-      "depart_min": 89.2,
-      "arrive_min": 91.9,
-      "leave_min": 97.4,
-      "leg_min": 2.6,
+      "qty": 2,
+      "depart_min": 57.2,
+      "arrive_min": 59.4,
+      "leave_min": 66.4,
+      "leg_min": 2.2,
       "leg_km": 0.5,
       "from_zone": 38,
       "frm": [
@@ -407,8 +286,8 @@
        5
       ],
       "to": [
-       4,
-       5
+       3,
+       6
       ],
       "path": [
        [
@@ -416,26 +295,85 @@
         5
        ],
        [
-        4,
-        5
+        3,
+        6
        ]
       ],
-      "depart": "09:29",
-      "arrive": "09:32"
+      "depart": "08:57",
+      "arrive": "08:59"
+     },
+     {
+      "zone": 85,
+      "action": "drop",
+      "qty": 3,
+      "depart_min": 66.4,
+      "arrive_min": 83.2,
+      "leave_min": 91.7,
+      "leg_min": 16.7,
+      "leg_km": 4.2,
+      "from_zone": 39,
+      "frm": [
+       3,
+       6
+      ],
+      "to": [
+       7,
+       9
+      ],
+      "path": [
+       [
+        3,
+        6
+       ],
+       [
+        2,
+        7
+       ],
+       [
+        2,
+        8
+       ],
+       [
+        2,
+        9
+       ],
+       [
+        3,
+        9
+       ],
+       [
+        4,
+        9
+       ],
+       [
+        5,
+        9
+       ],
+       [
+        6,
+        9
+       ],
+       [
+        7,
+        9
+       ]
+      ],
+      "depart": "09:06",
+      "arrive": "09:23"
      },
      {
       "zone": 121,
       "action": "return",
       "qty": 0,
-      "depart_min": 97.4,
-      "arrive_min": 117.7,
-      "leave_min": 117.7,
-      "leg_min": 20.4,
-      "leg_km": 4.5,
-      "from_zone": 49,
+      "depart_min": 91.7,
+      "arrive_min": 114.4,
+      "leave_min": 114.4,
+      "leg_min": 22.7,
+      "leg_km": 5.9,
+      "from_zone": 85,
       "frm": [
-       4,
-       5
+       7,
+       9
       ],
       "to": [
        11,
@@ -443,31 +381,47 @@
       ],
       "path": [
        [
-        4,
-        5
-       ],
-       [
-        5,
-        5
-       ],
-       [
-        6,
-        5
-       ],
-       [
         7,
-        4
+        9
        ],
        [
         8,
-        3
+        8
        ],
        [
         9,
-        2
+        8
        ],
        [
         10,
+        8
+       ],
+       [
+        10,
+        7
+       ],
+       [
+        10,
+        6
+       ],
+       [
+        10,
+        5
+       ],
+       [
+        10,
+        4
+       ],
+       [
+        10,
+        3
+       ],
+       [
+        10,
+        2
+       ],
+       [
+        11,
         1
        ],
        [
@@ -475,8 +429,8 @@
         0
        ]
       ],
-      "depart": "09:37",
-      "arrive": "09:58"
+      "depart": "09:32",
+      "arrive": "09:54"
      }
     ]
    },
@@ -486,27 +440,27 @@
      11,
      0
     ],
-    "finish": "09:52",
-    "minutes": 112.3,
-    "km": 18.0,
+    "finish": "09:50",
+    "minutes": 109.5,
+    "km": 17.1,
     "replanned": true,
     "legs": [
      {
-      "zone": 69,
+      "zone": 124,
       "action": "pick",
-      "qty": 2,
+      "qty": 1,
       "depart_min": 0.0,
-      "arrive_min": 12.6,
-      "leave_min": 19.6,
-      "leg_min": 12.6,
-      "leg_km": 3.1,
+      "arrive_min": 5.7,
+      "leave_min": 11.2,
+      "leg_min": 5.7,
+      "leg_km": 1.5,
       "from_zone": 121,
       "frm": [
        11,
        0
       ],
       "to": [
-       6,
+       11,
        3
       ],
       "path": [
@@ -515,12 +469,51 @@
         0
        ],
        [
-        10,
+        11,
         1
        ],
        [
-        9,
+        11,
         2
+       ],
+       [
+        11,
+        3
+       ]
+      ],
+      "depart": "08:00",
+      "arrive": "08:06"
+     },
+     {
+      "zone": 69,
+      "action": "pick",
+      "qty": 1,
+      "depart_min": 11.2,
+      "arrive_min": 21.0,
+      "leave_min": 26.5,
+      "leg_min": 9.8,
+      "leg_km": 2.5,
+      "from_zone": 124,
+      "frm": [
+       11,
+       3
+      ],
+      "to": [
+       6,
+       3
+      ],
+      "path": [
+       [
+        11,
+        3
+       ],
+       [
+        10,
+        3
+       ],
+       [
+        9,
+        3
        ],
        [
         8,
@@ -535,26 +528,26 @@
         3
        ]
       ],
-      "depart": "08:00",
-      "arrive": "08:13"
+      "depart": "08:11",
+      "arrive": "08:21"
      },
      {
-      "zone": 92,
+      "zone": 58,
       "action": "pick",
-      "qty": 2,
-      "depart_min": 19.6,
-      "arrive_min": 24.8,
-      "leave_min": 31.8,
-      "leg_min": 5.2,
-      "leg_km": 1.2,
+      "qty": 1,
+      "depart_min": 26.5,
+      "arrive_min": 29.5,
+      "leave_min": 35.0,
+      "leg_min": 3.0,
+      "leg_km": 0.5,
       "from_zone": 69,
       "frm": [
        6,
        3
       ],
       "to": [
-       8,
-       4
+       5,
+       3
       ],
       "path": [
        [
@@ -562,79 +555,106 @@
         3
        ],
        [
-        7,
+        5,
         3
-       ],
-       [
-        8,
-        4
        ]
       ],
-      "depart": "08:20",
-      "arrive": "08:25"
+      "depart": "08:26",
+      "arrive": "08:30"
      },
      {
-      "zone": 72,
+      "zone": 61,
       "action": "pick",
-      "qty": 3,
-      "depart_min": 31.8,
-      "arrive_min": 37.9,
-      "leave_min": 46.4,
-      "leg_min": 6.1,
-      "leg_km": 1.7,
-      "from_zone": 92,
+      "qty": 1,
+      "depart_min": 35.0,
+      "arrive_min": 43.5,
+      "leave_min": 49.0,
+      "leg_min": 8.5,
+      "leg_km": 1.5,
+      "from_zone": 58,
       "frm": [
-       8,
-       4
+       5,
+       3
       ],
       "to": [
-       6,
+       5,
        6
       ],
       "path": [
        [
-        8,
+        5,
+        3
+       ],
+       [
+        5,
         4
        ],
        [
-        8,
+        5,
         5
        ],
        [
-        7,
-        6
-       ],
-       [
-        6,
+        5,
         6
        ]
       ],
-      "depart": "08:32",
-      "arrive": "08:38"
+      "depart": "08:35",
+      "arrive": "08:44"
      },
      {
-      "zone": 85,
-      "action": "drop",
-      "qty": 4,
-      "depart_min": 46.4,
-      "arrive_min": 64.1,
-      "leave_min": 74.1,
-      "leg_min": 17.7,
-      "leg_km": 4.7,
-      "from_zone": 72,
+      "zone": 83,
+      "action": "pick",
+      "qty": 1,
+      "depart_min": 49.0,
+      "arrive_min": 52.5,
+      "leave_min": 58.0,
+      "leg_min": 3.5,
+      "leg_km": 1.0,
+      "from_zone": 61,
       "frm": [
-       6,
+       5,
        6
       ],
       "to": [
        7,
-       9
+       6
       ],
       "path": [
+       [
+        5,
+        6
+       ],
        [
         6,
         6
        ],
+       [
+        7,
+        6
+       ]
+      ],
+      "depart": "08:49",
+      "arrive": "08:52"
+     },
+     {
+      "zone": 109,
+      "action": "drop",
+      "qty": 5,
+      "depart_min": 58.0,
+      "arrive_min": 74.6,
+      "leave_min": 86.1,
+      "leg_min": 16.7,
+      "leg_km": 4.2,
+      "from_zone": 83,
+      "frm": [
+       7,
+       6
+      ],
+      "to": [
+       9,
+       11
+      ],
+      "path": [
        [
         7,
         6
@@ -660,46 +680,11 @@
         8
        ],
        [
+        10,
+        9
+       ],
+       [
         9,
-        8
-       ],
-       [
-        8,
-        8
-       ],
-       [
-        7,
-        9
-       ]
-      ],
-      "depart": "08:46",
-      "arrive": "09:04"
-     },
-     {
-      "zone": 109,
-      "action": "drop",
-      "qty": 3,
-      "depart_min": 74.1,
-      "arrive_min": 80.4,
-      "leave_min": 88.9,
-      "leg_min": 6.3,
-      "leg_km": 1.4,
-      "from_zone": 85,
-      "frm": [
-       7,
-       9
-      ],
-      "to": [
-       9,
-       11
-      ],
-      "path": [
-       [
-        7,
-        9
-       ],
-       [
-        8,
         10
        ],
        [
@@ -707,16 +692,16 @@
         11
        ]
       ],
-      "depart": "09:14",
-      "arrive": "09:20"
+      "depart": "08:58",
+      "arrive": "09:15"
      },
      {
       "zone": 121,
       "action": "return",
       "qty": 0,
-      "depart_min": 88.9,
-      "arrive_min": 112.3,
-      "leave_min": 112.3,
+      "depart_min": 86.1,
+      "arrive_min": 109.5,
+      "leave_min": 109.5,
       "leg_min": 23.4,
       "leg_km": 5.9,
       "from_zone": 109,
@@ -778,8 +763,205 @@
         0
        ]
       ],
-      "depart": "09:29",
-      "arrive": "09:52"
+      "depart": "09:26",
+      "arrive": "09:50"
+     }
+    ]
+   },
+   {
+    "van": 3,
+    "depot": [
+     11,
+     0
+    ],
+    "finish": "09:04",
+    "minutes": 64.5,
+    "km": 10.1,
+    "replanned": true,
+    "legs": [
+     {
+      "zone": 125,
+      "action": "pick",
+      "qty": 1,
+      "depart_min": 0.0,
+      "arrive_min": 7.5,
+      "leave_min": 13.0,
+      "leg_min": 7.5,
+      "leg_km": 2.0,
+      "from_zone": 121,
+      "frm": [
+       11,
+       0
+      ],
+      "to": [
+       11,
+       4
+      ],
+      "path": [
+       [
+        11,
+        0
+       ],
+       [
+        11,
+        1
+       ],
+       [
+        11,
+        2
+       ],
+       [
+        11,
+        3
+       ],
+       [
+        11,
+        4
+       ]
+      ],
+      "depart": "08:00",
+      "arrive": "08:08"
+     },
+     {
+      "zone": 114,
+      "action": "pick",
+      "qty": 3,
+      "depart_min": 13.0,
+      "arrive_min": 14.9,
+      "leave_min": 23.4,
+      "leg_min": 2.0,
+      "leg_km": 0.5,
+      "from_zone": 125,
+      "frm": [
+       11,
+       4
+      ],
+      "to": [
+       10,
+       4
+      ],
+      "path": [
+       [
+        11,
+        4
+       ],
+       [
+        10,
+        4
+       ]
+      ],
+      "depart": "08:13",
+      "arrive": "08:15"
+     },
+     {
+      "zone": 107,
+      "action": "drop",
+      "qty": 4,
+      "depart_min": 23.4,
+      "arrive_min": 35.0,
+      "leave_min": 45.0,
+      "leg_min": 11.6,
+      "leg_km": 2.7,
+      "from_zone": 114,
+      "frm": [
+       10,
+       4
+      ],
+      "to": [
+       9,
+       9
+      ],
+      "path": [
+       [
+        10,
+        4
+       ],
+       [
+        10,
+        5
+       ],
+       [
+        10,
+        6
+       ],
+       [
+        10,
+        7
+       ],
+       [
+        10,
+        8
+       ],
+       [
+        9,
+        9
+       ]
+      ],
+      "depart": "08:23",
+      "arrive": "08:35"
+     },
+     {
+      "zone": 121,
+      "action": "return",
+      "qty": 0,
+      "depart_min": 45.0,
+      "arrive_min": 64.5,
+      "leave_min": 64.5,
+      "leg_min": 19.5,
+      "leg_km": 4.9,
+      "from_zone": 107,
+      "frm": [
+       9,
+       9
+      ],
+      "to": [
+       11,
+       0
+      ],
+      "path": [
+       [
+        9,
+        9
+       ],
+       [
+        10,
+        8
+       ],
+       [
+        10,
+        7
+       ],
+       [
+        10,
+        6
+       ],
+       [
+        10,
+        5
+       ],
+       [
+        10,
+        4
+       ],
+       [
+        10,
+        3
+       ],
+       [
+        10,
+        2
+       ],
+       [
+        11,
+        1
+       ],
+       [
+        11,
+        0
+       ]
+      ],
+      "depart": "08:45",
+      "arrive": "09:04"
      }
     ]
    }
@@ -787,19 +969,12 @@
   "replans": [
    {
     "van": 1,
-    "minute": 24.4,
+    "minute": 23.3,
     "before": [
      [
       [
-       5,
-       6
-      ],
-      -1
-     ],
-     [
-      [
        4,
-       7
+       5
       ],
       -2
      ],
@@ -808,78 +983,21 @@
        3,
        5
       ],
-      4
-     ],
-     [
-      [
-       4,
-       5
-      ],
-      -1
-     ],
-     [
-      [
-       9,
-       9
-      ],
-      3
-     ]
-    ],
-    "after": [
-     [
-      [
-       9,
-       9
-      ],
-      3
-     ],
-     [
-      [
-       5,
-       6
-      ],
-      -1
-     ],
-     [
-      [
-       4,
-       7
-      ],
-      -2
+      5
      ],
      [
       [
        3,
-       5
-      ],
-      3
-     ],
-     [
-      [
-       4,
-       5
-      ],
-      -1
-     ]
-    ]
-   },
-   {
-    "van": 2,
-    "minute": 31.8,
-    "before": [
-     [
-      [
-       9,
-       4
+       6
       ],
       -2
      ],
      [
       [
-       6,
-       6
+       5,
+       7
       ],
-      -3
+      -1
      ],
      [
       [
@@ -887,6 +1005,100 @@
        9
       ],
       4
+     ]
+    ],
+    "after": [
+     [
+      [
+       4,
+       5
+      ],
+      -2
+     ],
+     [
+      [
+       3,
+       5
+      ],
+      5
+     ],
+     [
+      [
+       3,
+       6
+      ],
+      -2
+     ],
+     [
+      [
+       7,
+       9
+      ],
+      3
+     ]
+    ]
+   },
+   {
+    "van": 2,
+    "minute": 26.5,
+    "before": [
+     [
+      [
+       5,
+       3
+      ],
+      -1
+     ],
+     [
+      [
+       7,
+       6
+      ],
+      -1
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      -1
+     ],
+     [
+      [
+       6,
+       10
+      ],
+      -1
+     ],
+     [
+      [
+       9,
+       11
+      ],
+      6
+     ]
+    ],
+    "after": [
+     [
+      [
+       5,
+       3
+      ],
+      -1
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      -1
+     ],
+     [
+      [
+       7,
+       6
+      ],
+      -1
      ],
      [
       [
@@ -895,28 +1107,27 @@
       ],
       5
      ]
+    ]
+   },
+   {
+    "van": 3,
+    "minute": 23.4,
+    "before": [
+     [
+      [
+       9,
+       9
+      ],
+      4
+     ]
     ],
     "after": [
      [
       [
-       6,
-       6
-      ],
-      -3
-     ],
-     [
-      [
-       7,
+       9,
        9
       ],
       4
-     ],
-     [
-      [
-       9,
-       11
-      ],
-      3
      ]
     ]
    }
@@ -926,12 +1137,12 @@
  {
   "scenario": "medium",
   "summary": {
-   "served_rate": 0.7078,
-   "van_km_per_day": 113.3,
+   "served_rate": 0.7106,
+   "van_km_per_day": 115.1,
    "violations": 0,
-   "score": 67.93,
-   "makespan_mean_min": 107.7,
-   "makespan_max_min": 119.9,
+   "score": 68.32,
+   "makespan_mean_min": 108.4,
+   "makespan_max_min": 120.0,
    "incidents": 4,
    "incidents_replanned": 4,
    "incident_overtime_min": 0.0
@@ -947,22 +1158,22 @@
      ]
     ],
     "replanned": true,
-    "vans_notified": 3,
+    "vans_notified": 4,
     "skipped_stops": 0,
     "overtime_min": 0.0,
-    "makespan_min": 114.9,
-    "km": 38.1,
-    "moved": 28,
+    "makespan_min": 118.5,
+    "km": 59.8,
+    "moved": 30,
     "violations": 0,
     "day": 2,
     "hour": 8,
     "op": "day",
     "without_replan": {
-     "makespan_min": 117.8,
-     "km": 38.8,
-     "moved": 28,
-     "violations": 0,
-     "overtime_min": 0.0,
+     "makespan_min": 124.7,
+     "km": 61.1,
+     "moved": 30,
+     "violations": 1,
+     "overtime_min": 4.7,
      "skipped_stops": 0
     }
    },
@@ -979,16 +1190,16 @@
     "vans_notified": 4,
     "skipped_stops": 0,
     "overtime_min": 0.0,
-    "makespan_min": 116.2,
-    "km": 69.5,
+    "makespan_min": 112.6,
+    "km": 68.2,
     "moved": 42,
     "violations": 0,
     "day": 9,
     "hour": 5,
     "op": "deploy",
     "without_replan": {
-     "makespan_min": 116.2,
-     "km": 69.5,
+     "makespan_min": 112.6,
+     "km": 68.2,
      "moved": 42,
      "violations": 0,
      "overtime_min": 0.0,
@@ -1008,17 +1219,17 @@
     "vans_notified": 1,
     "skipped_stops": 0,
     "overtime_min": 0.0,
-    "makespan_min": 89.5,
-    "km": 13.3,
-    "moved": 20,
+    "makespan_min": 86.4,
+    "km": 10.7,
+    "moved": 10,
     "violations": 0,
     "day": 11,
     "hour": 15,
     "op": "day",
     "without_replan": {
-     "makespan_min": 89.5,
-     "km": 13.3,
-     "moved": 20,
+     "makespan_min": 86.4,
+     "km": 10.7,
+     "moved": 10,
      "violations": 0,
      "overtime_min": 0.0,
      "skipped_stops": 0
@@ -1034,20 +1245,20 @@
      ]
     ],
     "replanned": true,
-    "vans_notified": 1,
+    "vans_notified": 2,
     "skipped_stops": 0,
     "overtime_min": 0.0,
-    "makespan_min": 61.7,
-    "km": 5.4,
-    "moved": 10,
+    "makespan_min": 90.6,
+    "km": 12.0,
+    "moved": 20,
     "violations": 0,
     "day": 13,
     "hour": 8,
     "op": "day",
     "without_replan": {
-     "makespan_min": 61.7,
-     "km": 5.4,
-     "moved": 10,
+     "makespan_min": 90.6,
+     "km": 12.0,
+     "moved": 20,
      "violations": 0,
      "overtime_min": 0.0,
      "skipped_stops": 0
@@ -1062,8 +1273,8 @@
   "shift_min": 120,
   "n_vans": 4,
   "capacity": 10,
-  "makespan_min": 114.9,
-  "km": 38.1,
+  "makespan_min": 118.5,
+  "km": 59.8,
   "incident": {
    "name": "ДТП на центральном мосту",
    "minute": 25,
@@ -1074,22 +1285,22 @@
     ]
    ],
    "replanned": true,
-   "vans_notified": 3,
+   "vans_notified": 4,
    "skipped_stops": 0,
    "overtime_min": 0.0,
-   "makespan_min": 114.9,
-   "km": 38.1,
-   "moved": 28,
+   "makespan_min": 118.5,
+   "km": 59.8,
+   "moved": 30,
    "violations": 0,
    "day": 2,
    "hour": 8,
    "op": "day",
    "without_replan": {
-    "makespan_min": 117.8,
-    "km": 38.8,
-    "moved": 28,
-    "violations": 0,
-    "overtime_min": 0.0,
+    "makespan_min": 124.7,
+    "km": 61.1,
+    "moved": 30,
+    "violations": 1,
+    "overtime_min": 4.7,
     "skipped_stops": 0
    }
   },
@@ -1100,342 +1311,18 @@
      11,
      0
     ],
-    "finish": "09:55",
-    "minutes": 114.9,
-    "km": 9.9,
-    "replanned": true,
-    "legs": [
-     {
-      "zone": 121,
-      "action": "pick",
-      "qty": 1,
-      "depart_min": 0.0,
-      "arrive_min": 0.0,
-      "leave_min": 5.5,
-      "leg_min": 0.0,
-      "leg_km": 0.0,
-      "from_zone": 121,
-      "frm": [
-       11,
-       0
-      ],
-      "to": [
-       11,
-       0
-      ],
-      "path": [
-       [
-        11,
-        0
-       ]
-      ],
-      "depart": "08:00",
-      "arrive": "08:00"
-     },
-     {
-      "zone": 122,
-      "action": "pick",
-      "qty": 6,
-      "depart_min": 5.5,
-      "arrive_min": 7.5,
-      "leave_min": 20.4,
-      "leg_min": 2.0,
-      "leg_km": 0.5,
-      "from_zone": 121,
-      "frm": [
-       11,
-       0
-      ],
-      "to": [
-       11,
-       1
-      ],
-      "path": [
-       [
-        11,
-        0
-       ],
-       [
-        11,
-        1
-       ]
-      ],
-      "depart": "08:06",
-      "arrive": "08:08"
-     },
-     {
-      "zone": 101,
-      "action": "pick",
-      "qty": 1,
-      "depart_min": 20.4,
-      "arrive_min": 24.8,
-      "leave_min": 30.3,
-      "leg_min": 4.3,
-      "leg_km": 1.2,
-      "from_zone": 122,
-      "frm": [
-       11,
-       1
-      ],
-      "to": [
-       9,
-       2
-      ],
-      "path": [
-       [
-        11,
-        1
-       ],
-       [
-        10,
-        2
-       ],
-       [
-        9,
-        2
-       ]
-      ],
-      "depart": "08:20",
-      "arrive": "08:25"
-     },
-     {
-      "zone": 80,
-      "action": "pick",
-      "qty": 1,
-      "depart_min": 30.3,
-      "arrive_min": 35.0,
-      "leave_min": 40.5,
-      "leg_min": 4.7,
-      "leg_km": 1.2,
-      "from_zone": 101,
-      "frm": [
-       9,
-       2
-      ],
-      "to": [
-       7,
-       3
-      ],
-      "path": [
-       [
-        9,
-        2
-       ],
-       [
-        8,
-        3
-       ],
-       [
-        7,
-        3
-       ]
-      ],
-      "depart": "08:30",
-      "arrive": "08:35"
-     },
-     {
-      "zone": 69,
-      "action": "pick",
-      "qty": 1,
-      "depart_min": 40.5,
-      "arrive_min": 42.9,
-      "leave_min": 48.4,
-      "leg_min": 2.5,
-      "leg_km": 0.5,
-      "from_zone": 80,
-      "frm": [
-       7,
-       3
-      ],
-      "to": [
-       6,
-       3
-      ],
-      "path": [
-       [
-        7,
-        3
-       ],
-       [
-        6,
-        3
-       ]
-      ],
-      "depart": "08:40",
-      "arrive": "08:43"
-     },
-     {
-      "zone": 49,
-      "action": "drop",
-      "qty": 6,
-      "depart_min": 48.4,
-      "arrive_min": 56.8,
-      "leave_min": 69.8,
-      "leg_min": 8.4,
-      "leg_km": 1.4,
-      "from_zone": 69,
-      "frm": [
-       6,
-       3
-      ],
-      "to": [
-       4,
-       5
-      ],
-      "path": [
-       [
-        6,
-        3
-       ],
-       [
-        5,
-        4
-       ],
-       [
-        4,
-        5
-       ]
-      ],
-      "depart": "08:48",
-      "arrive": "08:57"
-     },
-     {
-      "zone": 81,
-      "action": "pick",
-      "qty": 3,
-      "depart_min": 69.8,
-      "arrive_min": 79.3,
-      "leave_min": 87.8,
-      "leg_min": 9.5,
-      "leg_km": 1.7,
-      "from_zone": 49,
-      "frm": [
-       4,
-       5
-      ],
-      "to": [
-       7,
-       4
-      ],
-      "path": [
-       [
-        4,
-        5
-       ],
-       [
-        5,
-        5
-       ],
-       [
-        6,
-        5
-       ],
-       [
-        7,
-        4
-       ]
-      ],
-      "depart": "09:10",
-      "arrive": "09:19"
-     },
-     {
-      "zone": 113,
-      "action": "drop",
-      "qty": 7,
-      "depart_min": 87.8,
-      "arrive_min": 94.3,
-      "leave_min": 108.8,
-      "leg_min": 6.5,
-      "leg_km": 1.7,
-      "from_zone": 81,
-      "frm": [
-       7,
-       4
-      ],
-      "to": [
-       10,
-       3
-      ],
-      "path": [
-       [
-        7,
-        4
-       ],
-       [
-        8,
-        4
-       ],
-       [
-        9,
-        3
-       ],
-       [
-        10,
-        3
-       ]
-      ],
-      "depart": "09:28",
-      "arrive": "09:34"
-     },
-     {
-      "zone": 121,
-      "action": "return",
-      "qty": 0,
-      "depart_min": 108.8,
-      "arrive_min": 114.9,
-      "leave_min": 114.9,
-      "leg_min": 6.1,
-      "leg_km": 1.7,
-      "from_zone": 113,
-      "frm": [
-       10,
-       3
-      ],
-      "to": [
-       11,
-       0
-      ],
-      "path": [
-       [
-        10,
-        3
-       ],
-       [
-        10,
-        2
-       ],
-       [
-        11,
-        1
-       ],
-       [
-        11,
-        0
-       ]
-      ],
-      "depart": "09:49",
-      "arrive": "09:55"
-     }
-    ]
-   },
-   {
-    "van": 2,
-    "depot": [
-     11,
-     0
-    ],
     "finish": "09:50",
-    "minutes": 109.9,
-    "km": 14.7,
+    "minutes": 109.7,
+    "km": 12.2,
     "replanned": true,
     "legs": [
      {
       "zone": 123,
       "action": "pick",
-      "qty": 1,
+      "qty": 2,
       "depart_min": 0.0,
       "arrive_min": 3.9,
-      "leave_min": 9.4,
+      "leave_min": 10.9,
       "leg_min": 3.9,
       "leg_km": 1.0,
       "from_zone": 121,
@@ -1465,14 +1352,14 @@
       "arrive": "08:04"
      },
      {
-      "zone": 125,
+      "zone": 122,
       "action": "pick",
-      "qty": 1,
-      "depart_min": 9.4,
-      "arrive_min": 13.0,
-      "leave_min": 18.5,
-      "leg_min": 3.6,
-      "leg_km": 1.0,
+      "qty": 2,
+      "depart_min": 10.9,
+      "arrive_min": 12.9,
+      "leave_min": 19.9,
+      "leg_min": 2.0,
+      "leg_km": 0.5,
       "from_zone": 123,
       "frm": [
        11,
@@ -1480,9 +1367,44 @@
       ],
       "to": [
        11,
+       1
+      ],
+      "path": [
+       [
+        11,
+        2
+       ],
+       [
+        11,
+        1
+       ]
+      ],
+      "depart": "08:11",
+      "arrive": "08:13"
+     },
+     {
+      "zone": 125,
+      "action": "pick",
+      "qty": 1,
+      "depart_min": 19.9,
+      "arrive_min": 25.4,
+      "leave_min": 30.9,
+      "leg_min": 5.5,
+      "leg_km": 1.5,
+      "from_zone": 122,
+      "frm": [
+       11,
+       1
+      ],
+      "to": [
+       11,
        4
       ],
       "path": [
+       [
+        11,
+        1
+       ],
        [
         11,
         2
@@ -1496,26 +1418,26 @@
         4
        ]
       ],
-      "depart": "08:09",
-      "arrive": "08:13"
+      "depart": "08:20",
+      "arrive": "08:25"
      },
      {
-      "zone": 71,
+      "zone": 92,
       "action": "pick",
-      "qty": 3,
-      "depart_min": 18.5,
-      "arrive_min": 30.3,
-      "leave_min": 38.8,
-      "leg_min": 11.8,
-      "leg_km": 3.1,
+      "qty": 1,
+      "depart_min": 30.9,
+      "arrive_min": 37.7,
+      "leave_min": 43.2,
+      "leg_min": 6.8,
+      "leg_km": 1.5,
       "from_zone": 125,
       "frm": [
        11,
        4
       ],
       "to": [
-       6,
-       5
+       8,
+       4
       ],
       "path": [
        [
@@ -1524,193 +1446,138 @@
        ],
        [
         10,
-        5
-       ],
-       [
-        9,
-        6
-       ],
-       [
-        8,
-        6
-       ],
-       [
-        7,
-        6
-       ],
-       [
-        6,
-        5
-       ]
-      ],
-      "depart": "08:18",
-      "arrive": "08:30"
-     },
-     {
-      "zone": 60,
-      "action": "pick",
-      "qty": 1,
-      "depart_min": 38.8,
-      "arrive_min": 41.8,
-      "leave_min": 47.3,
-      "leg_min": 3.0,
-      "leg_km": 0.5,
-      "from_zone": 71,
-      "frm": [
-       6,
-       5
-      ],
-      "to": [
-       5,
-       5
-      ],
-      "path": [
-       [
-        6,
-        5
-       ],
-       [
-        5,
-        5
-       ]
-      ],
-      "depart": "08:39",
-      "arrive": "08:42"
-     },
-     {
-      "zone": 40,
-      "action": "pick",
-      "qty": 1,
-      "depart_min": 47.3,
-      "arrive_min": 53.7,
-      "leave_min": 59.2,
-      "leg_min": 6.4,
-      "leg_km": 1.4,
-      "from_zone": 60,
-      "frm": [
-       5,
-       5
-      ],
-      "to": [
-       3,
-       7
-      ],
-      "path": [
-       [
-        5,
-        5
-       ],
-       [
-        4,
-        6
-       ],
-       [
-        3,
-        7
-       ]
-      ],
-      "depart": "08:47",
-      "arrive": "08:54"
-     },
-     {
-      "zone": 17,
-      "action": "drop",
-      "qty": 7,
-      "depart_min": 59.2,
-      "arrive_min": 63.7,
-      "leave_min": 78.2,
-      "leg_min": 4.5,
-      "leg_km": 1.2,
-      "from_zone": 40,
-      "frm": [
-       3,
-       7
-      ],
-      "to": [
-       1,
-       6
-      ],
-      "path": [
-       [
-        3,
-        7
-       ],
-       [
-        2,
-        6
-       ],
-       [
-        1,
-        6
-       ]
-      ],
-      "depart": "08:59",
-      "arrive": "09:04"
-     },
-     {
-      "zone": 67,
-      "action": "pick",
-      "qty": 1,
-      "depart_min": 78.2,
-      "arrive_min": 93.5,
-      "leave_min": 99.0,
-      "leg_min": 15.3,
-      "leg_km": 3.8,
-      "from_zone": 17,
-      "frm": [
-       1,
-       6
-      ],
-      "to": [
-       6,
-       1
-      ],
-      "path": [
-       [
-        1,
-        6
-       ],
-       [
-        2,
-        5
-       ],
-       [
-        3,
         4
        ],
        [
-        3,
-        3
+        9,
+        4
        ],
        [
-        4,
-        2
+        8,
+        4
+       ]
+      ],
+      "depart": "08:31",
+      "arrive": "08:38"
+     },
+     {
+      "zone": 93,
+      "action": "pick",
+      "qty": 2,
+      "depart_min": 43.2,
+      "arrive_min": 45.1,
+      "leave_min": 52.1,
+      "leg_min": 2.0,
+      "leg_km": 0.5,
+      "from_zone": 92,
+      "frm": [
+       8,
+       4
+      ],
+      "to": [
+       8,
+       5
+      ],
+      "path": [
+       [
+        8,
+        4
        ],
        [
-        5,
-        1
+        8,
+        5
+       ]
+      ],
+      "depart": "08:43",
+      "arrive": "08:45"
+     },
+     {
+      "zone": 48,
+      "action": "pick",
+      "qty": 1,
+      "depart_min": 52.1,
+      "arrive_min": 63.3,
+      "leave_min": 68.8,
+      "leg_min": 11.2,
+      "leg_km": 2.2,
+      "from_zone": 93,
+      "frm": [
+       8,
+       5
+      ],
+      "to": [
+       4,
+       4
+      ],
+      "path": [
+       [
+        8,
+        5
+       ],
+       [
+        7,
+        4
        ],
        [
         6,
-        1
+        4
+       ],
+       [
+        5,
+        4
+       ],
+       [
+        4,
+        4
        ]
       ],
-      "depart": "09:18",
-      "arrive": "09:34"
+      "depart": "08:52",
+      "arrive": "09:03"
+     },
+     {
+      "zone": 49,
+      "action": "drop",
+      "qty": 9,
+      "depart_min": 68.8,
+      "arrive_min": 71.8,
+      "leave_min": 89.3,
+      "leg_min": 3.0,
+      "leg_km": 0.5,
+      "from_zone": 48,
+      "frm": [
+       4,
+       4
+      ],
+      "to": [
+       4,
+       5
+      ],
+      "path": [
+       [
+        4,
+        4
+       ],
+       [
+        4,
+        5
+       ]
+      ],
+      "depart": "09:09",
+      "arrive": "09:12"
      },
      {
       "zone": 121,
       "action": "return",
       "qty": 0,
-      "depart_min": 99.0,
-      "arrive_min": 109.9,
-      "leave_min": 109.9,
-      "leg_min": 11.0,
-      "leg_km": 2.7,
-      "from_zone": 67,
+      "depart_min": 89.3,
+      "arrive_min": 109.7,
+      "leave_min": 109.7,
+      "leg_min": 20.4,
+      "leg_km": 4.5,
+      "from_zone": 49,
       "frm": [
-       6,
-       1
+       4,
+       5
       ],
       "to": [
        11,
@@ -1718,20 +1585,28 @@
       ],
       "path": [
        [
+        4,
+        5
+       ],
+       [
+        5,
+        5
+       ],
+       [
         6,
-        1
+        5
        ],
        [
         7,
-        1
+        4
        ],
        [
         8,
-        1
+        3
        ],
        [
         9,
-        1
+        2
        ],
        [
         10,
@@ -1742,8 +1617,318 @@
         0
        ]
       ],
-      "depart": "09:39",
+      "depart": "09:29",
       "arrive": "09:50"
+     }
+    ]
+   },
+   {
+    "van": 2,
+    "depot": [
+     11,
+     0
+    ],
+    "finish": "09:48",
+    "minutes": 107.9,
+    "km": 15.3,
+    "replanned": true,
+    "legs": [
+     {
+      "zone": 116,
+      "action": "pick",
+      "qty": 2,
+      "depart_min": 0.0,
+      "arrive_min": 11.8,
+      "leave_min": 18.8,
+      "leg_min": 11.8,
+      "leg_km": 3.2,
+      "from_zone": 121,
+      "frm": [
+       11,
+       0
+      ],
+      "to": [
+       10,
+       6
+      ],
+      "path": [
+       [
+        11,
+        0
+       ],
+       [
+        11,
+        1
+       ],
+       [
+        10,
+        2
+       ],
+       [
+        10,
+        3
+       ],
+       [
+        10,
+        4
+       ],
+       [
+        10,
+        5
+       ],
+       [
+        10,
+        6
+       ]
+      ],
+      "depart": "08:00",
+      "arrive": "08:12"
+     },
+     {
+      "zone": 81,
+      "action": "pick",
+      "qty": 1,
+      "depart_min": 18.8,
+      "arrive_min": 25.9,
+      "leave_min": 31.4,
+      "leg_min": 7.0,
+      "leg_km": 1.9,
+      "from_zone": 116,
+      "frm": [
+       10,
+       6
+      ],
+      "to": [
+       7,
+       4
+      ],
+      "path": [
+       [
+        10,
+        6
+       ],
+       [
+        9,
+        6
+       ],
+       [
+        8,
+        5
+       ],
+       [
+        7,
+        4
+       ]
+      ],
+      "depart": "08:19",
+      "arrive": "08:26"
+     },
+     {
+      "zone": 82,
+      "action": "pick",
+      "qty": 1,
+      "depart_min": 31.4,
+      "arrive_min": 33.8,
+      "leave_min": 39.3,
+      "leg_min": 2.4,
+      "leg_km": 0.5,
+      "from_zone": 81,
+      "frm": [
+       7,
+       4
+      ],
+      "to": [
+       7,
+       5
+      ],
+      "path": [
+       [
+        7,
+        4
+       ],
+       [
+        7,
+        5
+       ]
+      ],
+      "depart": "08:31",
+      "arrive": "08:34"
+     },
+     {
+      "zone": 71,
+      "action": "pick",
+      "qty": 3,
+      "depart_min": 39.3,
+      "arrive_min": 42.2,
+      "leave_min": 50.7,
+      "leg_min": 2.9,
+      "leg_km": 0.5,
+      "from_zone": 82,
+      "frm": [
+       7,
+       5
+      ],
+      "to": [
+       6,
+       5
+      ],
+      "path": [
+       [
+        7,
+        5
+       ],
+       [
+        6,
+        5
+       ]
+      ],
+      "depart": "08:39",
+      "arrive": "08:42"
+     },
+     {
+      "zone": 17,
+      "action": "drop",
+      "qty": 7,
+      "depart_min": 50.7,
+      "arrive_min": 62.6,
+      "leave_min": 77.1,
+      "leg_min": 11.9,
+      "leg_km": 2.7,
+      "from_zone": 71,
+      "frm": [
+       6,
+       5
+      ],
+      "to": [
+       1,
+       6
+      ],
+      "path": [
+       [
+        6,
+        5
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        4,
+        6
+       ],
+       [
+        3,
+        6
+       ],
+       [
+        2,
+        6
+       ],
+       [
+        1,
+        6
+       ]
+      ],
+      "depart": "08:51",
+      "arrive": "09:03"
+     },
+     {
+      "zone": 88,
+      "action": "pick",
+      "qty": 1,
+      "depart_min": 77.1,
+      "arrive_min": 96.6,
+      "leave_min": 102.1,
+      "leg_min": 19.5,
+      "leg_km": 5.0,
+      "from_zone": 17,
+      "frm": [
+       1,
+       6
+      ],
+      "to": [
+       8,
+       0
+      ],
+      "path": [
+       [
+        1,
+        6
+       ],
+       [
+        2,
+        5
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        3,
+        3
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        5,
+        2
+       ],
+       [
+        6,
+        2
+       ],
+       [
+        7,
+        1
+       ],
+       [
+        8,
+        0
+       ]
+      ],
+      "depart": "09:17",
+      "arrive": "09:37"
+     },
+     {
+      "zone": 121,
+      "action": "return",
+      "qty": 0,
+      "depart_min": 102.1,
+      "arrive_min": 107.9,
+      "leave_min": 107.9,
+      "leg_min": 5.9,
+      "leg_km": 1.5,
+      "from_zone": 88,
+      "frm": [
+       8,
+       0
+      ],
+      "to": [
+       11,
+       0
+      ],
+      "path": [
+       [
+        8,
+        0
+       ],
+       [
+        9,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        11,
+        0
+       ]
+      ],
+      "depart": "09:42",
+      "arrive": "09:48"
      }
     ]
    },
@@ -1753,28 +1938,28 @@
      11,
      0
     ],
-    "finish": "09:32",
-    "minutes": 92.0,
-    "km": 13.5,
+    "finish": "09:30",
+    "minutes": 90.5,
+    "km": 12.7,
     "replanned": true,
     "legs": [
      {
-      "zone": 88,
+      "zone": 101,
       "action": "pick",
-      "qty": 2,
+      "qty": 1,
       "depart_min": 0.0,
-      "arrive_min": 5.9,
-      "leave_min": 12.9,
-      "leg_min": 5.9,
-      "leg_km": 1.5,
+      "arrive_min": 5.5,
+      "leave_min": 11.0,
+      "leg_min": 5.5,
+      "leg_km": 1.4,
       "from_zone": 121,
       "frm": [
        11,
        0
       ],
       "to": [
-       8,
-       0
+       9,
+       2
       ],
       "path": [
        [
@@ -1783,15 +1968,11 @@
        ],
        [
         10,
-        0
+        1
        ],
        [
         9,
-        0
-       ],
-       [
-        8,
-        0
+        2
        ]
       ],
       "depart": "08:00",
@@ -1800,30 +1981,22 @@
      {
       "zone": 103,
       "action": "pick",
-      "qty": 4,
-      "depart_min": 12.9,
-      "arrive_min": 21.9,
-      "leave_min": 31.9,
-      "leg_min": 9.0,
-      "leg_km": 2.2,
-      "from_zone": 88,
+      "qty": 1,
+      "depart_min": 11.0,
+      "arrive_min": 15.3,
+      "leave_min": 20.8,
+      "leg_min": 4.4,
+      "leg_km": 1.0,
+      "from_zone": 101,
       "frm": [
-       8,
-       0
+       9,
+       2
       ],
       "to": [
        9,
        4
       ],
       "path": [
-       [
-        8,
-        0
-       ],
-       [
-        8,
-        1
-       ],
        [
         9,
         2
@@ -1837,18 +2010,18 @@
         4
        ]
       ],
-      "depart": "08:13",
-      "arrive": "08:22"
+      "depart": "08:11",
+      "arrive": "08:15"
      },
      {
-      "zone": 116,
+      "zone": 117,
       "action": "pick",
-      "qty": 1,
-      "depart_min": 31.9,
-      "arrive_min": 37.0,
-      "leave_min": 42.5,
-      "leg_min": 5.1,
-      "leg_km": 1.2,
+      "qty": 2,
+      "depart_min": 20.8,
+      "arrive_min": 30.9,
+      "leave_min": 37.9,
+      "leg_min": 10.1,
+      "leg_km": 2.2,
       "from_zone": 103,
       "frm": [
        9,
@@ -1856,7 +2029,7 @@
       ],
       "to": [
        10,
-       6
+       8
       ],
       "path": [
        [
@@ -1870,33 +2043,6 @@
        [
         10,
         6
-       ]
-      ],
-      "depart": "08:32",
-      "arrive": "08:37"
-     },
-     {
-      "zone": 131,
-      "action": "drop",
-      "qty": 7,
-      "depart_min": 42.5,
-      "arrive_min": 54.1,
-      "leave_min": 68.6,
-      "leg_min": 11.6,
-      "leg_km": 2.7,
-      "from_zone": 116,
-      "frm": [
-       10,
-       6
-      ],
-      "to": [
-       11,
-       11
-      ],
-      "path": [
-       [
-        10,
-        6
        ],
        [
         10,
@@ -1905,36 +2051,110 @@
        [
         10,
         8
-       ],
+       ]
+      ],
+      "depart": "08:21",
+      "arrive": "08:31"
+     },
+     {
+      "zone": 129,
+      "action": "pick",
+      "qty": 2,
+      "depart_min": 37.9,
+      "arrive_min": 40.6,
+      "leave_min": 47.6,
+      "leg_min": 2.7,
+      "leg_km": 0.7,
+      "from_zone": 117,
+      "frm": [
+       10,
+       8
+      ],
+      "to": [
+       11,
+       9
+      ],
+      "path": [
        [
         10,
+        8
+       ],
+       [
+        11,
+        9
+       ]
+      ],
+      "depart": "08:38",
+      "arrive": "08:41"
+     },
+     {
+      "zone": 68,
+      "action": "drop",
+      "qty": 6,
+      "depart_min": 47.6,
+      "arrive_min": 66.2,
+      "leave_min": 79.2,
+      "leg_min": 18.6,
+      "leg_km": 4.5,
+      "from_zone": 129,
+      "frm": [
+       11,
+       9
+      ],
+      "to": [
+       6,
+       2
+      ],
+      "path": [
+       [
+        11,
         9
        ],
        [
-        11,
-        10
+        10,
+        8
        ],
        [
-        11,
-        11
+        10,
+        7
+       ],
+       [
+        10,
+        6
+       ],
+       [
+        9,
+        5
+       ],
+       [
+        8,
+        4
+       ],
+       [
+        7,
+        3
+       ],
+       [
+        6,
+        2
        ]
       ],
-      "depart": "08:42",
-      "arrive": "08:54"
+      "depart": "08:48",
+      "arrive": "09:06"
      },
      {
       "zone": 121,
       "action": "return",
       "qty": 0,
-      "depart_min": 68.6,
-      "arrive_min": 92.0,
-      "leave_min": 92.0,
-      "leg_min": 23.4,
-      "leg_km": 5.9,
-      "from_zone": 131,
+      "depart_min": 79.2,
+      "arrive_min": 90.5,
+      "leave_min": 90.5,
+      "leg_min": 11.3,
+      "leg_km": 2.9,
+      "from_zone": 68,
       "frm": [
-       11,
-       11
+       6,
+       2
       ],
       "to": [
        11,
@@ -1942,32 +2162,80 @@
       ],
       "path": [
        [
+        6,
+        2
+       ],
+       [
+        7,
+        2
+       ],
+       [
+        8,
+        1
+       ],
+       [
+        9,
+        1
+       ],
+       [
+        10,
+        1
+       ],
+       [
         11,
-        11
+        0
+       ]
+      ],
+      "depart": "09:19",
+      "arrive": "09:30"
+     }
+    ]
+   },
+   {
+    "van": 4,
+    "depot": [
+     11,
+     0
+    ],
+    "finish": "09:58",
+    "minutes": 118.5,
+    "km": 19.6,
+    "replanned": true,
+    "legs": [
+     {
+      "zone": 95,
+      "action": "pick",
+      "qty": 2,
+      "depart_min": 0.0,
+      "arrive_min": 20.2,
+      "leave_min": 27.2,
+      "leg_min": 20.2,
+      "leg_km": 5.2,
+      "from_zone": 121,
+      "frm": [
+       11,
+       0
+      ],
+      "to": [
+       8,
+       8
+      ],
+      "path": [
+       [
+        11,
+        0
        ],
        [
         11,
-        10
-       ],
-       [
-        11,
-        9
+        1
        ],
        [
         10,
-        8
+        2
        ],
        [
         10,
-        7
-       ],
-       [
-        10,
-        6
-       ],
-       [
-        10,
-        5
+        3
        ],
        [
         10,
@@ -1975,6 +2243,280 @@
        ],
        [
         10,
+        5
+       ],
+       [
+        10,
+        6
+       ],
+       [
+        10,
+        7
+       ],
+       [
+        10,
+        8
+       ],
+       [
+        9,
+        8
+       ],
+       [
+        8,
+        8
+       ]
+      ],
+      "depart": "08:00",
+      "arrive": "08:20"
+     },
+     {
+      "zone": 97,
+      "action": "pick",
+      "qty": 2,
+      "depart_min": 27.2,
+      "arrive_min": 31.3,
+      "leave_min": 38.3,
+      "leg_min": 4.0,
+      "leg_km": 1.0,
+      "from_zone": 95,
+      "frm": [
+       8,
+       8
+      ],
+      "to": [
+       8,
+       10
+      ],
+      "path": [
+       [
+        8,
+        8
+       ],
+       [
+        8,
+        9
+       ],
+       [
+        8,
+        10
+       ]
+      ],
+      "depart": "08:27",
+      "arrive": "08:31"
+     },
+     {
+      "zone": 73,
+      "action": "pick",
+      "qty": 1,
+      "depart_min": 38.3,
+      "arrive_min": 43.9,
+      "leave_min": 49.4,
+      "leg_min": 5.7,
+      "leg_km": 1.4,
+      "from_zone": 97,
+      "frm": [
+       8,
+       10
+      ],
+      "to": [
+       6,
+       8
+      ],
+      "path": [
+       [
+        8,
+        10
+       ],
+       [
+        7,
+        9
+       ],
+       [
+        6,
+        8
+       ]
+      ],
+      "depart": "08:38",
+      "arrive": "08:44"
+     },
+     {
+      "zone": 74,
+      "action": "pick",
+      "qty": 1,
+      "depart_min": 49.4,
+      "arrive_min": 51.2,
+      "leave_min": 56.7,
+      "leg_min": 1.8,
+      "leg_km": 0.5,
+      "from_zone": 73,
+      "frm": [
+       6,
+       8
+      ],
+      "to": [
+       6,
+       9
+      ],
+      "path": [
+       [
+        6,
+        8
+       ],
+       [
+        6,
+        9
+       ]
+      ],
+      "depart": "08:49",
+      "arrive": "08:51"
+     },
+     {
+      "zone": 7,
+      "action": "drop",
+      "qty": 6,
+      "depart_min": 56.7,
+      "arrive_min": 72.5,
+      "leave_min": 85.5,
+      "leg_min": 15.8,
+      "leg_km": 4.0,
+      "from_zone": 74,
+      "frm": [
+       6,
+       9
+      ],
+      "to": [
+       0,
+       7
+      ],
+      "path": [
+       [
+        6,
+        9
+       ],
+       [
+        5,
+        9
+       ],
+       [
+        4,
+        9
+       ],
+       [
+        3,
+        9
+       ],
+       [
+        2,
+        9
+       ],
+       [
+        2,
+        8
+       ],
+       [
+        2,
+        7
+       ],
+       [
+        1,
+        7
+       ],
+       [
+        0,
+        7
+       ]
+      ],
+      "depart": "08:57",
+      "arrive": "09:12"
+     },
+     {
+      "zone": 40,
+      "action": "pick",
+      "qty": 1,
+      "depart_min": 85.5,
+      "arrive_min": 91.2,
+      "leave_min": 96.7,
+      "leg_min": 5.7,
+      "leg_km": 1.5,
+      "from_zone": 7,
+      "frm": [
+       0,
+       7
+      ],
+      "to": [
+       3,
+       7
+      ],
+      "path": [
+       [
+        0,
+        7
+       ],
+       [
+        1,
+        7
+       ],
+       [
+        2,
+        7
+       ],
+       [
+        3,
+        7
+       ]
+      ],
+      "depart": "09:26",
+      "arrive": "09:31"
+     },
+     {
+      "zone": 121,
+      "action": "return",
+      "qty": 0,
+      "depart_min": 96.7,
+      "arrive_min": 118.5,
+      "leave_min": 118.5,
+      "leg_min": 21.8,
+      "leg_km": 6.0,
+      "from_zone": 40,
+      "frm": [
+       3,
+       7
+      ],
+      "to": [
+       11,
+       0
+      ],
+      "path": [
+       [
+        3,
+        7
+       ],
+       [
+        4,
+        7
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        6,
+        6
+       ],
+       [
+        7,
+        6
+       ],
+       [
+        8,
+        5
+       ],
+       [
+        8,
+        4
+       ],
+       [
+        9,
         3
        ],
        [
@@ -1990,8 +2532,8 @@
         0
        ]
       ],
-      "depart": "09:09",
-      "arrive": "09:32"
+      "depart": "09:37",
+      "arrive": "09:58"
      }
     ]
    }
@@ -1999,56 +2541,56 @@
   "replans": [
    {
     "van": 1,
-    "minute": 30.3,
+    "minute": 30.9,
     "before": [
+     [
+      [
+       8,
+       4
+      ],
+      -1
+     ],
+     [
+      [
+       8,
+       5
+      ],
+      -2
+     ],
+     [
+      [
+       4,
+       4
+      ],
+      -1
+     ],
      [
       [
        4,
        5
       ],
-      6
-     ],
-     [
-      [
-       6,
-       3
-      ],
-      -1
-     ],
-     [
-      [
-       7,
-       4
-      ],
-      -3
-     ],
-     [
-      [
-       7,
-       3
-      ],
-      -1
-     ],
-     [
-      [
-       10,
-       3
-      ],
-      7
+      9
      ]
     ],
     "after": [
      [
       [
-       7,
-       3
+       8,
+       4
       ],
       -1
      ],
      [
       [
-       6,
-       3
+       8,
+       5
+      ],
+      -2
+     ],
+     [
+      [
+       4,
+       4
       ],
       -1
      ],
@@ -2057,41 +2599,27 @@
        4,
        5
       ],
-      6
-     ],
-     [
-      [
-       7,
-       4
-      ],
-      -3
-     ],
-     [
-      [
-       10,
-       3
-      ],
-      7
+      9
      ]
     ]
    },
    {
     "van": 2,
-    "minute": 38.8,
+    "minute": 31.4,
     "before": [
      [
       [
-       5,
+       7,
        5
       ],
       -1
      ],
      [
       [
-       3,
-       7
+       6,
+       5
       ],
-      -1
+      -3
      ],
      [
       [
@@ -2102,8 +2630,8 @@
      ],
      [
       [
-       6,
-       1
+       8,
+       0
       ],
       1
      ]
@@ -2111,8 +2639,92 @@
     "after": [
      [
       [
-       5,
+       7,
        5
+      ],
+      -1
+     ],
+     [
+      [
+       6,
+       5
+      ],
+      -3
+     ],
+     [
+      [
+       1,
+       6
+      ],
+      7
+     ],
+     [
+      [
+       8,
+       0
+      ],
+      -1
+     ]
+    ]
+   },
+   {
+    "van": 3,
+    "minute": 37.9,
+    "before": [
+     [
+      [
+       11,
+       9
+      ],
+      -2
+     ],
+     [
+      [
+       6,
+       2
+      ],
+      6
+     ]
+    ],
+    "after": [
+     [
+      [
+       11,
+       9
+      ],
+      -2
+     ],
+     [
+      [
+       6,
+       2
+      ],
+      6
+     ]
+    ]
+   },
+   {
+    "van": 4,
+    "minute": 27.2,
+    "before": [
+     [
+      [
+       8,
+       10
+      ],
+      -2
+     ],
+     [
+      [
+       6,
+       9
+      ],
+      -1
+     ],
+     [
+      [
+       6,
+       8
       ],
       -1
      ],
@@ -2125,35 +2737,8 @@
      ],
      [
       [
-       1,
-       6
-      ],
-      7
-     ],
-     [
-      [
-       6,
-       1
-      ],
-      -1
-     ]
-    ]
-   },
-   {
-    "van": 3,
-    "minute": 31.9,
-    "before": [
-     [
-      [
-       10,
-       6
-      ],
-      -1
-     ],
-     [
-      [
-       11,
-       11
+       0,
+       7
       ],
       7
      ]
@@ -2161,17 +2746,38 @@
     "after": [
      [
       [
-       10,
-       6
+       8,
+       10
+      ],
+      -2
+     ],
+     [
+      [
+       6,
+       8
       ],
       -1
      ],
      [
       [
-       11,
-       11
+       6,
+       9
       ],
-      7
+      -1
+     ],
+     [
+      [
+       0,
+       7
+      ],
+      6
+     ],
+     [
+      [
+       3,
+       7
+      ],
+      -1
      ]
     ]
    }
@@ -2181,14 +2787,14 @@
  {
   "scenario": "hard",
   "summary": {
-   "served_rate": 0.6652,
-   "van_km_per_day": 70.3,
+   "served_rate": 0.6759,
+   "van_km_per_day": 67.4,
    "violations": 0,
-   "score": 64.7,
-   "makespan_mean_min": 100.0,
-   "makespan_max_min": 119.7,
-   "incidents": 4,
-   "incidents_replanned": 4,
+   "score": 65.86,
+   "makespan_mean_min": 104.1,
+   "makespan_max_min": 119.5,
+   "incidents": 6,
+   "incidents_replanned": 6,
    "incident_overtime_min": 0.0
   },
   "incidents": [
@@ -2205,17 +2811,17 @@
     "vans_notified": 3,
     "skipped_stops": 0,
     "overtime_min": 0.0,
-    "makespan_min": 116.8,
-    "km": 49.9,
-    "moved": 21,
+    "makespan_min": 115.3,
+    "km": 42.3,
+    "moved": 23,
     "violations": 0,
     "day": 1,
     "hour": 8,
     "op": "day",
     "without_replan": {
-     "makespan_min": 116.8,
-     "km": 51.9,
-     "moved": 21,
+     "makespan_min": 115.3,
+     "km": 42.6,
+     "moved": 25,
      "violations": 0,
      "overtime_min": 0.0,
      "skipped_stops": 0
@@ -2234,17 +2840,17 @@
     "vans_notified": 3,
     "skipped_stops": 0,
     "overtime_min": 0.0,
-    "makespan_min": 109.2,
-    "km": 51.7,
-    "moved": 26,
+    "makespan_min": 115.5,
+    "km": 47.1,
+    "moved": 22,
     "violations": 0,
     "day": 5,
     "hour": 15,
     "op": "day",
     "without_replan": {
-     "makespan_min": 110.0,
-     "km": 51.7,
-     "moved": 26,
+     "makespan_min": 118.5,
+     "km": 47.1,
+     "moved": 22,
      "violations": 0,
      "overtime_min": 0.0,
      "skipped_stops": 0
@@ -2264,7 +2870,7 @@
     "skipped_stops": 0,
     "overtime_min": 0.0,
     "makespan_min": 119.2,
-    "km": 59.5,
+    "km": 53.8,
     "moved": 36,
     "violations": 0,
     "day": 9,
@@ -2272,8 +2878,66 @@
     "op": "deploy",
     "without_replan": {
      "makespan_min": 119.2,
-     "km": 59.5,
+     "km": 54.5,
      "moved": 36,
+     "violations": 0,
+     "overtime_min": 0.0,
+     "skipped_stops": 0
+    }
+   },
+   {
+    "name": "ДТП в деловом центре: квартал перекрыт",
+    "minute": 15,
+    "cells": [
+     [
+      5,
+      5
+     ]
+    ],
+    "replanned": true,
+    "vans_notified": 1,
+    "skipped_stops": 0,
+    "overtime_min": 0.0,
+    "makespan_min": 67.7,
+    "km": 4.7,
+    "moved": 10,
+    "violations": 0,
+    "day": 13,
+    "hour": 8,
+    "op": "day",
+    "without_replan": {
+     "makespan_min": 67.7,
+     "km": 4.7,
+     "moved": 10,
+     "violations": 0,
+     "overtime_min": 0.0,
+     "skipped_stops": 0
+    }
+   },
+   {
+    "name": "ДТП на северном мосту",
+    "minute": 20,
+    "cells": [
+     [
+      2,
+      8
+     ]
+    ],
+    "replanned": true,
+    "vans_notified": 1,
+    "skipped_stops": 0,
+    "overtime_min": 0.0,
+    "makespan_min": 74.3,
+    "km": 6.9,
+    "moved": 10,
+    "violations": 0,
+    "day": 21,
+    "hour": 8,
+    "op": "day",
+    "without_replan": {
+     "makespan_min": 74.3,
+     "km": 6.9,
+     "moved": 10,
      "violations": 0,
      "overtime_min": 0.0,
      "skipped_stops": 0
@@ -2292,17 +2956,17 @@
     "vans_notified": 1,
     "skipped_stops": 0,
     "overtime_min": 0.0,
-    "makespan_min": 53.1,
-    "km": 3.4,
-    "moved": 10,
+    "makespan_min": 83.1,
+    "km": 10.0,
+    "moved": 11,
     "violations": 0,
     "day": 24,
     "hour": 15,
     "op": "day",
     "without_replan": {
-     "makespan_min": 53.1,
-     "km": 3.4,
-     "moved": 10,
+     "makespan_min": 83.1,
+     "km": 10.0,
+     "moved": 11,
      "violations": 0,
      "overtime_min": 0.0,
      "skipped_stops": 0
@@ -2317,8 +2981,8 @@
   "shift_min": 120,
   "n_vans": 3,
   "capacity": 10,
-  "makespan_min": 109.2,
-  "km": 51.7,
+  "makespan_min": 115.5,
+  "km": 47.1,
   "incident": {
    "name": "ДТП на южном мосту",
    "minute": 25,
@@ -2332,17 +2996,17 @@
    "vans_notified": 3,
    "skipped_stops": 0,
    "overtime_min": 0.0,
-   "makespan_min": 109.2,
-   "km": 51.7,
-   "moved": 26,
+   "makespan_min": 115.5,
+   "km": 47.1,
+   "moved": 22,
    "violations": 0,
    "day": 5,
    "hour": 15,
    "op": "day",
    "without_replan": {
-    "makespan_min": 110.0,
-    "km": 51.7,
-    "moved": 26,
+    "makespan_min": 118.5,
+    "km": 47.1,
+    "moved": 22,
     "violations": 0,
     "overtime_min": 0.0,
     "skipped_stops": 0
@@ -2355,18 +3019,18 @@
      11,
      0
     ],
-    "finish": "16:49",
-    "minutes": 109.2,
-    "km": 17.0,
+    "finish": "16:56",
+    "minutes": 115.5,
+    "km": 18.8,
     "replanned": true,
     "legs": [
      {
       "zone": 121,
       "action": "pick",
-      "qty": 3,
+      "qty": 1,
       "depart_min": 0.0,
       "arrive_min": 0.0,
-      "leave_min": 8.5,
+      "leave_min": 5.5,
       "leg_min": 0.0,
       "leg_km": 0.0,
       "from_zone": 121,
@@ -2388,12 +3052,664 @@
       "arrive": "15:00"
      },
      {
+      "zone": 71,
+      "action": "pick",
+      "qty": 2,
+      "depart_min": 5.5,
+      "arrive_min": 17.4,
+      "leave_min": 24.4,
+      "leg_min": 11.9,
+      "leg_km": 3.5,
+      "from_zone": 121,
+      "frm": [
+       11,
+       0
+      ],
+      "to": [
+       6,
+       5
+      ],
+      "path": [
+       [
+        11,
+        0
+       ],
+       [
+        10,
+        1
+       ],
+       [
+        9,
+        2
+       ],
+       [
+        8,
+        3
+       ],
+       [
+        7,
+        4
+       ],
+       [
+        6,
+        5
+       ]
+      ],
+      "depart": "15:06",
+      "arrive": "15:17"
+     },
+     {
+      "zone": 60,
+      "action": "pick",
+      "qty": 2,
+      "depart_min": 24.4,
+      "arrive_min": 26.4,
+      "leave_min": 33.4,
+      "leg_min": 2.0,
+      "leg_km": 0.5,
+      "from_zone": 71,
+      "frm": [
+       6,
+       5
+      ],
+      "to": [
+       5,
+       5
+      ],
+      "path": [
+       [
+        6,
+        5
+       ],
+       [
+        5,
+        5
+       ]
+      ],
+      "depart": "15:24",
+      "arrive": "15:26"
+     },
+     {
+      "zone": 52,
+      "action": "pick",
+      "qty": 1,
+      "depart_min": 33.4,
+      "arrive_min": 44.2,
+      "leave_min": 49.7,
+      "leg_min": 10.8,
+      "leg_km": 3.2,
+      "from_zone": 60,
+      "frm": [
+       5,
+       5
+      ],
+      "to": [
+       4,
+       9
+      ],
+      "path": [
+       [
+        5,
+        5
+       ],
+       [
+        6,
+        6
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        6,
+        8
+       ],
+       [
+        6,
+        9
+       ],
+       [
+        5,
+        9
+       ],
+       [
+        4,
+        9
+       ]
+      ],
+      "depart": "15:33",
+      "arrive": "15:44"
+     },
+     {
+      "zone": 10,
+      "action": "pick",
+      "qty": 2,
+      "depart_min": 49.7,
+      "arrive_min": 57.5,
+      "leave_min": 64.5,
+      "leg_min": 7.8,
+      "leg_km": 2.4,
+      "from_zone": 52,
+      "frm": [
+       4,
+       9
+      ],
+      "to": [
+       0,
+       11
+      ],
+      "path": [
+       [
+        4,
+        9
+       ],
+       [
+        3,
+        9
+       ],
+       [
+        2,
+        10
+       ],
+       [
+        1,
+        11
+       ],
+       [
+        0,
+        11
+       ]
+      ],
+      "depart": "15:50",
+      "arrive": "15:58"
+     },
+     {
+      "zone": 9,
+      "action": "drop",
+      "qty": 7,
+      "depart_min": 64.5,
+      "arrive_min": 66.2,
+      "leave_min": 80.7,
+      "leg_min": 1.7,
+      "leg_km": 0.5,
+      "from_zone": 10,
+      "frm": [
+       0,
+       11
+      ],
+      "to": [
+       0,
+       10
+      ],
+      "path": [
+       [
+        0,
+        11
+       ],
+       [
+        0,
+        10
+       ]
+      ],
+      "depart": "16:04",
+      "arrive": "16:06"
+     },
+     {
+      "zone": 42,
+      "action": "pick",
+      "qty": 1,
+      "depart_min": 80.7,
+      "arrive_min": 86.0,
+      "leave_min": 91.5,
+      "leg_min": 5.3,
+      "leg_km": 1.5,
+      "from_zone": 9,
+      "frm": [
+       0,
+       10
+      ],
+      "to": [
+       3,
+       10
+      ],
+      "path": [
+       [
+        0,
+        10
+       ],
+       [
+        1,
+        10
+       ],
+       [
+        2,
+        10
+       ],
+       [
+        3,
+        10
+       ]
+      ],
+      "depart": "16:21",
+      "arrive": "16:26"
+     },
+     {
+      "zone": 121,
+      "action": "return",
+      "qty": 0,
+      "depart_min": 91.5,
+      "arrive_min": 115.5,
+      "leave_min": 115.5,
+      "leg_min": 24.1,
+      "leg_km": 7.2,
+      "from_zone": 42,
+      "frm": [
+       3,
+       10
+      ],
+      "to": [
+       11,
+       0
+      ],
+      "path": [
+       [
+        3,
+        10
+       ],
+       [
+        4,
+        9
+       ],
+       [
+        5,
+        9
+       ],
+       [
+        6,
+        9
+       ],
+       [
+        6,
+        8
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        6,
+        6
+       ],
+       [
+        7,
+        5
+       ],
+       [
+        8,
+        4
+       ],
+       [
+        9,
+        3
+       ],
+       [
+        10,
+        2
+       ],
+       [
+        11,
+        1
+       ],
+       [
+        11,
+        0
+       ]
+      ],
+      "depart": "16:32",
+      "arrive": "16:56"
+     }
+    ]
+   },
+   {
+    "van": 2,
+    "depot": [
+     11,
+     0
+    ],
+    "finish": "16:43",
+    "minutes": 102.7,
+    "km": 17.4,
+    "replanned": true,
+    "legs": [
+     {
+      "zone": 47,
+      "action": "pick",
+      "qty": 1,
+      "depart_min": 0.0,
+      "arrive_min": 13.8,
+      "leave_min": 19.3,
+      "leg_min": 13.8,
+      "leg_km": 4.1,
+      "from_zone": 121,
+      "frm": [
+       11,
+       0
+      ],
+      "to": [
+       4,
+       3
+      ],
+      "path": [
+       [
+        11,
+        0
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        9,
+        1
+       ],
+       [
+        8,
+        1
+       ],
+       [
+        7,
+        2
+       ],
+       [
+        6,
+        2
+       ],
+       [
+        5,
+        2
+       ],
+       [
+        4,
+        3
+       ]
+      ],
+      "depart": "15:00",
+      "arrive": "15:14"
+     },
+     {
+      "zone": 26,
+      "action": "pick",
+      "qty": 1,
+      "depart_min": 19.3,
+      "arrive_min": 23.7,
+      "leave_min": 29.2,
+      "leg_min": 4.3,
+      "leg_km": 1.2,
+      "from_zone": 47,
+      "frm": [
+       4,
+       3
+      ],
+      "to": [
+       2,
+       4
+      ],
+      "path": [
+       [
+        4,
+        3
+       ],
+       [
+        3,
+        3
+       ],
+       [
+        2,
+        4
+       ]
+      ],
+      "depart": "15:19",
+      "arrive": "15:24"
+     },
+     {
+      "zone": 15,
+      "action": "pick",
+      "qty": 1,
+      "depart_min": 29.2,
+      "arrive_min": 30.9,
+      "leave_min": 36.4,
+      "leg_min": 1.8,
+      "leg_km": 0.5,
+      "from_zone": 26,
+      "frm": [
+       2,
+       4
+      ],
+      "to": [
+       1,
+       4
+      ],
+      "path": [
+       [
+        2,
+        4
+       ],
+       [
+        1,
+        4
+       ]
+      ],
+      "depart": "15:29",
+      "arrive": "15:31"
+     },
+     {
+      "zone": 29,
+      "action": "pick",
+      "qty": 3,
+      "depart_min": 36.4,
+      "arrive_min": 42.1,
+      "leave_min": 50.6,
+      "leg_min": 5.6,
+      "leg_km": 1.7,
+      "from_zone": 15,
+      "frm": [
+       1,
+       4
+      ],
+      "to": [
+       2,
+       7
+      ],
+      "path": [
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        5
+       ],
+       [
+        1,
+        6
+       ],
+       [
+        2,
+        7
+       ]
+      ],
+      "depart": "15:36",
+      "arrive": "15:42"
+     },
+     {
+      "zone": 64,
+      "action": "drop",
+      "qty": 6,
+      "depart_min": 50.6,
+      "arrive_min": 63.0,
+      "leave_min": 76.0,
+      "leg_min": 12.4,
+      "leg_km": 3.7,
+      "from_zone": 29,
+      "frm": [
+       2,
+       7
+      ],
+      "to": [
+       5,
+       10
+      ],
+      "path": [
+       [
+        2,
+        7
+       ],
+       [
+        3,
+        7
+       ],
+       [
+        4,
+        7
+       ],
+       [
+        5,
+        7
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        6,
+        8
+       ],
+       [
+        6,
+        9
+       ],
+       [
+        5,
+        10
+       ]
+      ],
+      "depart": "15:51",
+      "arrive": "16:03"
+     },
+     {
+      "zone": 72,
+      "action": "pick",
+      "qty": 1,
+      "depart_min": 76.0,
+      "arrive_min": 83.7,
+      "leave_min": 89.2,
+      "leg_min": 7.7,
+      "leg_km": 2.2,
+      "from_zone": 64,
+      "frm": [
+       5,
+       10
+      ],
+      "to": [
+       6,
+       6
+      ],
+      "path": [
+       [
+        5,
+        10
+       ],
+       [
+        6,
+        9
+       ],
+       [
+        6,
+        8
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        6,
+        6
+       ]
+      ],
+      "depart": "16:16",
+      "arrive": "16:24"
+     },
+     {
+      "zone": 121,
+      "action": "return",
+      "qty": 0,
+      "depart_min": 89.2,
+      "arrive_min": 102.7,
+      "leave_min": 102.7,
+      "leg_min": 13.5,
+      "leg_km": 4.0,
+      "from_zone": 72,
+      "frm": [
+       6,
+       6
+      ],
+      "to": [
+       11,
+       0
+      ],
+      "path": [
+       [
+        6,
+        6
+       ],
+       [
+        7,
+        5
+       ],
+       [
+        8,
+        4
+       ],
+       [
+        9,
+        3
+       ],
+       [
+        10,
+        2
+       ],
+       [
+        11,
+        1
+       ],
+       [
+        11,
+        0
+       ]
+      ],
+      "depart": "16:29",
+      "arrive": "16:43"
+     }
+    ]
+   },
+   {
+    "van": 3,
+    "depot": [
+     11,
+     0
+    ],
+    "finish": "16:12",
+    "minutes": 71.8,
+    "km": 10.9,
+    "replanned": true,
+    "legs": [
+     {
       "zone": 55,
       "action": "pick",
       "qty": 2,
-      "depart_min": 8.5,
-      "arrive_min": 18.4,
-      "leave_min": 25.4,
+      "depart_min": 0.0,
+      "arrive_min": 9.9,
+      "leave_min": 16.9,
       "leg_min": 9.9,
       "leg_km": 3.0,
       "from_zone": 121,
@@ -2435,18 +3751,18 @@
         0
        ]
       ],
-      "depart": "15:08",
-      "arrive": "15:18"
+      "depart": "15:00",
+      "arrive": "15:10"
      },
      {
-      "zone": 45,
+      "zone": 49,
       "action": "pick",
-      "qty": 2,
-      "depart_min": 25.4,
-      "arrive_min": 27.8,
-      "leave_min": 34.8,
-      "leg_min": 2.3,
-      "leg_km": 0.7,
+      "qty": 1,
+      "depart_min": 16.9,
+      "arrive_min": 26.8,
+      "leave_min": 32.3,
+      "leg_min": 9.9,
+      "leg_km": 2.7,
       "from_zone": 55,
       "frm": [
        5,
@@ -2454,332 +3770,53 @@
       ],
       "to": [
        4,
-       1
-      ],
-      "path": [
-       [
-        5,
-        0
-       ],
-       [
-        4,
-        1
-       ]
-      ],
-      "depart": "15:25",
-      "arrive": "15:28"
-     },
-     {
-      "zone": 47,
-      "action": "pick",
-      "qty": 1,
-      "depart_min": 34.8,
-      "arrive_min": 38.3,
-      "leave_min": 43.8,
-      "leg_min": 3.5,
-      "leg_km": 1.0,
-      "from_zone": 45,
-      "frm": [
-       4,
-       1
-      ],
-      "to": [
-       4,
-       3
-      ],
-      "path": [
-       [
-        4,
-        1
-       ],
-       [
-        4,
-        2
-       ],
-       [
-        4,
-        3
-       ]
-      ],
-      "depart": "15:35",
-      "arrive": "15:38"
-     },
-     {
-      "zone": 41,
-      "action": "pick",
-      "qty": 1,
-      "depart_min": 43.8,
-      "arrive_min": 61.0,
-      "leave_min": 66.5,
-      "leg_min": 17.3,
-      "leg_km": 4.9,
-      "from_zone": 47,
-      "frm": [
-       4,
-       3
-      ],
-      "to": [
-       3,
-       9
-      ],
-      "path": [
-       [
-        4,
-        3
-       ],
-       [
-        4,
-        4
-       ],
-       [
-        5,
-        5
-       ],
-       [
-        6,
-        6
-       ],
-       [
-        6,
-        7
-       ],
-       [
-        6,
-        8
-       ],
-       [
-        6,
-        9
-       ],
-       [
-        5,
-        9
-       ],
-       [
-        4,
-        9
-       ],
-       [
-        3,
-        9
-       ]
-      ],
-      "depart": "15:44",
-      "arrive": "16:01"
-     },
-     {
-      "zone": 64,
-      "action": "drop",
-      "qty": 9,
-      "depart_min": 66.5,
-      "arrive_min": 70.5,
-      "leave_min": 88.0,
-      "leg_min": 4.0,
-      "leg_km": 1.2,
-      "from_zone": 41,
-      "frm": [
-       3,
-       9
-      ],
-      "to": [
-       5,
-       10
-      ],
-      "path": [
-       [
-        3,
-        9
-       ],
-       [
-        4,
-        9
-       ],
-       [
-        5,
-        10
-       ]
-      ],
-      "depart": "16:06",
-      "arrive": "16:10"
-     },
-     {
-      "zone": 121,
-      "action": "return",
-      "qty": 0,
-      "depart_min": 88.0,
-      "arrive_min": 109.2,
-      "leave_min": 109.2,
-      "leg_min": 21.2,
-      "leg_km": 6.2,
-      "from_zone": 64,
-      "frm": [
-       5,
-       10
-      ],
-      "to": [
-       11,
-       0
-      ],
-      "path": [
-       [
-        5,
-        10
-       ],
-       [
-        6,
-        9
-       ],
-       [
-        6,
-        8
-       ],
-       [
-        6,
-        7
-       ],
-       [
-        6,
-        6
-       ],
-       [
-        7,
-        5
-       ],
-       [
-        8,
-        4
-       ],
-       [
-        9,
-        3
-       ],
-       [
-        10,
-        2
-       ],
-       [
-        11,
-        1
-       ],
-       [
-        11,
-        0
-       ]
-      ],
-      "depart": "16:28",
-      "arrive": "16:49"
-     }
-    ]
-   },
-   {
-    "van": 2,
-    "depot": [
-     11,
-     0
-    ],
-    "finish": "16:47",
-    "minutes": 107.0,
-    "km": 15.4,
-    "replanned": true,
-    "legs": [
-     {
-      "zone": 61,
-      "action": "pick",
-      "qty": 2,
-      "depart_min": 0.0,
-      "arrive_min": 14.4,
-      "leave_min": 21.4,
-      "leg_min": 14.4,
-      "leg_km": 4.2,
-      "from_zone": 121,
-      "frm": [
-       11,
-       0
-      ],
-      "to": [
-       5,
-       6
-      ],
-      "path": [
-       [
-        11,
-        0
-       ],
-       [
-        10,
-        1
-       ],
-       [
-        9,
-        2
-       ],
-       [
-        8,
-        3
-       ],
-       [
-        7,
-        4
-       ],
-       [
-        6,
-        5
-       ],
-       [
-        5,
-        6
-       ]
-      ],
-      "depart": "15:00",
-      "arrive": "15:14"
-     },
-     {
-      "zone": 49,
-      "action": "pick",
-      "qty": 1,
-      "depart_min": 21.4,
-      "arrive_min": 24.0,
-      "leave_min": 29.5,
-      "leg_min": 2.6,
-      "leg_km": 0.7,
-      "from_zone": 61,
-      "frm": [
-       5,
-       6
-      ],
-      "to": [
-       4,
        5
       ],
       "path": [
        [
         5,
-        6
+        0
+       ],
+       [
+        5,
+        1
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        4,
+        3
+       ],
+       [
+        4,
+        4
        ],
        [
         4,
         5
        ]
       ],
-      "depart": "15:21",
-      "arrive": "15:24"
+      "depart": "15:17",
+      "arrive": "15:27"
      },
      {
-      "zone": 50,
+      "zone": 61,
       "action": "pick",
-      "qty": 1,
-      "depart_min": 29.5,
-      "arrive_min": 31.4,
-      "leave_min": 36.9,
-      "leg_min": 1.9,
-      "leg_km": 0.5,
+      "qty": 3,
+      "depart_min": 32.3,
+      "arrive_min": 34.9,
+      "leave_min": 43.4,
+      "leg_min": 2.6,
+      "leg_km": 0.7,
       "from_zone": 49,
       "frm": [
        4,
        5
       ],
       "to": [
-       4,
+       5,
        6
       ],
       "path": [
@@ -2788,170 +3825,73 @@
         5
        ],
        [
-        4,
+        5,
         6
        ]
       ],
-      "depart": "15:30",
-      "arrive": "15:31"
+      "depart": "15:32",
+      "arrive": "15:35"
      },
      {
-      "zone": 29,
-      "action": "pick",
-      "qty": 1,
-      "depart_min": 36.9,
-      "arrive_min": 40.8,
-      "leave_min": 46.3,
-      "leg_min": 3.9,
+      "zone": 100,
+      "action": "drop",
+      "qty": 6,
+      "depart_min": 43.4,
+      "arrive_min": 54.8,
+      "leave_min": 67.8,
+      "leg_min": 11.5,
+      "leg_km": 3.3,
+      "from_zone": 61,
+      "frm": [
+       5,
+       6
+      ],
+      "to": [
+       9,
+       1
+      ],
+      "path": [
+       [
+        5,
+        6
+       ],
+       [
+        6,
+        5
+       ],
+       [
+        7,
+        4
+       ],
+       [
+        8,
+        3
+       ],
+       [
+        9,
+        2
+       ],
+       [
+        9,
+        1
+       ]
+      ],
+      "depart": "15:43",
+      "arrive": "15:55"
+     },
+     {
+      "zone": 121,
+      "action": "return",
+      "qty": 0,
+      "depart_min": 67.8,
+      "arrive_min": 71.8,
+      "leave_min": 71.8,
+      "leg_min": 4.0,
       "leg_km": 1.2,
-      "from_zone": 50,
+      "from_zone": 100,
       "frm": [
-       4,
-       6
-      ],
-      "to": [
-       2,
-       7
-      ],
-      "path": [
-       [
-        4,
-        6
-       ],
-       [
-        3,
-        7
-       ],
-       [
-        2,
-        7
-       ]
-      ],
-      "depart": "15:37",
-      "arrive": "15:41"
-     },
-     {
-      "zone": 5,
-      "action": "pick",
-      "qty": 3,
-      "depart_min": 46.3,
-      "arrive_min": 51.0,
-      "leave_min": 59.5,
-      "leg_min": 4.6,
-      "leg_km": 1.4,
-      "from_zone": 29,
-      "frm": [
-       2,
-       7
-      ],
-      "to": [
-       0,
-       5
-      ],
-      "path": [
-       [
-        2,
-        7
-       ],
-       [
-        1,
-        6
-       ],
-       [
-        0,
-        5
-       ]
-      ],
-      "depart": "15:46",
-      "arrive": "15:51"
-     },
-     {
-      "zone": 15,
-      "action": "drop",
-      "qty": 8,
-      "depart_min": 59.5,
-      "arrive_min": 61.8,
-      "leave_min": 77.8,
-      "leg_min": 2.3,
-      "leg_km": 0.7,
-      "from_zone": 5,
-      "frm": [
-       0,
-       5
-      ],
-      "to": [
-       1,
-       4
-      ],
-      "path": [
-       [
-        0,
-        5
-       ],
-       [
-        1,
-        4
-       ]
-      ],
-      "depart": "16:00",
-      "arrive": "16:02"
-     },
-     {
-      "zone": 22,
-      "action": "pick",
-      "qty": 2,
-      "depart_min": 77.8,
-      "arrive_min": 85.1,
-      "leave_min": 92.1,
-      "leg_min": 7.3,
-      "leg_km": 2.2,
-      "from_zone": 15,
-      "frm": [
-       1,
-       4
-      ],
-      "to": [
-       2,
-       0
-      ],
-      "path": [
-       [
-        1,
-        4
-       ],
-       [
-        1,
-        3
-       ],
-       [
-        2,
-        2
-       ],
-       [
-        2,
-        1
-       ],
-       [
-        2,
-        0
-       ]
-      ],
-      "depart": "16:18",
-      "arrive": "16:25"
-     },
-     {
-      "zone": 121,
-      "action": "return",
-      "qty": 0,
-      "depart_min": 92.1,
-      "arrive_min": 107.0,
-      "leave_min": 107.0,
-      "leg_min": 14.9,
-      "leg_km": 4.5,
-      "from_zone": 22,
-      "frm": [
-       2,
-       0
+       9,
+       1
       ],
       "to": [
        11,
@@ -2959,363 +3899,20 @@
       ],
       "path": [
        [
-        2,
-        0
-       ],
-       [
-        3,
-        0
-       ],
-       [
-        4,
-        0
-       ],
-       [
-        5,
-        0
-       ],
-       [
-        6,
-        0
-       ],
-       [
-        7,
-        0
-       ],
-       [
-        8,
-        0
-       ],
-       [
         9,
-        0
-       ],
-       [
-        10,
-        0
-       ],
-       [
-        11,
-        0
-       ]
-      ],
-      "depart": "16:32",
-      "arrive": "16:47"
-     }
-    ]
-   },
-   {
-    "van": 3,
-    "depot": [
-     11,
-     0
-    ],
-    "finish": "16:46",
-    "minutes": 106.5,
-    "km": 19.3,
-    "replanned": true,
-    "legs": [
-     {
-      "zone": 58,
-      "action": "pick",
-      "qty": 1,
-      "depart_min": 0.0,
-      "arrive_min": 12.2,
-      "leave_min": 17.7,
-      "leg_min": 12.2,
-      "leg_km": 3.6,
-      "from_zone": 121,
-      "frm": [
-       11,
-       0
-      ],
-      "to": [
-       5,
-       3
-      ],
-      "path": [
-       [
-        11,
-        0
+        1
        ],
        [
         10,
         1
        ],
        [
-        9,
-        1
-       ],
-       [
-        8,
-        1
-       ],
-       [
-        7,
-        2
-       ],
-       [
-        6,
-        2
-       ],
-       [
-        5,
-        3
-       ]
-      ],
-      "depart": "15:00",
-      "arrive": "15:12"
-     },
-     {
-      "zone": 60,
-      "action": "pick",
-      "qty": 2,
-      "depart_min": 17.7,
-      "arrive_min": 21.7,
-      "leave_min": 28.7,
-      "leg_min": 4.1,
-      "leg_km": 1.0,
-      "from_zone": 58,
-      "frm": [
-       5,
-       3
-      ],
-      "to": [
-       5,
-       5
-      ],
-      "path": [
-       [
-        5,
-        3
-       ],
-       [
-        5,
-        4
-       ],
-       [
-        5,
-        5
-       ]
-      ],
-      "depart": "15:18",
-      "arrive": "15:22"
-     },
-     {
-      "zone": 71,
-      "action": "pick",
-      "qty": 3,
-      "depart_min": 28.7,
-      "arrive_min": 30.8,
-      "leave_min": 39.3,
-      "leg_min": 2.0,
-      "leg_km": 0.5,
-      "from_zone": 60,
-      "frm": [
-       5,
-       5
-      ],
-      "to": [
-       6,
-       5
-      ],
-      "path": [
-       [
-        5,
-        5
-       ],
-       [
-        6,
-        5
-       ]
-      ],
-      "depart": "15:29",
-      "arrive": "15:31"
-     },
-     {
-      "zone": 8,
-      "action": "pick",
-      "qty": 1,
-      "depart_min": 39.3,
-      "arrive_min": 55.9,
-      "leave_min": 61.4,
-      "leg_min": 16.6,
-      "leg_km": 5.0,
-      "from_zone": 71,
-      "frm": [
-       6,
-       5
-      ],
-      "to": [
-       0,
-       9
-      ],
-      "path": [
-       [
-        6,
-        5
-       ],
-       [
-        6,
-        6
-       ],
-       [
-        6,
-        7
-       ],
-       [
-        6,
-        8
-       ],
-       [
-        6,
-        9
-       ],
-       [
-        5,
-        9
-       ],
-       [
-        4,
-        9
-       ],
-       [
-        3,
-        9
-       ],
-       [
-        2,
-        9
-       ],
-       [
-        1,
-        9
-       ],
-       [
-        0,
-        9
-       ]
-      ],
-      "depart": "15:39",
-      "arrive": "15:56"
-     },
-     {
-      "zone": 9,
-      "action": "drop",
-      "qty": 7,
-      "depart_min": 61.4,
-      "arrive_min": 63.0,
-      "leave_min": 77.5,
-      "leg_min": 1.7,
-      "leg_km": 0.5,
-      "from_zone": 8,
-      "frm": [
-       0,
-       9
-      ],
-      "to": [
-       0,
-       10
-      ],
-      "path": [
-       [
-        0,
-        9
-       ],
-       [
-        0,
-        10
-       ]
-      ],
-      "depart": "16:01",
-      "arrive": "16:03"
-     },
-     {
-      "zone": 121,
-      "action": "return",
-      "qty": 0,
-      "depart_min": 77.5,
-      "arrive_min": 106.5,
-      "leave_min": 106.5,
-      "leg_min": 29.0,
-      "leg_km": 8.7,
-      "from_zone": 9,
-      "frm": [
-       0,
-       10
-      ],
-      "to": [
-       11,
-       0
-      ],
-      "path": [
-       [
-        0,
-        10
-       ],
-       [
-        1,
-        9
-       ],
-       [
-        2,
-        9
-       ],
-       [
-        3,
-        9
-       ],
-       [
-        4,
-        9
-       ],
-       [
-        5,
-        9
-       ],
-       [
-        6,
-        9
-       ],
-       [
-        6,
-        8
-       ],
-       [
-        6,
-        7
-       ],
-       [
-        6,
-        6
-       ],
-       [
-        7,
-        5
-       ],
-       [
-        8,
-        4
-       ],
-       [
-        9,
-        3
-       ],
-       [
-        10,
-        2
-       ],
-       [
-        11,
-        1
-       ],
-       [
         11,
         0
        ]
       ],
-      "depart": "16:18",
-      "arrive": "16:46"
+      "depart": "16:08",
+      "arrive": "16:12"
      }
     ]
    }
@@ -3323,104 +3920,33 @@
   "replans": [
    {
     "van": 1,
-    "minute": 25.4,
+    "minute": 33.4,
     "before": [
      [
       [
        4,
-       1
-      ],
-      -2
-     ],
-     [
-      [
-       4,
-       3
-      ],
-      -1
-     ],
-     [
-      [
-       3,
        9
-      ],
-      -1
-     ],
-     [
-      [
-       5,
-       10
-      ],
-      9
-     ]
-    ],
-    "after": [
-     [
-      [
-       4,
-       1
-      ],
-      -2
-     ],
-     [
-      [
-       4,
-       3
-      ],
-      -1
-     ],
-     [
-      [
-       3,
-       9
-      ],
-      -1
-     ],
-     [
-      [
-       5,
-       10
-      ],
-      9
-     ]
-    ]
-   },
-   {
-    "van": 2,
-    "minute": 29.5,
-    "before": [
-     [
-      [
-       4,
-       6
-      ],
-      -1
-     ],
-     [
-      [
-       2,
-       7
       ],
       -1
      ],
      [
       [
        0,
-       5
+       11
       ],
-      -3
+      -2
      ],
      [
       [
-       1,
-       4
+       0,
+       10
       ],
-      8
+      7
      ],
      [
       [
-       2,
-       0
+       3,
+       10
       ],
       2
      ]
@@ -3429,7 +3955,41 @@
      [
       [
        4,
-       6
+       9
+      ],
+      -1
+     ],
+     [
+      [
+       0,
+       11
+      ],
+      -2
+     ],
+     [
+      [
+       0,
+       10
+      ],
+      7
+     ],
+     [
+      [
+       3,
+       10
+      ],
+      -1
+     ]
+    ]
+   },
+   {
+    "van": 2,
+    "minute": 29.2,
+    "before": [
+     [
+      [
+       1,
+       4
       ],
       -1
      ],
@@ -3438,78 +3998,87 @@
        2,
        7
       ],
-      -1
-     ],
-     [
-      [
-       0,
-       5
-      ],
       -3
      ],
      [
       [
-       1,
-       4
+       5,
+       10
       ],
-      8
+      6
      ],
-     [
-      [
-       2,
-       0
-      ],
-      -2
-     ]
-    ]
-   },
-   {
-    "van": 3,
-    "minute": 28.7,
-    "before": [
      [
       [
        6,
-       5
+       6
       ],
-      -3
-     ],
-     [
-      [
-       0,
-       9
-      ],
-      -1
-     ],
-     [
-      [
-       0,
-       10
-      ],
-      7
+      1
      ]
     ],
     "after": [
      [
       [
-       6,
-       5
-      ],
-      -3
-     ],
-     [
-      [
-       0,
-       9
+       1,
+       4
       ],
       -1
      ],
      [
       [
-       0,
+       2,
+       7
+      ],
+      -3
+     ],
+     [
+      [
+       5,
        10
       ],
-      7
+      6
+     ],
+     [
+      [
+       6,
+       6
+      ],
+      -1
+     ]
+    ]
+   },
+   {
+    "van": 3,
+    "minute": 32.3,
+    "before": [
+     [
+      [
+       5,
+       6
+      ],
+      -3
+     ],
+     [
+      [
+       9,
+       1
+      ],
+      6
+     ]
+    ],
+    "after": [
+     [
+      [
+       5,
+       6
+      ],
+      -3
+     ],
+     [
+      [
+       9,
+       1
+      ],
+      6
      ]
     ]
    }

@@ -52,9 +52,9 @@ The project has **two simulations**. They answer different questions and use dif
 | Main metric | Share of ride requests served, profit, no hard-constraint violations | Metric 2: total distance; metric 1: time of the last van; the solution must be complete |
 | Evaluator | `benchmark/bench.py` (ours) | `benchmarks_v2/benchmark.py` (official, shared) |
 | Road paths | Uniform-Cost Search gives all zone-to-zone travel times at once (the planner needs every pair). A\* draws the actual path on the map and in the route sheets. Both give the same shortest paths | A\* with a straight-line heuristic for every leg (checked: identical to UCS) |
-| Order of stops | Genetic algorithm with PMX (main). ACO, SA and Tabu were also compared | Simulated annealing in the benchmark tables (best on hard). Genetic algorithm in live mode (selectable) |
-| Road closed during the trip | Vans on the road stop at the block they are in. The rest is re-planned: exact search for ≤ 6 stops, GA otherwise | A van on an edge drives to the next node. The rest is re-planned by GA or SA within a time limit |
-| More thinking time at night | live mode: the GA gets 3× more generations | live mode: 4.5 s instead of 1.5 s per re-plan |
+| Order of stops | Simulated annealing (in the full simulation it served the most rides; GA+PMX, Ant System and Tabu were compared) | Simulated annealing (best on hard; GA selectable in live mode) |
+| Road closed during the trip | Vans on the road stop at the block they are in. The rest is re-planned: exact search for ≤ 6 stops, annealing otherwise | A van on an edge drives to the next node. The rest is re-planned by annealing (or GA) within a time limit |
+| More thinking time at night | live mode: annealing gets 3× more iterations | live mode: 4.5 s instead of 1.5 s per re-plan |
 | Live mode | `app.html` → panel "🔴 Живой рейс" | `live.html` |
 | Code | `scooter_ai/` (agent), `benchmark/` (evaluator, scenarios, experiments) | `shared_bench/` (our solver), `benchmarks_v2/` (shared set) |
 
@@ -134,18 +134,16 @@ Every night the agent learns from the day's rides. Before each time slot it plan
 | Holidays | **Expert rules**, IF–THEN (4) | `scooter_ai/planner.py` |
 | Target number of scooters per zone | fitness = minutes of riding; idle scooters move "a little" (9) | `scooter_ai/planner.py` |
 | Road graph with traffic | **UCS** for all travel times, **A\*** for the drawn paths (5–6) | `benchmark/bench.py` (`Roads`) |
-| Order of stops and quantities | **GA + PMX** with hard constraints: capacity, shift, quiet zones (9–10); compared with Ant System, SA and Tabu (6, 11) | `scooter_ai/routing.py` |
-| Re-planning after an accident | exact search (≤ 6 stops) or GA from where each van is | `scooter_ai/routing.py`, `benchmark/scooter_ai_policy.py` |
+| Order of stops and quantities | **Simulated annealing** with hard constraints: capacity, shift, quiet zones (6); compared with GA + PMX (9–10), Ant System (11) and Tabu (6) | `scooter_ai/routing.py` |
+| Re-planning after an accident | exact search (≤ 6 stops) or annealing from where each van is | `scooter_ai/routing.py`, `benchmark/scooter_ai_policy.py` |
 | Depot placement | p-median by **simulated annealing**, checked by brute force (6) | `benchmark/run_fleet.py` |
 | What each feature is worth | Shapley values over all 128 on/off combinations | `benchmark/run_features.py` |
 
-Two more course algorithms were tried as **side experiments and are not part of the running agent**:
+One more course algorithm was tried as a **side experiment and is not part of the running agent**:
 - **PSO (11)**, `scooter_ai/pso_tune.py`, tuned 4 numbers of the agent: the scooters kept per expected ride,
   the weight of the pheromones against the neural network, the pre-holiday boost at malls, and the share of
   the fleet kept exploring. It was tuned on one demand seed and tested on others: +1.5 p.p. served, but
   −0.4 thousand ₽ profit and +9 km, so the defaults were kept.
-- **PDDL / STRIPS (12)**, `scooter_ai/pddl/`, is a formal model of one night shift, with a BFS planner that
-  finds a plan. It is a teaching model; the agent plans its routes with the algorithms in the table above.
 
 The agent never sees the hidden truth of the scenario, future accidents or future complaints. It learns
 from observed rides only (demand is censored: lost customers are not visible).
@@ -184,7 +182,7 @@ still deliver, so the capacity of 10 is never broken.
 1. Open `live.html`, choose a case (for example `medium_daytime_s110`) and press "🔴 Live: our agent".
 2. Customers ride first (accelerated, ~14 s). Their trips create the imbalance of the case.
 3. The vans drive in real time. A click on a road, "💥 Random accident", or a closure of the case
-   re-plans every van on the road. The planner badge shows the GA generations and the seconds.
+   re-plans every van on the road. The planner badge shows the iterations (or GA generations) and the seconds.
 4. At the end the official `benchmark.py` checks the whole trip. The solution, the reroute log and the
    case with the closures can be downloaded and opened in the original `vizualizator.html`.
 
@@ -214,14 +212,16 @@ every leg. Details: [`shared_bench/README.md`](shared_bench/README.md).
 
 | Scenario | No rebalancing | Static map layout | Our agent |
 |---|---|---|---|
-| easy | 77.8% | **81.5%** | 80.7% |
-| medium | 59.7% | 60.6% | **70.8%** |
-| hard | 56.5% | 58.5% | **66.5%** |
+| easy | 77.8% | **81.5%** | 81.2% |
+| medium | 59.7% | 60.6% | **71.1%** |
+| hard | 56.5% | 58.5% | **67.6%** |
 
 The table gives the served share of ride requests. Our agent had 0 violations in every scenario.
-- **Hard** (mean of 3 demand seeds): +8.9 p.p. of rides served and +2.9 thousand ₽ per day (+13%).
+- **Hard** (mean of 3 demand seeds): +11.0 p.p. of rides served (55.9% → 66.9%) and +3.2 thousand ₽ per day (+15%).
 - **Easy:** the map explains demand fully, and the static layout is slightly better.
-- **Depots:** 3 optimally placed depots give −36% van km and +1.5 thousand ₽ per day.
+- **Depots:** 3 optimally placed depots give −40% van km and +1.6 thousand ₽ per day.
+- **Why annealing routes:** in the full simulation the agent with annealing serves more rides than with
+  GA (+1.2–1.7 p.p.) or Tabu search (+0.4–1.4 p.p.) over 3 demand seeds, with 0 violations.
 
 The tariffs are illustrative. Route sheets with paths and times are in
 [`benchmark/results/route_sheets.md`](benchmark/results/route_sheets.md) and
@@ -257,8 +257,8 @@ python -m unittest shared_bench/test_solver_v2.py
 ```
 benchmark/          simulation 1: evaluator (bench.py), scenarios easy/medium/hard, our agent's adapter,
                     experiments (events, features + Shapley, fleet), results
-scooter_ai/         the agent: city model, demand MLP, planner (ACO, UCB, rules), van routing (GA, ACO, SA,
-                    Tabu), PSO tuning, PDDL model; Russian README with all experiments
+scooter_ai/         the agent: city model, demand MLP, planner (ACO, UCB, rules), van routing (SA, GA, ACO,
+                    Tabu), PSO tuning; Russian README with all experiments
 benchmarks_v2/      simulation 2: the shared benchmark of all teams, unchanged (cases, official evaluator)
 shared/             files of another team, unchanged: shared visualizer, its guide, uniform rules
 shared_bench/       our solver for the shared benchmark, runs under the uniform rules, exact optimum,

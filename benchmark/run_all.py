@@ -45,7 +45,7 @@ def main():
     names = {"NoRebalance": "NoRebalance (baseline)", "StaticMapLayout": "StaticMapLayout (baseline)",
              "scooter_ai_policy:SmartAgentGreedyRoutes": "Our agent, greedy van routes",
              "scooter_ai_policy:SmartAgentNoReplan": "Our agent, no re-planning after road incidents",
-             "scooter_ai_policy:SmartAgent": "Our agent (NN + ACO + UCB + GA routes + re-planning)"}
+             "scooter_ai_policy:SmartAgent": "Our agent (NN + ACO + UCB + SA routes + re-planning)"}
     L = ["# Benchmark results\n",
          "score = 100 x served share - 0.02 x van km/day - 2 x violations/day - 0.02 x quiet-zone excess/day "
          "(higher is better). Total time = time to complete all tasks of an operation (the slowest van), mean "

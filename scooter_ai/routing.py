@@ -211,15 +211,15 @@ class ResumeProblem:
         return km + PENALTY_KM * max(0, self.want - delivered)
 
 
-def replan_route(prob, rng, exact_up_to=6, gens=40):
-    """Exhaustive search for short remainders (optimal), GA + PMX otherwise (``gens`` generations)."""
+def replan_route(prob, rng, exact_up_to=6, iters=1200):
+    """Exhaustive search for short remainders (optimal), simulated annealing otherwise (``iters`` steps)."""
     import itertools
     if prob.n == 0:
         return []
     if prob.n <= exact_up_to:
         best = min(itertools.permutations(range(prob.n)), key=prob.cost)
     else:
-        best = genetic(prob, rng, pop=30, gens=gens)[0]
+        best = simulated_annealing(prob, rng, iters=iters)[0]
     return prob.decode(list(best))[0]
 
 
@@ -329,7 +329,7 @@ def ant_system(prob, rng, ants=15, iters=40, alpha=1.0, beta=3.0, rho=0.3, Q=1.0
     return best, best_c, hist
 
 
-def simulated_annealing(prob, rng, iters=2400, T0_frac=0.05, cooling=0.998):
+def simulated_annealing(prob, rng, iters=2400, T0_frac=0.05, cooling=0.998, trace=None):
     perm, c, _ = greedy(prob)
     best, best_c = perm.copy(), c
     T = T0_frac * c + 1e-9
@@ -353,6 +353,8 @@ def simulated_annealing(prob, rng, iters=2400, T0_frac=0.05, cooling=0.998):
         T *= cooling
         if it % 40 == 0:
             hist.append(best_c)
+            if trace is not None:                # (step of 40 iterations, best, best cost, current cost)
+                trace.append((it // 40, best.copy(), float(best_c), float(c)))
     return best, best_c, hist
 
 
@@ -390,7 +392,7 @@ class Router:
         "deploy": (5, 240), "collect": (5, 300), "morning": (3, 180),
         "day": (2, 150), "night": (1, 120)}
 
-    def __init__(self, D, depot, cap=30, method="GA+PMX", seed=0):
+    def __init__(self, D, depot, cap=30, method="Sim. Annealing", seed=0):
         self.D, self.depot, self.cap = D, depot, cap
         self.method = method
         self.rng = np.random.default_rng(seed)

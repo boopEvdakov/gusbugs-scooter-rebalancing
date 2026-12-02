@@ -177,7 +177,7 @@
   <p>Интерактивная демонстрация. Город на 132 зоны, 150 самокатов и 3 фургона по 10 мест, пробки в часы пик,
      ремонты мостов и неожиданные ДТП, 4 недели (7 декабря 2026 — 3 января 2027,
      включая канун Нового года и праздники). Слева оператор, который самокаты только заряжает; справа наш
-     агент: нейросеть + феромоны ACO + разведка UCB + маршруты фургонов генетическим алгоритмом.</p>
+     агент: нейросеть + феромоны ACO + разведка UCB + маршруты фургонов имитацией отжига.</p>
   <div class="kpis" id="kpis"></div>
 </div></header>
 
@@ -187,11 +187,11 @@
   <h2>Как устроены сутки агента</h2>
   <p class="lead">Каждый шаг — алгоритм из курса Introduction to AI. Ниже его можно увидеть в действии.</p>
   <div class="cycle">
-    <div><b>23:00 · сбор</b>Разряженные (&lt;40%) едут на базу. Маршруты: <span class="chip">GA + A*</span></div>
+    <div><b>23:00 · сбор</b>Разряженные (&lt;40%) едут на базу. Маршруты: <span class="chip">отжиг + A*</span></div>
     <div><b>Ночь · обучение</b>Феромоны поездок <span class="chip">ACO</span>, дообучение <span class="chip">MLP</span>, статистика <span class="chip">UCB1</span></div>
     <div><b>05:00 · расстановка</b>Сеть: сколько поедет; ACO: куда уедут; ε парка — разведчики</div>
     <div><b>08 / 15 / 20 · перевозки до слота</b>Простаивающие (низкий fitness) <span class="chip">rank selection</span> едут «немного» <span class="chip">ES-шаг</span>; время в пути — по пробкам этого часа</div>
-    <div><b>В рейсе · ДТП</b>Дорога перекрыта — новые пути <span class="chip">UCS / A*</span>, остаток маршрута заново <span class="chip">перебор / GA</span></div>
+    <div><b>В рейсе · ДТП</b>Дорога перекрыта — новые пути <span class="chip">UCS / A*</span>, остаток маршрута заново <span class="chip">перебор / отжиг</span></div>
     <div><b>Всегда · правила</b>Праздники <span class="chip">экспертная система</span>, уведомления о нехватке</div>
   </div>
 </section>
@@ -289,22 +289,24 @@
 </section>
 
 <section id="ga">
-  <h2>2. Как фургон выбирает маршрут: генетический алгоритм ( ˶ˆᗜˆ˵ )</h2>
+  <h2>2. Как фургон выбирает маршрут: имитация отжига ( ˶ˆᗜˆ˵ )</h2>
   <p class="lead">Задача перебалансировки перед дневным слотом (08:00–10:00, час пик) из симуляции: <span id="gaTask"></span>.
-     Хромосома — порядок точек; декодер раскладывает его по фургонам и <b>никогда</b> не нарушает
+     Решение — порядок точек; декодер раскладывает его по фургонам и <b>никогда</b> не нарушает
      вместимость и длину смены — что не влезло, не выполняется. Fitness = км + 5 × необслуженные самокаты.
-     Кроссовер PMX, турнирная селекция, swap/inversion-мутации, элитизм.</p>
+     Начинаем с жадного решения и меняем его маленькими шагами (2-opt, обмен, вставка). Хуже стало — иногда
+     всё равно принимаем, и с каждым шагом всё реже («остывание»): так поиск не застревает. Мы сравнили пять
+     методов на одних задачах, отжиг лучший; в симуляции города он обслуживает больше поездок, чем GA.</p>
   <div class="controls">
-    <button class="primary" id="gaPlay">▶ Эволюция</button>
-    <input type="range" id="gaSlider" min="0" max="0" value="0" style="flex:1;max-width:420px" aria-label="Поколение">
+    <button class="primary" id="gaPlay">▶ Отжиг</button>
+    <input type="range" id="gaSlider" min="0" max="0" value="0" style="flex:1;max-width:420px" aria-label="Шаг">
     <span class="stat" id="gaStat"></span>
   </div>
   <div class="row">
-    <div class="col"><svg id="gaMap" viewBox="0 0 480 480" role="img" aria-label="Маршруты GA"></svg>
+    <div class="col"><svg id="gaMap" viewBox="0 0 480 480" role="img" aria-label="Маршруты отжига"></svg>
       <div class="vanchips" id="chipsGA"></div>
       <div class="legend" id="gaLegend"></div></div>
     <div class="col">
-      <div class="small"><b style="color:var(--text)">Fitness по поколениям</b> (ось X — номер поколения; меньше — лучше)</div>
+      <div class="small"><b style="color:var(--text)">Fitness по шагам отжига</b> (ось X — шаг, 1 шаг = 40 итераций; меньше — лучше)</div>
       <svg id="gaChart" viewBox="0 0 560 220"></svg>
       <div class="small" style="margin-top:10px"><b style="color:var(--text)">Тот же декодер — другие алгоритмы курса</b></div>
       <svg id="gaBars" viewBox="0 0 560 170"></svg>
@@ -1338,7 +1340,7 @@ function setupGA() {
     const t = el("text", { x: cx(z), y: cy(z) + 10, "text-anchor": "middle", "font-size": 10, "font-weight": 800, fill: KAWAII.ink }, base.top); t.textContent = "D";
     document.getElementById("gaStat").innerHTML = f.gen === 0
       ? `<b>старт: жадный алгоритм</b> · fitness ${f.fit} · ${f.km} км · не обслужено ${f.unserved} (｡•́︿•̀｡)`
-      : `<b>поколение ${f.gen}</b> · fitness ${f.fit} · ${f.km} км · не обслужено ${f.unserved} ${+sl.value === +sl.max ? "٩(ˊᗜˋ*)و" : "(ง •̀_•́)ง"}`;
+      : `<b>шаг ${f.gen} (итерация ${f.gen * 40})</b> · fitness ${f.fit} · ${f.km} км · не обслужено ${f.unserved} ${+sl.value === +sl.max ? "٩(ˊᗜˋ*)و" : "(ง •̀_•́)ง"}`;
     drawGAChart(f.gen);
   };
   sl.oninput = render;
@@ -1380,12 +1382,12 @@ function drawGAChart(gen) {
   const t1 = el("text", { x: X(gmax) - 4, y: Y(G.greedy) - 7, "text-anchor": "end", "font-size": 11, fill: "#a08575", "font-weight": 700 }, svg); t1.textContent = `жадный: ${G.greedy}`;
   const last = G.curve[G.curve.length - 1];
   const t2 = halo(el("text", { x: X(gmax) - 4, y: Y(last[1]) - 9, "text-anchor": "end", "font-size": 12, "font-weight": 800, fill: "#d6336c" }, svg)); t2.textContent = `лучший: ${last[1]} ♡`;
-  const t3 = el("text", { x: X(4), y: Y(G.curve[3][2]) - 8, "font-size": 11, fill: "#5aa0e0", "font-weight": 700 }, svg); t3.textContent = "среднее по популяции";
+  const t3 = el("text", { x: X(4), y: Y(G.curve[3][2]) - 8, "font-size": 11, fill: "#5aa0e0", "font-weight": 700 }, svg); t3.textContent = "текущее решение";
 }
 function drawGABars() {
   const G = D.ga, svg = document.getElementById("gaBars"); svg.innerHTML = "";
-  const rows = [["Жадный (Week 5)", G.greedy], ["GA + PMX (Week 9–10)", G.frames[G.frames.length - 1].fit],
-    ["Ant System (Week 11)", G.others["Ant System"]], ["Имитация отжига (Week 6)", G.others["Sim. Annealing"]], ["Tabu (Week 6)", G.others["Tabu"]]];
+  const rows = [["Жадный (Week 5)", G.greedy], ["Имитация отжига (Week 6)", G.frames[G.frames.length - 1].fit],
+    ["GA + PMX (Week 9–10)", G.others["GA+PMX"]], ["Ant System (Week 11)", G.others["Ant System"]], ["Tabu (Week 6)", G.others["Tabu"]]];
   const max = Math.max(...rows.map(r => r[1])), best = Math.min(...rows.map(r => r[1]));
   const pastel = ["#e8d6cb", "#ff9eb5", "#9fe0b0", "#ffd18a", "#c7b2ff"];
   rows.forEach(([name, v], i) => {
@@ -1638,7 +1640,7 @@ const FEAT_RU = {
   nn: ["🧠 Нейросеть спроса", "сколько поездок начнётся в зоне (Week 13). Выкл — прикидка по карте"],
   aco: ["🐜 Феромоны ACO", "куда уезжают и где кучнее (Week 11)"],
   explore: ["🔭 Разведка UCB", "часть парка исследует зоны (Week 7) + отжиг-расписание"],
-  ga: ["🧬 Маршруты GA", "генетический алгоритм (Week 9–10). Выкл — жадный"],
+  sa: ["🔥 Маршруты: отжиг", "имитация отжига (Week 6). Выкл — жадный"],
   events: ["🚧 События города", "ремонт моста, стройка, концерт: объезды и запреты"],
   quiet: ["🏫 Тихие зоны", "школы, больница, площадь, театр: лимиты парковки"],
   bonus: ["💰 Бонусы клиентам", "скидка 10 ₽ за парковку в зоне, где не хватает"],

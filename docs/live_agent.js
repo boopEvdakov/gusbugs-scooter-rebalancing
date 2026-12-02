@@ -1,4 +1,4 @@
-/* Live mode for the shared benchmark v2 visualizer: our agent (A* road paths + GA / SA order of stops)
+/* Live mode for the shared benchmark v2 visualizer: our agent (A* road paths + SA / GA order of stops)
    drives the vans in real time and re-plans the moment a road closes.
 
    This file is loaded after the visualizer's own script (vizualizator.html, shared by all teams) and only

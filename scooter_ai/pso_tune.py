@@ -54,7 +54,7 @@ def fitness(x):
 
 def test_job(args):
     x, seed = args
-    return run(x, seed, "GA+PMX")
+    return run(x, seed, "Sim. Annealing")
 
 
 def pso(ex, n=6, iters=5, w=0.7, c1=1.5, c2=1.5, seed=0):

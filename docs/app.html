@@ -207,7 +207,7 @@ const BRUSHES = [
   ["construction", "🚧 Стройка"], ["road_closure", "⛔ Ремонт моста"], ["concert", "🎵 Концерт"], ["incident", "💥 ДТП в рейсе"], ["erase", "🧽 Убрать объект"]];
 const FEATS = [
   ["nn", "🧠 Нейросеть спроса", "прогноз поездок по зоне и часу (Week 13)"], ["aco", "🐜 Феромоны ACO", "куда уезжают, где кучнее (Week 11)"],
-  ["explore", "🔭 Разведка UCB", "часть парка исследует (Week 7)"], ["ga", "🧬 Маршруты GA", "генетический алгоритм; выкл — жадный"],
+  ["explore", "🔭 Разведка UCB", "часть парка исследует (Week 7)"], ["sa", "🔥 Маршруты: отжиг", "имитация отжига (Week 6); выкл — жадный"],
   ["events", "🚧 События города", "объезды, запрет парковки у строек"], ["quiet", "🏫 Тихие зоны", "лимиты у школ, больниц, площадей"],
   ["bonus", "💰 Бонусы клиентам", "скидка за парковку в нужной зоне"], ["holiday", "🎄 Праздничные правила", "экспертная система (Week 4)"],
   ["feedback", "💬 Учёт жалоб", "«нет самоката» = скрытый спрос"]];
@@ -632,7 +632,7 @@ async function simulate() {
   if (!apiOk) return toast("Нет связи с API: запустите python server/app.py и откройте http://127.0.0.1:8000/app.html", 5000);
   const body = { map: { ...M, name: $("mapTitle").value || M.name }, map_id: mapId && !["easy", "medium", "hard"].includes(mapId) ? mapId : undefined,
     settings: settings(), seed: +$("seed").value, baseline: $("baseline").value || null, compare: !!$("baseline").value,
-    features: { nn: feat("nn"), aco: feat("aco"), explore: feat("explore"), ga: feat("ga"), events: feat("events"), quiet: feat("quiet"), bonus: feat("bonus") },
+    features: { nn: feat("nn"), aco: feat("aco"), explore: feat("explore"), sa: feat("sa"), events: feat("events"), quiet: feat("quiet"), bonus: feat("bonus") },
     policy_kwargs: { holiday_rules: !!feat("holiday"), use_feedback: !!feat("feedback") }, params: { bonus_rub: +$("bonusRub").value } };
   $("runBtn").disabled = true; $("runBtn").textContent = "⏳ считаю…";
   try {

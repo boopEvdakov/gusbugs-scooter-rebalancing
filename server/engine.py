@@ -408,7 +408,7 @@ def live_start(payload):
     _, S = _v2()
     case = payload.get("case") or v2_case(payload["case_id"])
     _V2["B"].validate_case(case)
-    planner = payload.get("planner", "ga")
+    planner = payload.get("planner", "sa")
     if planner not in ("ga", "sa"):
         raise ValueError("planner must be ga or sa")
     budget = LIVE_BUDGET_S.get(case["period"], 1.5) * float(payload.get("budget_scale", 1.0))

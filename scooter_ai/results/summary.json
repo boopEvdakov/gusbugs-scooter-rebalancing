@@ -105,414 +105,414 @@
    "served_per_day_std": 3.2495905511794834,
    "lost_per_day": 125.6984126984127,
    "lost_per_day_std": 4.551765471665372,
-   "van_km_per_day": 70.29841269841269,
-   "van_km_per_day_std": 4.031332937217274,
-   "ride_min_per_scooter": 15.397682539682515,
-   "ride_min_per_scooter_std": 0.1978476186061486,
-   "profit_per_day": 22748.761904761905,
-   "profit_per_day_std": 438.6517996777681,
+   "van_km_per_day": 70.19047619047619,
+   "van_km_per_day_std": 4.124144933022048,
+   "ride_min_per_scooter": 15.402380952380929,
+   "ride_min_per_scooter_std": 0.1920892667125339,
+   "profit_per_day": 22758.174603174604,
+   "profit_per_day_std": 437.5280599287253,
    "violations": 0.0,
    "violations_std": 0.0,
    "quiet_excess": 18.206349206349206,
    "quiet_excess_std": 0.5836436924079453,
    "incentives": 17.142857142857142,
    "incentives_std": 1.6947743257192558,
-   "hotspot_served_rate": 0.5429302533589998,
-   "hotspot_served_rate_std": 0.036425260928597825,
+   "hotspot_served_rate": 0.5493818662622255,
+   "hotspot_served_rate_std": 0.04159563665719862,
    "holiday_served_rate": 0.6253277698522038,
    "holiday_served_rate_std": 0.020935747184756246,
-   "holiday_van_km": 68.31666666666666,
-   "holiday_van_km_std": 4.699014869176387,
+   "holiday_van_km": 67.93888888888888,
+   "holiday_van_km_std": 4.533523961133642,
    "events_served_rate": 0.6287837806909405,
    "events_served_rate_std": 0.015406995034566814
   },
   {
    "policy": "smart, no exploration",
    "seeds": 3,
-   "served_rate": 0.6193026014051735,
-   "served_rate_std": 0.0109075138980476,
-   "served_per_day": 207.984126984127,
-   "served_per_day_std": 2.9662585602588525,
-   "lost_per_day": 127.87301587301586,
-   "lost_per_day_std": 4.132048175111365,
-   "van_km_per_day": 59.41269841269841,
-   "van_km_per_day_std": 2.7017822099686906,
-   "ride_min_per_scooter": 15.16826455026453,
-   "ride_min_per_scooter_std": 0.13660364882135487,
-   "profit_per_day": 23163.666666666668,
-   "profit_per_day_std": 99.46647547293682,
+   "served_rate": 0.6151776997044877,
+   "served_rate_std": 0.011551948941002118,
+   "served_per_day": 206.6031746031746,
+   "served_per_day_std": 3.5131398599379713,
+   "lost_per_day": 129.25396825396825,
+   "lost_per_day_std": 4.204222283469131,
+   "van_km_per_day": 59.388888888888886,
+   "van_km_per_day_std": 1.0345602644559304,
+   "ride_min_per_scooter": 15.084698412698389,
+   "ride_min_per_scooter_std": 0.1972323970845798,
+   "profit_per_day": 23146.031746031746,
+   "profit_per_day_std": 297.0429836565431,
    "violations": 0.0,
    "violations_std": 0.0,
-   "quiet_excess": 24.968253968253965,
-   "quiet_excess_std": 5.04197548138129,
-   "incentives": 18.253968253968253,
-   "incentives_std": 4.15739709641549,
-   "hotspot_served_rate": 0.5470042194092827,
-   "hotspot_served_rate_std": 0.04943793826858255,
-   "holiday_served_rate": 0.6317560350607988,
-   "holiday_served_rate_std": 0.03199894571994941,
-   "holiday_van_km": 60.63333333333333,
-   "holiday_van_km_std": 1.9455076458343752,
-   "events_served_rate": 0.6213460177094637,
-   "events_served_rate_std": 0.014181159676822038
+   "quiet_excess": 21.126984126984127,
+   "quiet_excess_std": 2.57593178096518,
+   "incentives": 19.84126984126984,
+   "incentives_std": 3.306772485079311,
+   "hotspot_served_rate": 0.540839215228762,
+   "hotspot_served_rate_std": 0.049449091435645416,
+   "holiday_served_rate": 0.6330828938579629,
+   "holiday_served_rate_std": 0.01021520523422332,
+   "holiday_van_km": 63.40555555555556,
+   "holiday_van_km_std": 3.1418422684002114,
+   "events_served_rate": 0.6123854971334531,
+   "events_served_rate_std": 0.016277448902633888
   },
   {
    "policy": "smart, constant eps=5%",
    "seeds": 3,
-   "served_rate": 0.648131579936241,
-   "served_rate_std": 0.015488841923904649,
-   "served_per_day": 217.66666666666666,
-   "served_per_day_std": 4.73532263138219,
-   "lost_per_day": 118.19047619047619,
-   "lost_per_day_std": 5.5233989995234385,
-   "van_km_per_day": 67.73333333333333,
-   "van_km_per_day_std": 2.182064594756915,
-   "ride_min_per_scooter": 15.935682539682517,
-   "ride_min_per_scooter_std": 0.25709941235974615,
-   "profit_per_day": 23924.333333333332,
-   "profit_per_day_std": 385.0886421107365,
+   "served_rate": 0.6425034590505813,
+   "served_rate_std": 0.012950270368746426,
+   "served_per_day": 215.7777777777778,
+   "served_per_day_std": 3.853973483953458,
+   "lost_per_day": 120.07936507936508,
+   "lost_per_day_std": 4.695623367646042,
+   "van_km_per_day": 65.74444444444445,
+   "van_km_per_day_std": 2.413524294737883,
+   "ride_min_per_scooter": 15.879841269841245,
+   "ride_min_per_scooter_std": 0.2204286866823096,
+   "profit_per_day": 24112.0,
+   "profit_per_day_std": 247.18459139319793,
    "violations": 0.0,
    "violations_std": 0.0,
-   "quiet_excess": 17.80952380952381,
-   "quiet_excess_std": 3.074533929123292,
-   "incentives": 15.873015873015873,
-   "incentives_std": 3.3521765209433143,
-   "hotspot_served_rate": 0.5958334791654514,
-   "hotspot_served_rate_std": 0.01864658042057091,
-   "holiday_served_rate": 0.6634146499055963,
-   "holiday_served_rate_std": 0.015890269276299263,
-   "holiday_van_km": 70.77777777777777,
-   "holiday_van_km_std": 3.006669540936456,
-   "events_served_rate": 0.6476479213258283,
-   "events_served_rate_std": 0.021332645370031603
+   "quiet_excess": 17.634920634920636,
+   "quiet_excess_std": 1.393936406355566,
+   "incentives": 15.714285714285715,
+   "incentives_std": 4.73005219865122,
+   "hotspot_served_rate": 0.5787306772443563,
+   "hotspot_served_rate_std": 0.04978464243120259,
+   "holiday_served_rate": 0.645584433186721,
+   "holiday_served_rate_std": 0.024276764198476318,
+   "holiday_van_km": 70.11666666666667,
+   "holiday_van_km_std": 0.760238753920743,
+   "events_served_rate": 0.6499124388390398,
+   "events_served_rate_std": 0.019694497276939015
   },
   {
    "policy": "smart v2 (no adaptive ACO / idle explore / rules)",
    "seeds": 3,
-   "served_rate": 0.6278851810027658,
-   "served_rate_std": 0.010890748315473842,
-   "served_per_day": 210.87301587301587,
-   "served_per_day_std": 3.382703175866024,
-   "lost_per_day": 124.98412698412699,
-   "lost_per_day_std": 3.927023905561325,
-   "van_km_per_day": 56.55873015873016,
-   "van_km_per_day_std": 2.04358529714741,
-   "ride_min_per_scooter": 15.43150264550262,
-   "ride_min_per_scooter_std": 0.185780190600362,
-   "profit_per_day": 23908.396825396823,
-   "profit_per_day_std": 150.37339433007583,
+   "served_rate": 0.6332274761951536,
+   "served_rate_std": 0.005328405689432161,
+   "served_per_day": 212.66666666666666,
+   "served_per_day_std": 0.9579203980707618,
+   "lost_per_day": 123.19047619047619,
+   "lost_per_day_std": 2.2926482128020442,
+   "van_km_per_day": 57.76984126984129,
+   "van_km_per_day_std": 2.9561070530420785,
+   "ride_min_per_scooter": 15.541999999999978,
+   "ride_min_per_scooter_std": 0.04469368511555193,
+   "profit_per_day": 24239.222222222223,
+   "profit_per_day_std": 177.32532134277207,
    "violations": 0.0,
    "violations_std": 0.0,
-   "quiet_excess": 20.428571428571427,
-   "quiet_excess_std": 5.460363602610501,
-   "incentives": 24.28571428571429,
-   "incentives_std": 1.5552315827194783,
-   "hotspot_served_rate": 0.5844865737229968,
-   "hotspot_served_rate_std": 0.025995684522466565,
-   "holiday_served_rate": 0.6373143963263318,
-   "holiday_served_rate_std": 0.024404844603794596,
-   "holiday_van_km": 63.416666666666664,
-   "holiday_van_km_std": 3.59206945408395,
-   "events_served_rate": 0.6308866676852104,
-   "events_served_rate_std": 0.020890059147858363
+   "quiet_excess": 25.222222222222218,
+   "quiet_excess_std": 4.300210638960676,
+   "incentives": 25.71428571428572,
+   "incentives_std": 4.714045207910316,
+   "hotspot_served_rate": 0.5829916972914115,
+   "hotspot_served_rate_std": 0.02601084207391408,
+   "holiday_served_rate": 0.6434150641561605,
+   "holiday_served_rate_std": 0.03556436106322697,
+   "holiday_van_km": 68.51111111111112,
+   "holiday_van_km_std": 7.258766517668461,
+   "events_served_rate": 0.6333797658156163,
+   "events_served_rate_std": 0.012162140901544655
   },
   {
    "policy": "smart, no holiday rules",
    "seeds": 3,
-   "served_rate": 0.6435520902851711,
-   "served_rate_std": 0.012133713131146577,
-   "served_per_day": 216.12698412698413,
-   "served_per_day_std": 3.3449532914595252,
-   "lost_per_day": 119.73015873015872,
-   "lost_per_day_std": 4.513745418965391,
-   "van_km_per_day": 61.49682539682539,
-   "van_km_per_day_std": 1.9621371927864026,
-   "ride_min_per_scooter": 15.825841269841247,
-   "ride_min_per_scooter_std": 0.16861848106264846,
-   "profit_per_day": 24224.74603174603,
-   "profit_per_day_std": 283.9717346535334,
+   "served_rate": 0.6696807096292634,
+   "served_rate_std": 0.010385969832081586,
+   "served_per_day": 224.92063492063494,
+   "served_per_day_std": 3.838251470555563,
+   "lost_per_day": 110.93650793650794,
+   "lost_per_day_std": 3.412070817154133,
+   "van_km_per_day": 71.05079365079365,
+   "van_km_per_day_std": 4.465736413322881,
+   "ride_min_per_scooter": 16.490211640211616,
+   "ride_min_per_scooter_std": 0.273742778256473,
+   "profit_per_day": 24735.031746031746,
+   "profit_per_day_std": 236.9488635135922,
    "violations": 0.0,
    "violations_std": 0.0,
-   "quiet_excess": 22.063492063492063,
-   "quiet_excess_std": 3.541639433446495,
-   "incentives": 16.984126984126984,
-   "incentives_std": 4.335396915475449,
-   "hotspot_served_rate": 0.5890342024927571,
-   "hotspot_served_rate_std": 0.01714666425660146,
-   "holiday_served_rate": 0.6396046459292618,
-   "holiday_served_rate_std": 0.027054882625241517,
-   "holiday_van_km": 61.76666666666666,
-   "holiday_van_km_std": 7.084032645218296,
-   "events_served_rate": 0.6511440760023764,
-   "events_served_rate_std": 0.020224341483479298
+   "quiet_excess": 17.968253968253972,
+   "quiet_excess_std": 1.6391530975778512,
+   "incentives": 15.555555555555557,
+   "incentives_std": 3.674868858028643,
+   "hotspot_served_rate": 0.6174212992669506,
+   "hotspot_served_rate_std": 0.024574219237076544,
+   "holiday_served_rate": 0.6554578294689007,
+   "holiday_served_rate_std": 0.011016275509985865,
+   "holiday_van_km": 69.55555555555556,
+   "holiday_van_km_std": 3.6421995118266923,
+   "events_served_rate": 0.6838638238481202,
+   "events_served_rate_std": 0.020148203664262666
   },
   {
    "policy": "smart, ignores city events",
    "seeds": 3,
-   "served_rate": 0.6384075215276396,
-   "served_rate_std": 0.007943089141668965,
-   "served_per_day": 214.4126984126984,
-   "served_per_day_std": 2.7485537551635946,
-   "lost_per_day": 121.44444444444446,
-   "lost_per_day_std": 2.7715576616783664,
-   "van_km_per_day": 60.871428571428574,
-   "van_km_per_day_std": 3.2014098368235686,
-   "ride_min_per_scooter": 15.704063492063469,
-   "ride_min_per_scooter_std": 0.1867532247213274,
-   "profit_per_day": 24091.285714285714,
-   "profit_per_day_std": 180.69259965663477,
-   "violations": 2.6666666666666665,
-   "violations_std": 0.4714045207910317,
-   "quiet_excess": 18.0,
-   "quiet_excess_std": 3.9252270517012646,
-   "incentives": 16.666666666666668,
-   "incentives_std": 1.5552315827194783,
-   "hotspot_served_rate": 0.5893402554978708,
-   "hotspot_served_rate_std": 0.036362160781550225,
-   "holiday_served_rate": 0.6415591535448423,
-   "holiday_served_rate_std": 0.01927278191105869,
-   "holiday_van_km": 65.27777777777777,
-   "holiday_van_km_std": 1.5689305943465244,
-   "events_served_rate": 0.6464939732004923,
-   "events_served_rate_std": 0.018248108598554316
+   "served_rate": 0.6424103054889153,
+   "served_rate_std": 0.004958101489310901,
+   "served_per_day": 215.76190476190473,
+   "served_per_day_std": 2.299889905018907,
+   "lost_per_day": 120.09523809523809,
+   "lost_per_day_std": 1.4615246907831236,
+   "van_km_per_day": 60.206349206349195,
+   "van_km_per_day_std": 7.209653112984992,
+   "ride_min_per_scooter": 15.83322751322749,
+   "ride_min_per_scooter_std": 0.23147501197308415,
+   "profit_per_day": 24427.06349206349,
+   "profit_per_day_std": 217.68555940043225,
+   "violations": 7.333333333333333,
+   "violations_std": 1.247219128924647,
+   "quiet_excess": 15.80952380952381,
+   "quiet_excess_std": 1.8678972296324645,
+   "incentives": 15.555555555555557,
+   "incentives_std": 3.527954090617916,
+   "hotspot_served_rate": 0.6194291158684789,
+   "hotspot_served_rate_std": 0.05052292654811661,
+   "holiday_served_rate": 0.6616472565246717,
+   "holiday_served_rate_std": 0.0305604822149015,
+   "holiday_van_km": 68.28888888888889,
+   "holiday_van_km_std": 3.4094730051489615,
+   "events_served_rate": 0.6459274697780126,
+   "events_served_rate_std": 0.014359603670194402
   },
   {
    "policy": "smart, ignores quiet zones",
    "seeds": 3,
-   "served_rate": 0.644265340488929,
-   "served_rate_std": 0.014438644953771097,
-   "served_per_day": 216.38095238095238,
-   "served_per_day_std": 4.940920806155303,
-   "lost_per_day": 119.47619047619048,
-   "lost_per_day_std": 4.893576396367991,
-   "van_km_per_day": 61.14126984126983,
-   "van_km_per_day_std": 4.1917933235456335,
-   "ride_min_per_scooter": 15.846740740740719,
-   "ride_min_per_scooter_std": 0.30511028845621235,
-   "profit_per_day": 24379.238095238095,
-   "profit_per_day_std": 240.66097882111134,
-   "violations": 2.3333333333333335,
-   "violations_std": 1.699673171197595,
-   "quiet_excess": 21.793650793650794,
-   "quiet_excess_std": 4.17209774536453,
-   "incentives": 14.285714285714286,
-   "incentives_std": 2.0573779994945585,
-   "hotspot_served_rate": 0.5962441424099244,
-   "hotspot_served_rate_std": 0.018854683608537866,
-   "holiday_served_rate": 0.648937063093285,
-   "holiday_served_rate_std": 0.029681672175852224,
-   "holiday_van_km": 70.35555555555555,
-   "holiday_van_km_std": 5.9946323727106625,
-   "events_served_rate": 0.6474818549959621,
-   "events_served_rate_std": 0.022584864188824327
+   "served_rate": 0.6575254084514026,
+   "served_rate_std": 0.008049776206914862,
+   "served_per_day": 220.82539682539684,
+   "served_per_day_std": 2.0390493736539375,
+   "lost_per_day": 115.03174603174602,
+   "lost_per_day_std": 3.111516008637601,
+   "van_km_per_day": 67.73968253968253,
+   "van_km_per_day_std": 4.958459842641254,
+   "ride_min_per_scooter": 16.179142857142836,
+   "ride_min_per_scooter_std": 0.096583975196293,
+   "profit_per_day": 24476.26984126984,
+   "profit_per_day_std": 407.6263950037505,
+   "violations": 1.3333333333333333,
+   "violations_std": 0.9428090415820634,
+   "quiet_excess": 26.206349206349206,
+   "quiet_excess_std": 2.625629056349542,
+   "incentives": 15.396825396825399,
+   "incentives_std": 2.278206364191639,
+   "hotspot_served_rate": 0.5810869353866496,
+   "hotspot_served_rate_std": 0.027774224732200186,
+   "holiday_served_rate": 0.6501757558665839,
+   "holiday_served_rate_std": 0.02758969923948965,
+   "holiday_van_km": 68.82777777777777,
+   "holiday_van_km_std": 3.8310943541783486,
+   "events_served_rate": 0.6684802452806724,
+   "events_served_rate_std": 0.016482195561021724
   },
   {
    "policy": "smart, no rider bonuses",
    "seeds": 3,
-   "served_rate": 0.6556635734999122,
-   "served_rate_std": 0.004151258111539725,
-   "served_per_day": 220.2063492063492,
-   "served_per_day_std": 1.2443877538107777,
-   "lost_per_day": 115.65079365079366,
-   "lost_per_day_std": 1.6975965996571623,
-   "van_km_per_day": 64.91904761904762,
-   "van_km_per_day_std": 1.8031131221354186,
-   "ride_min_per_scooter": 16.14246560846559,
-   "ride_min_per_scooter_std": 0.08826901144424484,
-   "profit_per_day": 24655.11111111111,
-   "profit_per_day_std": 235.51865966979787,
+   "served_rate": 0.668723982090938,
+   "served_rate_std": 0.007698452803863749,
+   "served_per_day": 224.5873015873016,
+   "served_per_day_std": 1.961971540446698,
+   "lost_per_day": 111.26984126984127,
+   "lost_per_day_std": 2.966768153716052,
+   "van_km_per_day": 68.96984126984127,
+   "van_km_per_day_std": 1.9121220234077982,
+   "ride_min_per_scooter": 16.46300529100527,
+   "ride_min_per_scooter_std": 0.09231086755253358,
+   "profit_per_day": 25040.841269841272,
+   "profit_per_day_std": 312.9944139268427,
    "violations": 0.0,
    "violations_std": 0.0,
-   "quiet_excess": 21.142857142857142,
-   "quiet_excess_std": 2.1990859091856403,
+   "quiet_excess": 21.68253968253968,
+   "quiet_excess_std": 3.225309335146354,
    "incentives": 0.0,
    "incentives_std": 0.0,
-   "hotspot_served_rate": 0.6256960080888215,
-   "hotspot_served_rate_std": 0.022941438829520336,
-   "holiday_served_rate": 0.6727818438410614,
-   "holiday_served_rate_std": 0.020192187863420228,
-   "holiday_van_km": 73.05555555555556,
-   "holiday_van_km_std": 8.70182327992598,
-   "events_served_rate": 0.655617734607255,
-   "events_served_rate_std": 0.01386165019008115
+   "hotspot_served_rate": 0.6225207567714713,
+   "hotspot_served_rate_std": 0.03327046370859946,
+   "holiday_served_rate": 0.6657218288085802,
+   "holiday_served_rate_std": 0.030824285217731374,
+   "holiday_van_km": 70.52777777777777,
+   "holiday_van_km_std": 1.0057550446687054,
+   "events_served_rate": 0.6769458972407078,
+   "events_served_rate_std": 0.015859171282220877
   },
   {
    "policy": "smart (NN+ACO+UCB)",
    "seeds": 3,
-   "served_rate": 0.6480366217660236,
-   "served_rate_std": 0.011605598884550481,
-   "served_per_day": 217.63492063492063,
-   "served_per_day_std": 3.2451681235590497,
-   "lost_per_day": 118.22222222222223,
-   "lost_per_day_std": 4.302319389468861,
-   "van_km_per_day": 61.833333333333336,
-   "van_km_per_day_std": 3.002828095047249,
-   "ride_min_per_scooter": 15.965428571428546,
-   "ride_min_per_scooter_std": 0.17210388053675224,
-   "profit_per_day": 24519.079365079364,
-   "profit_per_day_std": 410.142305804132,
+   "served_rate": 0.6691137585825987,
+   "served_rate_std": 0.009569654862748977,
+   "served_per_day": 224.7301587301587,
+   "served_per_day_std": 3.5857560935469013,
+   "lost_per_day": 111.12698412698411,
+   "lost_per_day_std": 3.1320963769957033,
+   "van_km_per_day": 70.24920634920636,
+   "van_km_per_day_std": 4.535922518793485,
+   "ride_min_per_scooter": 16.50406349206347,
+   "ride_min_per_scooter_std": 0.23972118823616292,
+   "profit_per_day": 24884.50793650794,
+   "profit_per_day_std": 154.1915121651796,
    "violations": 0.0,
    "violations_std": 0.0,
-   "quiet_excess": 22.222222222222225,
-   "quiet_excess_std": 4.902115688273218,
-   "incentives": 17.3015873015873,
-   "incentives_std": 4.265088521442667,
-   "hotspot_served_rate": 0.5995002819420949,
-   "hotspot_served_rate_std": 0.022234752291339786,
-   "holiday_served_rate": 0.6557146667898268,
-   "holiday_served_rate_std": 0.022093488492250766,
-   "holiday_van_km": 62.94444444444445,
-   "holiday_van_km_std": 1.1000280580035495,
-   "events_served_rate": 0.6511440760023764,
-   "events_served_rate_std": 0.020224341483479298
+   "quiet_excess": 18.634920634920636,
+   "quiet_excess_std": 1.826293775490837,
+   "incentives": 15.555555555555557,
+   "incentives_std": 3.674868858028643,
+   "hotspot_served_rate": 0.6149017091524237,
+   "hotspot_served_rate_std": 0.030930133456254474,
+   "holiday_served_rate": 0.6534822079081682,
+   "holiday_served_rate_std": 0.01394600525647772,
+   "holiday_van_km": 66.75,
+   "holiday_van_km_std": 4.158592176312668,
+   "events_served_rate": 0.6838638238481202,
+   "events_served_rate_std": 0.020148203664262666
   }
  ],
  "routing": [
   {
    "op": "day",
    "method": "greedy",
-   "n_tasks": 26,
-   "fitness": 119.2,
-   "km": 49.20000000000001,
-   "unserved": 14.0,
-   "seconds": 0.0
+   "n_tasks": 25,
+   "fitness": 98.90000000000002,
+   "km": 43.900000000000006,
+   "unserved": 11.0,
+   "seconds": 0.0013918081919352214
   },
   {
    "op": "day",
    "method": "GA+PMX",
-   "n_tasks": 26,
-   "fitness": 72.7,
-   "km": 49.36666666666667,
+   "n_tasks": 25,
+   "fitness": 48.5,
+   "km": 48.5,
+   "unserved": 0.0,
+   "seconds": 3.1767636140187583
+  },
+  {
+   "op": "day",
+   "method": "Ant System",
+   "n_tasks": 25,
+   "fitness": 68.96666666666667,
+   "km": 45.63333333333333,
    "unserved": 4.666666666666667,
-   "seconds": 0.6430251598358154
-  },
-  {
-   "op": "day",
-   "method": "Ant System",
-   "n_tasks": 26,
-   "fitness": 62.13333333333333,
-   "km": 48.800000000000004,
-   "unserved": 2.6666666666666665,
-   "seconds": 0.45899804433186847
+   "seconds": 2.3427260716756186
   },
   {
    "op": "day",
    "method": "Sim. Annealing",
-   "n_tasks": 26,
-   "fitness": 49.23333333333333,
-   "km": 49.23333333333333,
-   "unserved": 0.0,
-   "seconds": 0.6722572644551595
+   "n_tasks": 25,
+   "fitness": 47.800000000000004,
+   "km": 46.13333333333333,
+   "unserved": 0.3333333333333333,
+   "seconds": 2.914590915044149
   },
   {
    "op": "day",
    "method": "Tabu",
-   "n_tasks": 26,
-   "fitness": 52.400000000000006,
-   "km": 49.06666666666667,
-   "unserved": 0.6666666666666666,
-   "seconds": 0.5810223420461019
+   "n_tasks": 25,
+   "fitness": 46.56666666666666,
+   "km": 44.9,
+   "unserved": 0.3333333333333333,
+   "seconds": 2.9053582350413003
   },
   {
    "op": "deploy",
    "method": "greedy",
-   "n_tasks": 46,
-   "fitness": 182.80000000000004,
-   "km": 52.79999999999999,
-   "unserved": 26.0,
-   "seconds": 0.00010784467061360677
+   "n_tasks": 39,
+   "fitness": 133.3,
+   "km": 53.29999999999999,
+   "unserved": 16.0,
+   "seconds": 0.0021440982818603516
   },
   {
    "op": "deploy",
    "method": "GA+PMX",
-   "n_tasks": 46,
-   "fitness": 169.70000000000002,
-   "km": 46.36666666666667,
-   "unserved": 24.666666666666668,
-   "seconds": 0.5067415237426758
+   "n_tasks": 39,
+   "fitness": 122.73333333333333,
+   "km": 46.06666666666666,
+   "unserved": 15.333333333333334,
+   "seconds": 3.158796230951945
   },
   {
    "op": "deploy",
    "method": "Ant System",
-   "n_tasks": 46,
-   "fitness": 173.33333333333334,
-   "km": 46.666666666666664,
-   "unserved": 25.333333333333332,
-   "seconds": 0.5890390872955322
+   "n_tasks": 39,
+   "fitness": 124.33333333333333,
+   "km": 42.666666666666664,
+   "unserved": 16.333333333333332,
+   "seconds": 3.297816197077433
   },
   {
    "op": "deploy",
    "method": "Sim. Annealing",
-   "n_tasks": 46,
-   "fitness": 170.36666666666665,
-   "km": 50.36666666666667,
-   "unserved": 24.0,
-   "seconds": 0.4670127232869466
+   "n_tasks": 39,
+   "fitness": 123.46666666666665,
+   "km": 51.800000000000004,
+   "unserved": 14.333333333333334,
+   "seconds": 2.3718263308207193
   },
   {
    "op": "deploy",
    "method": "Tabu",
-   "n_tasks": 46,
-   "fitness": 171.73333333333335,
-   "km": 48.4,
-   "unserved": 24.666666666666668,
-   "seconds": 0.4621709982554118
+   "n_tasks": 39,
+   "fitness": 129.5,
+   "km": 49.5,
+   "unserved": 16.0,
+   "seconds": 2.6809908548990884
   },
   {
    "op": "night",
    "method": "greedy",
-   "n_tasks": 16,
-   "fitness": 39.6,
-   "km": 29.600000000000005,
-   "unserved": 2.0,
-   "seconds": 0.00034991900126139325
+   "n_tasks": 15,
+   "fitness": 93.59999999999998,
+   "km": 23.600000000000005,
+   "unserved": 14.0,
+   "seconds": 0.0015203158060709636
   },
   {
    "op": "night",
    "method": "GA+PMX",
-   "n_tasks": 16,
-   "fitness": 29.3,
-   "km": 29.3,
-   "unserved": 0.0,
-   "seconds": 0.5085656642913818
+   "n_tasks": 15,
+   "fitness": 33.733333333333334,
+   "km": 32.06666666666667,
+   "unserved": 0.3333333333333333,
+   "seconds": 2.524219830830892
   },
   {
    "op": "night",
    "method": "Ant System",
-   "n_tasks": 16,
-   "fitness": 30.933333333333334,
-   "km": 30.933333333333334,
-   "unserved": 0.0,
-   "seconds": 0.3005961577097575
+   "n_tasks": 15,
+   "fitness": 48.73333333333333,
+   "km": 23.733333333333334,
+   "unserved": 5.0,
+   "seconds": 1.384430726369222
   },
   {
    "op": "night",
    "method": "Sim. Annealing",
-   "n_tasks": 16,
-   "fitness": 29.23333333333333,
-   "km": 29.23333333333333,
+   "n_tasks": 15,
+   "fitness": 31.833333333333332,
+   "km": 31.833333333333332,
    "unserved": 0.0,
-   "seconds": 0.4767577648162842
+   "seconds": 2.241901397705078
   },
   {
    "op": "night",
    "method": "Tabu",
-   "n_tasks": 16,
-   "fitness": 29.166666666666668,
-   "km": 29.166666666666668,
+   "n_tasks": 15,
+   "fitness": 31.566666666666674,
+   "km": 31.566666666666674,
    "unserved": 0.0,
-   "seconds": 0.40625301996866864
+   "seconds": 2.0167713165283203
   }
  ],
  "nn": {
-  "mlp_corr": 0.797336616810863,
-  "mlp_r2": 0.4369546239140245,
-  "perceptron_corr": 0.6147474478195666,
-  "perceptron_r2": 0.14585158896173078,
-  "mlp_saturday_corr": 0.7474514378597094,
-  "mlp_saturday_r2": 0.2135690363047349,
-  "mlp_trained_without_exploration_r2": 0.17272148369067541,
-  "mlp_trained_without_exploration_corr": 0.747885047688558
+  "mlp_corr": 0.8013807537890135,
+  "mlp_r2": 0.3713192583512006,
+  "perceptron_corr": 0.6226511229703603,
+  "perceptron_r2": 0.05531922259111455,
+  "mlp_saturday_corr": 0.7549694401424485,
+  "mlp_saturday_r2": 0.1101071967404531,
+  "mlp_trained_without_exploration_r2": 0.27262411059045855,
+  "mlp_trained_without_exploration_corr": 0.7512240868684608
  },
  "exploration": {
   "eps": [
@@ -574,27 +574,27 @@
    ],
    [
     14,
-    0.05033164800000002
+    0.15
    ],
    [
     15,
-    0.04026531840000002
+    0.12
    ],
    [
     16,
-    0.04
+    0.096
    ],
    [
     17,
-    0.04
+    0.07680000000000001
    ],
    [
     18,
-    0.04
+    0.06144000000000001
    ],
    [
     19,
-    0.04
+    0.04915200000000001
    ],
    [
     20,
@@ -602,27 +602,27 @@
    ],
    [
     21,
-    0.15
+    0.04
    ],
    [
     22,
-    0.12
+    0.04
    ],
    [
     23,
-    0.096
+    0.04
    ],
    [
     24,
-    0.07680000000000001
+    0.04
    ],
    [
     25,
-    0.06144000000000001
+    0.04
    ],
    [
     26,
-    0.04915200000000001
+    0.04
    ],
    [
     27,
@@ -632,226 +632,225 @@
   "nn_err": [
    [
     1,
-    0.15665685932530332
+    0.15743264317975492
    ],
    [
     2,
-    0.16771199639268064
+    0.16926025187870294
    ],
    [
     3,
-    0.20700926543172307
+    0.2084467777262246
    ],
    [
     4,
-    0.21578510544875967
+    0.21839286501060937
    ],
    [
     5,
-    0.22643089734186542
+    0.2319522766548611
    ],
    [
     6,
-    0.21818019353087406
+    0.22130497830642173
    ],
    [
     7,
-    0.21293329447415058
+    0.21563224128707884
    ],
    [
     8,
-    0.24628434402361785
+    0.2504129945311473
    ],
    [
     9,
-    0.2572401882783574
+    0.25482720000993486
    ],
    [
     10,
-    0.26540995704248277
+    0.2636411107460732
    ],
    [
     11,
-    0.24795247669807383
+    0.2469337890291646
    ],
    [
     12,
-    0.25424701590749244
+    0.2680188787940452
    ],
    [
     13,
-    0.24258873349554114
+    0.25882906546766615
    ],
    [
     14,
-    0.2285037293729426
+    0.24482132299755513
    ],
    [
     15,
-    0.24501999382917974
+    0.24132831713134179
    ],
    [
     16,
-    0.243105156177181
+    0.24632876555232128
    ],
    [
     17,
-    0.26516973841401076
+    0.26664110159768956
    ],
    [
     18,
-    0.24964637858629185
+    0.2508786262474294
    ],
    [
     19,
-    0.25671334260656536
+    0.2742324114339582
    ],
    [
     20,
-    0.2508294365229512
+    0.26238470246165324
    ],
    [
     21,
-    0.2208387314945981
+    0.22797102961031573
    ],
    [
     22,
-    0.37394317841467495
+    0.40614099990296226
    ],
    [
     23,
-    0.28308316797137384
+    0.2811197598000732
    ],
    [
     24,
-    0.24306314969405127
+    0.25136333825147694
    ],
    [
     25,
-    0.1802640906938139
+    0.17735983414865564
    ],
    [
     26,
-    0.21154955518680937
+    0.20099481718079545
    ],
    [
     27,
-    0.19100536199886597
+    0.20781955836454716
    ]
   ],
   "surprise": [
    [
     1,
-    4.149803207271301
+    4.119861953019921
    ],
    [
     2,
-    7.250705509965386
+    5.817938796226372
    ],
    [
     3,
-    3.6768864873724736
+    3.5117410535634344
    ],
    [
     4,
-    4.087278095054929
+    3.9100065587855486
    ],
    [
     5,
-    4.4947198504328965
+    5.202549481875493
    ],
    [
     6,
-    2.7467197323621924
+    2.535428215551106
    ],
    [
     7,
-    2.952270729549307
+    2.9360856242609454
    ],
    [
     8,
-    2.454225708754954
+    2.4411549172983027
    ],
    [
     9,
-    2.216231163454091
+    1.8493958233409036
    ],
    [
     10,
-    1.6887477799186683
+    1.60102561392402
    ],
    [
     11,
-    1.8854732504845542
+    2.0763963060086668
    ],
    [
     12,
-    2.233477380379958
+    2.2309687437464887
    ],
    [
     13,
-    1.8479002494572694
+    4.314865935732887
    ],
    [
     14,
-    2.3027242592407227
+    2.3788648280892764
    ],
    [
     15,
-    2.803222876623739
+    1.423873337269792
    ],
    [
     16,
-    1.902874179565541
+    2.073954089118675
    ],
    [
     17,
-    2.776873944682318
+    2.346945616600045
    ],
    [
     18,
-    2.863375443765336
+    2.6886627444120528
    ],
    [
     19,
-    3.3805515251200453
+    3.072172432539698
    ],
    [
     20,
-    4.871164442089511
+    2.8967190878975906
    ],
    [
     21,
-    2.0166582488994838
+    2.2331095336717737
    ],
    [
     22,
-    0.797781471013452
+    0.7790574062246061
    ],
    [
     23,
-    2.4377032512758383
+    2.134731339596637
    ],
    [
     24,
-    3.4073269245843725
+    3.295338188737357
    ],
    [
     25,
-    3.6107085377331347
+    3.5721914858543737
    ],
    [
     26,
-    2.8512429057147948
+    2.4858310299056043
    ],
    [
     27,
-    5.752563184256192
+    2.8584929971151447
    ]
   ],
   "reheats": [
-   20,
-   27
+   13
   ]
  },
  "alerts": [
@@ -863,11 +862,25 @@
    "missing": 6
   },
   {
+   "day": 16,
+   "slot": 0,
+   "district": "district D4",
+   "stockout": 0.83,
+   "missing": 6
+  },
+  {
    "day": 18,
    "slot": 0,
-   "district": "district B4",
-   "stockout": 0.83,
-   "missing": 8
+   "district": "district A4",
+   "stockout": 0.75,
+   "missing": 9
+  },
+  {
+   "day": 20,
+   "slot": 1,
+   "district": "district A3",
+   "stockout": 0.88,
+   "missing": 7
   }
  ],
  "rules_fired": [
